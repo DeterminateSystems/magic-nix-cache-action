@@ -180966,7 +180966,7 @@ async function flakeHubLogin(netrc) {
 
 
 var ENV_DAEMON_DIR = "MAGIC_NIX_CACHE_DAEMONDIR";
-var ENV_MNC_ADDR = "MAGIC_NIX_CACHE_ADDRESS";
+var ENV_DAEMON_ADDRESS = "MAGIC_NIX_CACHE_ADDRESS";
 var ATTR_ENV_VARS_PRESENT = "detsys.magic_nix_cache.required_env_vars_present";
 var ATTR_SENT_SIGTERM = "detsys.magic_nix_cache.sent_sigterm";
 var ATTR_DIFF_STORE_ENABLED = "detsys.magic_nix_cache.diff_store";
@@ -180977,6 +180977,7 @@ var ATTR_DAEMON_ALREADY_STARTED = "detsys.magic_nix_cache.daemon_already_started
 var ATTR_DAEMON_PID = "detsys.magic_nix_cache.daemon_pid";
 var ATTR_STATUS_CODE = "detsys.status_code";
 var STATE_DAEMONDIR = "MAGIC_NIX_CACHE_DAEMONDIR";
+var STATE_ADDRESS = "MAGIC_NIX_CACHE_ADDRESS";
 var STATE_ERROR_IN_MAIN = "ERROR_IN_MAIN";
 var STATE_STARTED = "MAGIC_NIX_CACHE_STARTED";
 var STARTED_HINT = "true";
@@ -180992,7 +180993,8 @@ var MagicNixCacheAction = class extends DetSysAction {
       requireNix: "warn",
       diagnosticsSuffix: "perf"
     });
-    this.hostAndPort = inputs_exports.getString("listen");
+    const listen = inputs_exports.getString("listen");
+    this.hostAndPort = getState(STATE_ADDRESS) || listen;
     this.diffStore = inputs_exports.getBool("diff-store");
     this.setAttribute(ATTR_DIFF_STORE_ENABLED, this.diffStore);
     this.httpClient = got_dist_source.extend({
@@ -181018,17 +181020,14 @@ var MagicNixCacheAction = class extends DetSysAction {
       (0,external_fs_.mkdirSync)(this.daemonDir);
       saveState(STATE_DAEMONDIR, this.daemonDir);
     }
-    if (process.env[ENV_DAEMON_DIR] === void 0) {
+    const instanceEnv = `${ENV_DAEMON_DIR}_${listen}`;
+    if (process.env[instanceEnv] === void 0) {
       this.alreadyRunning = false;
-      exportVariable(ENV_DAEMON_DIR, this.daemonDir);
+      exportVariable(instanceEnv, this.daemonDir);
     } else {
-      this.alreadyRunning = process.env[ENV_DAEMON_DIR] !== this.daemonDir;
+      this.alreadyRunning = process.env[instanceEnv] !== this.daemonDir;
     }
     this.setAttribute(ATTR_ALREADY_RUNNING, this.alreadyRunning);
-    if (process.env[ENV_MNC_ADDR] !== void 0) {
-      this.hostAndPort = process.env[ENV_MNC_ADDR];
-      exportVariable(ENV_MNC_ADDR, this.hostAndPort);
-    }
     this.stapleFile("daemon.log", external_path_.join(this.daemonDir, "daemon.log"));
   }
   async main() {
@@ -181157,14 +181156,16 @@ var MagicNixCacheAction = class extends DetSysAction {
       const outputPath = `${this.daemonDir}/daemon.log`;
       const output = (0,external_fs_.openSync)(outputPath, "a");
       const daemonLog = tailLog(this.daemonDir);
-      const netrc = await netrcPath();
+      const flakeHubApiServer = inputs_exports.getString("flakehub-api-server");
+      const flakeHubApiHostname = new URL(flakeHubApiServer).hostname;
+      const netrc = (0,external_fs_.existsSync)("/nix/var/determinate/determinate-nixd.socket") || flakeHubApiHostname !== "api.flakehub.com" ? void 0 : await netrcPath();
       const nixConfPath = `${process.env["HOME"]}/.config/nix/nix.conf`;
       const upstreamCache = inputs_exports.getString("upstream-cache");
       const useFlakeHub = getTrinaryInput("use-flakehub");
       const flakeHubCacheServer = inputs_exports.getString("flakehub-cache-server");
-      const flakeHubApiServer = inputs_exports.getString("flakehub-api-server");
       const flakeHubFlakeName = inputs_exports.getString("flakehub-flake-name");
       const useGhaCache = getTrinaryInput("use-gha-cache");
+      const debugLogFile = inputs_exports.getStringOrUndefined("debug-log-file");
       span.setAttribute(ATTR_USE_FLAKEHUB, useFlakeHub);
       span.setAttribute(ATTR_USE_GHA_CACHE, useGhaCache);
       await new Promise((resolve) => {
@@ -181184,14 +181185,13 @@ var MagicNixCacheAction = class extends DetSysAction {
             useGhaCache,
             "--use-flakehub",
             useFlakeHub
-          ].concat(this.diffStore ? ["--diff-store"] : []).concat(
+          ].concat(this.diffStore ? ["--diff-store"] : []).concat(debugLogFile ? ["--debug-log-file", debugLogFile] : []).concat(
             useFlakeHub !== "disabled" ? [
               "--flakehub-cache-server",
               flakeHubCacheServer,
               "--flakehub-api-server",
               flakeHubApiServer,
-              "--flakehub-api-server-netrc",
-              netrc,
+              ...netrc ? ["--flakehub-api-server-netrc", netrc] : [],
               "--flakehub-flake-name",
               flakeHubFlakeName
             ] : []
@@ -181213,7 +181213,9 @@ var MagicNixCacheAction = class extends DetSysAction {
           await external_fs_promises_namespaceObject.writeFile(pidFile, `${daemon.pid}`);
           log_exports.info("Waiting for magic-nix-cache to start...");
           this.hostAndPort = await promiseResult[0];
-          exportVariable(ENV_MNC_ADDR, this.hostAndPort);
+          saveState(STATE_ADDRESS, this.hostAndPort);
+          exportVariable(ENV_DAEMON_DIR, this.daemonDir);
+          exportVariable(ENV_DAEMON_ADDRESS, this.hostAndPort);
           resolve();
           daemon.on("exit", (code, signal) => {
             let msg;
