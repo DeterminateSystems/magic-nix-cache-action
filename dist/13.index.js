@@ -11,10 +11,11 @@ export const modules = {
  * SPDX-License-Identifier: Apache-2.0
  */
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.execAsync = void 0;
+exports.execFileAsync = exports.execAsync = void 0;
 const child_process = __webpack_require__(35317);
 const util = __webpack_require__(39023);
 exports.execAsync = util.promisify(child_process.exec);
+exports.execFileAsync = util.promisify(child_process.execFile);
 //# sourceMappingURL=execAsync.js.map
 
 /***/ }),
