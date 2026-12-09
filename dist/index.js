@@ -174510,7 +174510,7 @@ const SCOPE_NAME = "detsys-ts";
 * `$lib_version` that the PostHog instrumentation reported, and which told
 * nobody anything.
 */
-const LIBRARY_VERSION = "2.1.5";
+const LIBRARY_VERSION = "2.1.6";
 /**
 * The OTLP/HTTP collector for all Actions.
 * The exporters add `/v1/traces` and `/v1/logs` to this URL.
@@ -174546,21 +174546,8 @@ const SHUTDOWN_TIMEOUT_MS = 5e3;
 * instead: a log record's body is not an attribute and is not truncated.
 */
 const DEFAULT_ATTRIBUTE_VALUE_LENGTH_LIMIT = 8192;
-/**
-* The attribute that tells the collector to keep this data.
-*
-* `sampling.priority` is the usual name for such a signal.
-* This SDK samples at the head and keeps everything, thus the attribute only
-* speaks to the tail sampler of the collector.
-*/
-const ATTR_SAMPLING_PRIORITY = "sampling.priority";
-/**
-* The value of {@link ATTR_SAMPLING_PRIORITY} that means "keep this trace".
-*
-* Any value above zero means the same thing.
-* Zero means the opposite: discard the trace.
-*/
-const SAMPLING_PRIORITY_KEEP = 1;
+/** The resource attribute that says this run has debug logging on. */
+const ATTR_DEBUG = "detsys.debug";
 /** The OTLP environment variables a child process inherits from this run. */
 const OTLP_EXPORT_VARIABLES = [
 	"OTEL_EXPORTER_OTLP_ENDPOINT",
@@ -174652,21 +174639,20 @@ function applyOtlpEnvironmentDefaults() {
 	}
 	if (core_build_src.getStringFromEnv("OTEL_EXPORTER_OTLP_COMPRESSION") === void 0) process.env.OTEL_EXPORTER_OTLP_COMPRESSION = "gzip";
 	if (core_build_src.getNumberFromEnv("OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT") === void 0) process.env.OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT = `${DEFAULT_ATTRIBUTE_VALUE_LENGTH_LIMIT}`;
-	if (isDebug()) markRunAsHighPriority();
+	if (isDebug()) markRunAsDebug();
 }
 /**
-* Ask the collector to keep the data of this run.
+* Mark the data of this run as that of a debug run.
 *
 * The attribute goes in `OTEL_RESOURCE_ATTRIBUTES`.
 * Thus it is on the data of this process, and on the data of each program the
 * Action runs, which all read that variable.
-* Only a value the user set for {@link ATTR_SAMPLING_PRIORITY} stays: theirs is
-* the priority they meant to use.
+* A value the user set for {@link ATTR_DEBUG} stays.
 */
-function markRunAsHighPriority() {
+function markRunAsDebug() {
 	const attributes = core_build_src.parseKeyPairsIntoRecord(core_build_src.getStringFromEnv("OTEL_RESOURCE_ATTRIBUTES"));
-	if (attributes["sampling.priority"] !== void 0) return;
-	attributes[ATTR_SAMPLING_PRIORITY] = `${SAMPLING_PRIORITY_KEEP}`;
+	if (attributes["detsys.debug"] !== void 0) return;
+	attributes[ATTR_DEBUG] = "true";
 	process.env.OTEL_RESOURCE_ATTRIBUTES = encodeKeyPairs(attributes);
 }
 /**
@@ -174817,6 +174803,17 @@ function traceparentOf(span) {
 	return carrier.traceparent;
 }
 /**
+* Serialize the W3C `tracestate` of a span, to go with {@link traceparentOf}.
+*
+* The sampling randomness of the trace is in it.
+* Returns undefined when the span has none.
+*/
+function tracestateOf(span) {
+	if (span === void 0 || !build_src.isSpanContextValid(span.spanContext())) return;
+	const tracestate = span.spanContext().traceState?.serialize();
+	return tracestate === void 0 || tracestate === "" ? void 0 : tracestate;
+}
+/**
 * The W3C trace context headers of the operation in progress, for an outgoing
 * HTTP request.
 *
@@ -174825,15 +174822,15 @@ function traceparentOf(span) {
 *
 * The headers describe the span that is active now.
 * When no span is active yet -- a request the Action makes before it starts a
-* span of its own -- they describe the span that `$TRACEPARENT` names, which is
-* the span of the program that started this one.
+* span of its own -- they describe the span that `$TRACEPARENT` and
+* `$TRACESTATE` name, which is the span of the program that started this one.
 *
 * The result is empty when the export is off.
 * A no-op span's context is all zeroes, and is not a valid parent.
 */
 function traceContextHeaders() {
 	const active = build_src.context.active();
-	const context = build_src.trace.getSpanContext(active) === void 0 ? contextFromTraceparent(process.env.TRACEPARENT) : active;
+	const context = build_src.trace.getSpanContext(active) === void 0 ? contextFromTraceparent(process.env.TRACEPARENT, process.env.TRACESTATE) : active;
 	const carrier = {};
 	PROPAGATOR.inject(context, carrier, build_src.defaultTextMapSetter);
 	return carrier;
@@ -174842,10 +174839,14 @@ function traceContextHeaders() {
 * Rebuild a Context from a W3C `traceparent` value, so a span started in one
 * process can parent spans started in another. Falls back to the root context
 * when `traceparent` is absent or unparseable.
+*
+* Give the `tracestate` that came with it, if there is one.
 */
-function contextFromTraceparent(traceparent) {
+function contextFromTraceparent(traceparent, tracestate) {
 	if (traceparent === void 0 || traceparent === "") return build_src.ROOT_CONTEXT;
-	return PROPAGATOR.extract(build_src.ROOT_CONTEXT, { traceparent }, build_src.defaultTextMapGetter);
+	const carrier = { traceparent };
+	if (tracestate !== void 0 && tracestate !== "") carrier.tracestate = tracestate;
+	return PROPAGATOR.extract(build_src.ROOT_CONTEXT, carrier, build_src.defaultTextMapGetter);
 }
 /** Mark `span` as failed and attach the exception to it. */
 function recordSpanError(span, error) {
@@ -175330,6 +175331,7 @@ const STATE_KEY_NIX_NOT_FOUND = "detsys_action_nix_not_found";
 const STATE_NOT_FOUND = "not-found";
 const STATE_KEY_CROSS_PHASE_ID = "detsys_cross_phase_id";
 const ENV_TRACEPARENT = "TRACEPARENT";
+const ENV_TRACESTATE = "TRACESTATE";
 const ENV_INVOCATION_ID = "DETSYS_INVOCATION_ID";
 const SPAN_CHECK_IN = "check_in";
 const CHECK_IN_ENDPOINT_TIMEOUT_MS = 1e3;
@@ -175646,7 +175648,12 @@ var DetSysAction = class {
 		span.setAttributes(this.pendingAttributes);
 		this.pendingAttributes = {};
 		const traceparent = traceparentOf(span);
-		if (traceparent !== void 0) process.env[ENV_TRACEPARENT] = traceparent;
+		if (traceparent !== void 0) {
+			process.env[ENV_TRACEPARENT] = traceparent;
+			const tracestate = tracestateOf(span);
+			if (tracestate === void 0) delete process.env.TRACESTATE;
+			else process.env[ENV_TRACESTATE] = tracestate;
+		}
 		this.phaseSpan = span;
 	}
 	/**
@@ -175690,8 +175697,17 @@ var DetSysAction = class {
 		return traceparentOf(build_src.trace.getActiveSpan() ?? this.phaseSpan);
 	}
 	/**
+	* The W3C `tracestate` that goes with {@link getTraceparent}.
+	*
+	* Hand this to a child process as `$TRACESTATE`.
+	*/
+	getTracestate() {
+		return tracestateOf(build_src.trace.getActiveSpan() ?? this.phaseSpan);
+	}
+	/**
 	* The environment variables that let a child process add data to this
-	* Action's trace: the current `$TRACEPARENT`, the invocation ID, and the
+	* Action's trace: the current `$TRACEPARENT` and `$TRACESTATE`, the
+	* invocation ID, and the
 	* OTLP export settings.
 	*
 	* Add these variables to the environment of each child process to trace.
@@ -175708,6 +175724,8 @@ var DetSysAction = class {
 		environment[ENV_INVOCATION_ID] = this.getInvocationId();
 		const traceparent = this.getTraceparent();
 		if (traceparent !== void 0) environment[ENV_TRACEPARENT] = traceparent;
+		const tracestate = this.getTracestate();
+		if (tracestate !== void 0) environment[ENV_TRACESTATE] = tracestate;
 		return environment;
 	}
 	/**
