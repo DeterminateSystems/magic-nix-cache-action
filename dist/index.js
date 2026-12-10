@@ -35384,7 +35384,7 @@ exports.colors = [6, 2, 3, 4, 5, 1];
 try {
 	// Optional dependency (as in, doesn't need to be installed, NOT like optionalDependencies in package.json)
 	// eslint-disable-next-line import/no-extraneous-dependencies
-	const supportsColor = __nccwpck_require__(21450);
+	const supportsColor = __nccwpck_require__(60075);
 
 	if (supportsColor && (supportsColor.stderr || supportsColor).level >= 2) {
 		exports.colors = [
@@ -35615,21 +35615,6 @@ formatters.o = function (v) {
 formatters.O = function (v) {
 	this.inspectOpts.colors = this.useColors;
 	return util.inspect(v, this.inspectOpts);
-};
-
-
-/***/ }),
-
-/***/ 83813:
-/***/ ((module) => {
-
-
-
-module.exports = (flag, argv = process.argv) => {
-	const prefix = flag.startsWith('-') ? '' : (flag.length === 1 ? '-' : '--');
-	const position = argv.indexOf(prefix + flag);
-	const terminatorPosition = argv.indexOf('--');
-	return position !== -1 && (terminatorPosition === -1 || position < terminatorPosition);
 };
 
 
@@ -43101,148 +43086,6 @@ const validRange = (range, options) => {
   }
 }
 module.exports = validRange
-
-
-/***/ }),
-
-/***/ 21450:
-/***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
-
-
-const os = __nccwpck_require__(70857);
-const tty = __nccwpck_require__(52018);
-const hasFlag = __nccwpck_require__(83813);
-
-const {env} = process;
-
-let forceColor;
-if (hasFlag('no-color') ||
-	hasFlag('no-colors') ||
-	hasFlag('color=false') ||
-	hasFlag('color=never')) {
-	forceColor = 0;
-} else if (hasFlag('color') ||
-	hasFlag('colors') ||
-	hasFlag('color=true') ||
-	hasFlag('color=always')) {
-	forceColor = 1;
-}
-
-if ('FORCE_COLOR' in env) {
-	if (env.FORCE_COLOR === 'true') {
-		forceColor = 1;
-	} else if (env.FORCE_COLOR === 'false') {
-		forceColor = 0;
-	} else {
-		forceColor = env.FORCE_COLOR.length === 0 ? 1 : Math.min(parseInt(env.FORCE_COLOR, 10), 3);
-	}
-}
-
-function translateLevel(level) {
-	if (level === 0) {
-		return false;
-	}
-
-	return {
-		level,
-		hasBasic: true,
-		has256: level >= 2,
-		has16m: level >= 3
-	};
-}
-
-function supportsColor(haveStream, streamIsTTY) {
-	if (forceColor === 0) {
-		return 0;
-	}
-
-	if (hasFlag('color=16m') ||
-		hasFlag('color=full') ||
-		hasFlag('color=truecolor')) {
-		return 3;
-	}
-
-	if (hasFlag('color=256')) {
-		return 2;
-	}
-
-	if (haveStream && !streamIsTTY && forceColor === undefined) {
-		return 0;
-	}
-
-	const min = forceColor || 0;
-
-	if (env.TERM === 'dumb') {
-		return min;
-	}
-
-	if (process.platform === 'win32') {
-		// Windows 10 build 10586 is the first Windows release that supports 256 colors.
-		// Windows 10 build 14931 is the first release that supports 16m/TrueColor.
-		const osRelease = os.release().split('.');
-		if (
-			Number(osRelease[0]) >= 10 &&
-			Number(osRelease[2]) >= 10586
-		) {
-			return Number(osRelease[2]) >= 14931 ? 3 : 2;
-		}
-
-		return 1;
-	}
-
-	if ('CI' in env) {
-		if (['TRAVIS', 'CIRCLECI', 'APPVEYOR', 'GITLAB_CI', 'GITHUB_ACTIONS', 'BUILDKITE'].some(sign => sign in env) || env.CI_NAME === 'codeship') {
-			return 1;
-		}
-
-		return min;
-	}
-
-	if ('TEAMCITY_VERSION' in env) {
-		return /^(9\.(0*[1-9]\d*)\.|\d{2,}\.)/.test(env.TEAMCITY_VERSION) ? 1 : 0;
-	}
-
-	if (env.COLORTERM === 'truecolor') {
-		return 3;
-	}
-
-	if ('TERM_PROGRAM' in env) {
-		const version = parseInt((env.TERM_PROGRAM_VERSION || '').split('.')[0], 10);
-
-		switch (env.TERM_PROGRAM) {
-			case 'iTerm.app':
-				return version >= 3 ? 3 : 2;
-			case 'Apple_Terminal':
-				return 2;
-			// No default
-		}
-	}
-
-	if (/-256(color)?$/i.test(env.TERM)) {
-		return 2;
-	}
-
-	if (/^screen|^xterm|^vt100|^vt220|^rxvt|color|ansi|cygwin|linux/i.test(env.TERM)) {
-		return 1;
-	}
-
-	if ('COLORTERM' in env) {
-		return 1;
-	}
-
-	return min;
-}
-
-function getSupportLevel(stream) {
-	const level = supportsColor(stream, stream && stream.isTTY);
-	return translateLevel(level);
-}
-
-module.exports = {
-	supportsColor: getSupportLevel,
-	stdout: translateLevel(supportsColor(true, tty.isatty(1))),
-	stderr: translateLevel(supportsColor(true, tty.isatty(2)))
-};
 
 
 /***/ }),
@@ -72059,6 +71902,14 @@ module.exports = {
 
 /***/ }),
 
+/***/ 60075:
+/***/ ((module) => {
+
+module.exports = eval("require")("supports-color");
+
+
+/***/ }),
+
 /***/ 42613:
 /***/ ((module) => {
 
@@ -79428,6 +79279,9 @@ module.exports = /*#__PURE__*/JSON.parse('{"name":"@actions/cache","version":"6.
 /******/ __nccwpck_require__.m = __webpack_modules__;
 /******/ 
 /************************************************************************/
+/******/ /* webpack/runtime/asset-relocator-loader */
+/******/ if (typeof __nccwpck_require__ !== 'undefined') __nccwpck_require__.ab = decodeURIComponent(new URL('.', import.meta.url).pathname).slice(import.meta.url.match(/^file:\/\/\/\w:/) ? 1 : 0, -1) + "/";
+/******/ 
 /******/ /* webpack/runtime/create fake namespace object */
 /******/ (() => {
 /******/ 	var getProto = Object.getPrototypeOf ? (obj) => (Object.getPrototypeOf(obj)) : (obj) => (obj.__proto__);
@@ -79507,10 +79361,6 @@ module.exports = /*#__PURE__*/JSON.parse('{"name":"@actions/cache","version":"6.
 /******/ 		Object.defineProperty(exports, '__esModule', { value: true });
 /******/ 	};
 /******/ })();
-/******/ 
-/******/ /* webpack/runtime/compat */
-/******/ 
-/******/ if (typeof __nccwpck_require__ !== 'undefined') __nccwpck_require__.ab = new URL('.', import.meta.url).pathname.slice(import.meta.url.match(/^file:\/\/\/\w:/) ? 1 : 0, -1) + "/";
 /******/ 
 /******/ /* webpack/runtime/import chunk loading */
 /******/ (() => {
@@ -80081,11 +79931,11 @@ var HttpCodes;
     HttpCodes[HttpCodes["ServiceUnavailable"] = 503] = "ServiceUnavailable";
     HttpCodes[HttpCodes["GatewayTimeout"] = 504] = "GatewayTimeout";
 })(HttpCodes || (HttpCodes = {}));
-var Headers;
+var lib_Headers;
 (function (Headers) {
     Headers["Accept"] = "accept";
     Headers["ContentType"] = "content-type";
-})(Headers || (Headers = {}));
+})(lib_Headers || (lib_Headers = {}));
 var MediaTypes;
 (function (MediaTypes) {
     MediaTypes["ApplicationJson"] = "application/json";
@@ -80240,7 +80090,7 @@ class HttpClient {
      */
     getJson(requestUrl_1) {
         return __awaiter(this, arguments, void 0, function* (requestUrl, additionalHeaders = {}) {
-            additionalHeaders[Headers.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, Headers.Accept, MediaTypes.ApplicationJson);
+            additionalHeaders[lib_Headers.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, lib_Headers.Accept, MediaTypes.ApplicationJson);
             const res = yield this.get(requestUrl, additionalHeaders);
             return this._processResponse(res, this.requestOptions);
         });
@@ -80248,8 +80098,8 @@ class HttpClient {
     postJson(requestUrl_1, obj_1) {
         return __awaiter(this, arguments, void 0, function* (requestUrl, obj, additionalHeaders = {}) {
             const data = JSON.stringify(obj, null, 2);
-            additionalHeaders[Headers.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, Headers.Accept, MediaTypes.ApplicationJson);
-            additionalHeaders[Headers.ContentType] =
+            additionalHeaders[lib_Headers.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, lib_Headers.Accept, MediaTypes.ApplicationJson);
+            additionalHeaders[lib_Headers.ContentType] =
                 this._getExistingOrDefaultContentTypeHeader(additionalHeaders, MediaTypes.ApplicationJson);
             const res = yield this.post(requestUrl, data, additionalHeaders);
             return this._processResponse(res, this.requestOptions);
@@ -80258,8 +80108,8 @@ class HttpClient {
     putJson(requestUrl_1, obj_1) {
         return __awaiter(this, arguments, void 0, function* (requestUrl, obj, additionalHeaders = {}) {
             const data = JSON.stringify(obj, null, 2);
-            additionalHeaders[Headers.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, Headers.Accept, MediaTypes.ApplicationJson);
-            additionalHeaders[Headers.ContentType] =
+            additionalHeaders[lib_Headers.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, lib_Headers.Accept, MediaTypes.ApplicationJson);
+            additionalHeaders[lib_Headers.ContentType] =
                 this._getExistingOrDefaultContentTypeHeader(additionalHeaders, MediaTypes.ApplicationJson);
             const res = yield this.put(requestUrl, data, additionalHeaders);
             return this._processResponse(res, this.requestOptions);
@@ -80268,8 +80118,8 @@ class HttpClient {
     patchJson(requestUrl_1, obj_1) {
         return __awaiter(this, arguments, void 0, function* (requestUrl, obj, additionalHeaders = {}) {
             const data = JSON.stringify(obj, null, 2);
-            additionalHeaders[Headers.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, Headers.Accept, MediaTypes.ApplicationJson);
-            additionalHeaders[Headers.ContentType] =
+            additionalHeaders[lib_Headers.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, lib_Headers.Accept, MediaTypes.ApplicationJson);
+            additionalHeaders[lib_Headers.ContentType] =
                 this._getExistingOrDefaultContentTypeHeader(additionalHeaders, MediaTypes.ApplicationJson);
             const res = yield this.patch(requestUrl, data, additionalHeaders);
             return this._processResponse(res, this.requestOptions);
@@ -80536,7 +80386,7 @@ class HttpClient {
     _getExistingOrDefaultContentTypeHeader(additionalHeaders, _default) {
         let clientHeader;
         if (this.requestOptions && this.requestOptions.headers) {
-            const headerValue = lowercaseKeys(this.requestOptions.headers)[Headers.ContentType];
+            const headerValue = lowercaseKeys(this.requestOptions.headers)[lib_Headers.ContentType];
             if (headerValue) {
                 if (typeof headerValue === 'number') {
                     clientHeader = String(headerValue);
@@ -80549,7 +80399,7 @@ class HttpClient {
                 }
             }
         }
-        const additionalValue = additionalHeaders[Headers.ContentType];
+        const additionalValue = additionalHeaders[lib_Headers.ContentType];
         // Return the first non-undefined value, converting numbers or arrays to strings if necessary
         if (additionalValue !== undefined) {
             if (typeof additionalValue === 'number') {
@@ -82738,7 +82588,7 @@ const external_node_os_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import
 const external_node_path_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:path");
 // EXTERNAL MODULE: external "node:util"
 var external_node_util_ = __nccwpck_require__(57975);
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/internal-glob-options-helper.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/internal-glob-options-helper.js
 
 /**
  * Returns a copy with defaults filled in.
@@ -82776,7 +82626,7 @@ function getOptions(copy) {
     return result;
 }
 //# sourceMappingURL=internal-glob-options-helper.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/internal-path-helper.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/internal-path-helper.js
 
 
 const internal_path_helper_IS_WINDOWS = process.platform === 'win32';
@@ -82944,7 +82794,7 @@ function safeTrimTrailingSeparator(p) {
     return p.substr(0, p.length - 1);
 }
 //# sourceMappingURL=internal-path-helper.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/internal-match-kind.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/internal-match-kind.js
 /**
  * Indicates whether a pattern matches a path
  */
@@ -82960,7 +82810,7 @@ var MatchKind;
     MatchKind[MatchKind["All"] = 3] = "All";
 })(MatchKind || (MatchKind = {}));
 //# sourceMappingURL=internal-match-kind.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/internal-pattern-helper.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/internal-pattern-helper.js
 
 
 const internal_pattern_helper_IS_WINDOWS = process.platform === 'win32';
@@ -83030,7 +82880,7 @@ function internal_pattern_helper_partialMatch(patterns, itemPath) {
     return patterns.some(x => !x.negate && x.partialMatch(itemPath));
 }
 //# sourceMappingURL=internal-pattern-helper.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/balanced-match/dist/esm/index.js
+;// CONCATENATED MODULE: ./node_modules/balanced-match/dist/esm/index.js
 const balanced = (a, b, str) => {
     const ma = a instanceof RegExp ? maybeMatch(a, str) : a;
     const mb = b instanceof RegExp ? maybeMatch(b, str) : b;
@@ -83085,7 +82935,7 @@ const range = (a, b, str) => {
     return result;
 };
 //# sourceMappingURL=index.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/brace-expansion/dist/esm/index.js
+;// CONCATENATED MODULE: ./node_modules/brace-expansion/dist/esm/index.js
 
 const escSlash = '\0SLASH' + Math.random().toFixed(16) + '\0';
 const escOpen = '\0OPEN' + Math.random().toFixed(16) + '\0';
@@ -83724,51 +83574,116 @@ function expand_(str, max, maxLength, maxDepth, depth, maxRewrites, budget, isTo
 }
 
 //# sourceMappingURL=index.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/minimatch/dist/esm/assert-valid-pattern.js
-const MAX_PATTERN_LENGTH = 1024 * 64;
-const assertValidPattern = (pattern) => {
-    if (typeof pattern !== 'string') {
-        throw new TypeError('invalid pattern');
+;// CONCATENATED MODULE: ./node_modules/@isaacs/nonrecursive-glob-match/dist/esm/numeric-range.js
+// One digit, or a class of digits from a to b.
+const digit = (a, b) => a === b ?
+    { t: 'lit', ch: String(a) }
+    : { t: 'class', re: new RegExp(`^[${a}-${b}]$`) };
+const prefix = (d, alts) => alts.map(s => [digit(d, d), ...s]);
+// The digit strings from a to b, which have the same length.
+const fixed = (a, b) => {
+    if (!a)
+        return [[]];
+    let lo = +a[0];
+    let hi = +b[0];
+    const ra = a.slice(1);
+    const rb = b.slice(1);
+    if (lo === hi)
+        return prefix(lo, fixed(ra, rb));
+    const zeros = '0'.repeat(ra.length);
+    const nines = '9'.repeat(ra.length);
+    const out = [];
+    if (ra !== zeros)
+        out.push(...prefix(lo++, fixed(ra, nines)));
+    const last = rb === nines ? [] : prefix(hi--, fixed(zeros, rb));
+    if (lo <= hi) {
+        out.push([digit(lo, hi), ...Array.from(ra, () => digit(0, 9))]);
     }
-    if (pattern.length > MAX_PATTERN_LENGTH) {
-        throw new TypeError('pattern is too long');
-    }
+    out.push(...last);
+    return out;
 };
-//# sourceMappingURL=assert-valid-pattern.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/minimatch/dist/esm/brace-expressions.js
+// The numbers from a to b, where 0 <= a <= b. If width is set, each
+// one has leading zeros to make it that many digits.
+const nonneg = (a, b, width) => {
+    if (width) {
+        return fixed(String(a).padStart(width, '0'), String(b).padStart(width, '0'));
+    }
+    const out = [];
+    for (let len = String(a).length; len <= String(b).length; len++) {
+        const lo = Math.max(a, len === 1 ? 0 : 10 ** (len - 1));
+        const hi = Math.min(b, 10 ** len - 1);
+        out.push(...fixed(String(lo), String(hi)));
+    }
+    return out;
+};
+/**
+ * The strings that the bash brace expansion `{lo..hi}` makes, as
+ * the alternatives of an `@(...)` extglob. Each one is a sequence of
+ * digits and digit classes, so there are only a few of them, even for
+ * a large range.
+ *
+ * If either end has a leading zero, such as `{01..10}`, each number
+ * has leading zeros to make it as long as the longer end, counting a
+ * `-` sign. So `{-05..3}` makes `-05` to `-01`, then `000` to `003`.
+ *
+ * Returns undefined if either end is not a safe integer.
+ */
+const numericRange = (loStr, hiStr) => {
+    let lo = Number(loStr);
+    let hi = Number(hiStr);
+    if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi))
+        return;
+    if (lo > hi)
+        [lo, hi] = [hi, lo];
+    const padded = /^-?0\d/.test(loStr) || /^-?0\d/.test(hiStr);
+    const width = padded ? Math.max(loStr.length, hiStr.length) : 0;
+    const out = [];
+    if (lo < 0) {
+        const neg = nonneg(Math.max(-hi, 1), -lo, width && width - 1);
+        out.push(...neg.map(s => [{ t: 'lit', ch: '-' }, ...s]));
+    }
+    if (hi >= 0)
+        out.push(...nonneg(Math.max(lo, 0), hi, width));
+    return out;
+};
+//# sourceMappingURL=numeric-range.js.map
+;// CONCATENATED MODULE: ./node_modules/@isaacs/nonrecursive-glob-match/dist/esm/parse-class.js
 // translate the various posix character classes into unicode properties
 // this works across all unicode locales
-// { <posix class>: [<translation>, /u flag required, negated]
+// { <posix class>: [<translation>, negated]
 const posixClasses = {
-    '[:alnum:]': ['\\p{L}\\p{Nl}\\p{Nd}', true],
-    '[:alpha:]': ['\\p{L}\\p{Nl}', true],
-    '[:ascii:]': ['\\x' + '00-\\x' + '7f', false],
-    '[:blank:]': ['\\p{Zs}\\t', true],
-    '[:cntrl:]': ['\\p{Cc}', true],
-    '[:digit:]': ['\\p{Nd}', true],
-    '[:graph:]': ['\\p{Z}\\p{C}', true, true],
-    '[:lower:]': ['\\p{Ll}', true],
+    '[:alnum:]': ['\\p{L}\\p{Nl}\\p{Nd}'],
+    '[:alpha:]': ['\\p{L}\\p{Nl}'],
+    '[:ascii:]': ['\\x' + '00-\\x' + '7f'],
+    '[:blank:]': ['\\p{Zs}\\t'],
+    '[:cntrl:]': ['\\p{Cc}'],
+    '[:digit:]': ['\\p{Nd}'],
+    '[:graph:]': ['\\p{Z}\\p{C}', true],
+    '[:lower:]': ['\\p{Ll}'],
     '[:print:]': ['\\p{C}', true],
-    '[:punct:]': ['\\p{P}', true],
-    '[:space:]': ['\\p{Z}\\t\\r\\n\\v\\f', true],
-    '[:upper:]': ['\\p{Lu}', true],
-    '[:word:]': ['\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}', true],
-    '[:xdigit:]': ['A-Fa-f0-9', false],
+    '[:punct:]': ['\\p{P}\\p{S}'],
+    '[:space:]': ['\\p{Z}\\t\\r\\n\\v\\f'],
+    '[:upper:]': ['\\p{Lu}'],
+    '[:word:]': ['\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}'],
+    '[:xdigit:]': ['A-Fa-f0-9'],
 };
 // only need to escape a few things inside of brace expressions
 // escapes: [ \ ] -
 const braceEscape = (s) => s.replace(/[[\]\\-]/g, '\\$&');
-// escape all regexp magic characters
-const regexpEscape = (s) => s.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
-// everything has already been escaped, we just have to join
-const rangesToString = (ranges) => ranges.join('');
-// takes a glob string at a posix brace expression, and returns
-// an equivalent regular expression source, and boolean indicating
-// whether the /u flag needs to be applied, and the number of chars
-// consumed to parse the character class.
-// This also removes out of order ranges, and returns ($.) if the
-// entire class just no good.
-const parseClass = (glob, position) => {
+const noMatch = /$./;
+// Takes a glob string at a posix brace expression. Returns a RegExp
+// that tests one character, and the number of glob chars consumed.
+// If the class is not closed, consumed is 0, and the `[` must be
+// treated as a literal character.
+// Out of order ranges are removed. If nothing is left, the RegExp
+// is `/$./`, and the rest of the glob is consumed, so that the
+// whole glob cannot match.
+const parseClass = (glob, position, nocase = false, form) => {
+    // normalize one class member, if it stays one code point
+    const norm = (c) => {
+        const n = form ? c.normalize(form) : c;
+        return [...n].length === 1 ? n : c;
+    };
     const pos = position;
     /* c8 ignore start */
     if (glob.charAt(pos) !== '[') {
@@ -83779,13 +83694,12 @@ const parseClass = (glob, position) => {
     const negs = [];
     let i = pos + 1;
     let sawStart = false;
-    let uflag = false;
     let escaping = false;
     let negate = false;
     let endPos = pos;
     let rangeStart = '';
     WHILE: while (i < glob.length) {
-        const c = glob.charAt(i);
+        const c = String.fromCodePoint(glob.codePointAt(i));
         if ((c === '!' || c === '^') && i === pos + 1) {
             negate = true;
             i++;
@@ -83806,83 +83720,901 @@ const parseClass = (glob, position) => {
         }
         if (c === '[' && !escaping) {
             // either a posix class, a collation equivalent, or just a [
-            for (const [cls, [unip, u, neg]] of Object.entries(posixClasses)) {
+            for (const [cls, [unip, neg]] of Object.entries(posixClasses)) {
                 if (glob.startsWith(cls, i)) {
                     // invalid, [a-[] is fine, but not [a-[:alpha]]
                     if (rangeStart) {
-                        return ['$.', false, glob.length - pos, true];
+                        return [noMatch, glob.length - pos];
                     }
                     i += cls.length;
                     if (neg)
                         negs.push(unip);
                     else
                         ranges.push(unip);
-                    uflag = uflag || u;
                     continue WHILE;
                 }
             }
         }
         // now it's just a normal character, effectively
         escaping = false;
+        const n = norm(c);
         if (rangeStart) {
             // throw this range away if it's not valid, but others
             // can still match.
-            if (c > rangeStart) {
-                ranges.push(braceEscape(rangeStart) + '-' + braceEscape(c));
+            if (n.codePointAt(0) > rangeStart.codePointAt(0)) {
+                ranges.push(braceEscape(rangeStart) + '-' + braceEscape(n));
             }
-            else if (c === rangeStart) {
-                ranges.push(braceEscape(c));
+            else if (n === rangeStart) {
+                ranges.push(braceEscape(n));
             }
             rangeStart = '';
-            i++;
+            i += c.length;
             continue;
         }
         // now might be the start of a range.
         // can be either c-d or c-] or c<more...>] or c] at this point
-        if (glob.startsWith('-]', i + 1)) {
-            ranges.push(braceEscape(c + '-'));
-            i += 2;
+        if (glob.startsWith('-]', i + c.length)) {
+            ranges.push(braceEscape(n + '-'));
+            i += c.length + 1;
             continue;
         }
-        if (glob.startsWith('-', i + 1)) {
-            rangeStart = c;
-            i += 2;
+        if (glob.startsWith('-', i + c.length)) {
+            rangeStart = n;
+            i += c.length + 1;
             continue;
         }
         // not the start of a range, just a single character
-        ranges.push(braceEscape(c));
-        i++;
+        ranges.push(braceEscape(n));
+        i += c.length;
     }
     if (endPos < i) {
         // didn't see the end of the class, not a valid class,
         // but might still be valid as a literal match.
-        return ['', false, 0, false];
+        return [noMatch, 0];
     }
     // if we got no ranges and no negates, then we have a range that
     // cannot possibly match anything, and that poisons the whole glob
     if (!ranges.length && !negs.length) {
-        return ['$.', false, glob.length - pos, true];
+        return [noMatch, glob.length - pos];
     }
-    // if we got one positive range, and it's a single character, then that's
-    // not actually a magic pattern, it's just that one literal character.
-    // we should not treat that as "magic", we should just return the literal
-    // character. [_] is a perfectly valid way to escape glob magic chars.
-    if (negs.length === 0 &&
-        ranges.length === 1 &&
-        /^\\?.$/.test(ranges[0]) &&
-        !negate) {
-        const r = ranges[0].length === 2 ? ranges[0].slice(-1) : ranges[0];
-        return [regexpEscape(r), false, endPos - pos, false];
-    }
-    const sranges = '[' + (negate ? '^' : '') + rangesToString(ranges) + ']';
-    const snegs = '[' + (negate ? '' : '^') + rangesToString(negs) + ']';
-    const comb = ranges.length && negs.length ? '(' + sranges + '|' + snegs + ')'
-        : ranges.length ? sranges
-            : snegs;
-    return [comb, uflag, endPos - pos, true];
+    const sranges = '[' + (negate ? '^' : '') + ranges.join('') + ']';
+    const snegs = '[' + (negate ? '' : '^') + negs.join('') + ']';
+    const comb = '^' +
+        (ranges.length && negs.length ? '(' + sranges + '|' + snegs + ')'
+            : ranges.length ? sranges
+                : snegs);
+    return [new RegExp(comb, nocase ? 'iu' : 'u'), endPos - pos];
 };
-//# sourceMappingURL=brace-expressions.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/minimatch/dist/esm/unescape.js
+//# sourceMappingURL=parse-class.js.map
+;// CONCATENATED MODULE: ./node_modules/@isaacs/nonrecursive-glob-match/dist/esm/index.js
+
+
+// the end of the pattern, or of a negated sub-pattern
+const MATCH = { t: 'match', id: 0 };
+const extTypes = '!?+*@';
+const lit = (ch) => ({ t: 'lit', ch });
+const reEscape = (s) => s.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
+// a RegExp that only matches `s`, with unicode case folding
+const newFoldRe = (s) => new RegExp(`^${reEscape(s)}$`, 'iu');
+// foldRe for one literal char. The same chars are in most patterns,
+// so keep them. A RegExp without the `g` or `y` flag has no state to
+// share.
+const foldCache = new Map();
+const foldRe = (ch) => {
+    let re = foldCache.get(ch);
+    if (!re) {
+        re = newFoldRe(ch);
+        if (foldCache.size >= 1000)
+            foldCache.clear();
+        foldCache.set(ch, re);
+    }
+    return re;
+};
+const litMatch = (l, c) => {
+    if (c === l.ch)
+        return true;
+    if (!l.re)
+        return false;
+    const code = c.charCodeAt(0);
+    if (code >= 128)
+        return l.re.test(c);
+    const ascii = (l.ascii ??= new Uint8Array(128));
+    ascii[code] ||= l.re.test(c) ? 1 : 2;
+    return ascii[code] === 1;
+};
+const tokenize = (p, nocase, noext, form, mark) => {
+    const toks = [];
+    for (let i = 0; i < p.length;) {
+        const c = String.fromCodePoint(p.codePointAt(i));
+        if (mark) {
+            // a \ before a range would only escape its first char
+            const m = c === '\\' && p.startsWith(mark, i + 1) ? 1 : 0;
+            if (m || c === mark) {
+                const start = i + m + mark.length;
+                const end = p.indexOf(mark, start);
+                const r = /^(-?\d+)\.\.(-?\d+)$/.exec(p.slice(start, end));
+                const alts = end !== -1 && r && numericRange(r[1], r[2]);
+                if (alts) {
+                    toks.push({ t: 'ext', type: '@', alts });
+                    i = end + mark.length;
+                    continue;
+                }
+            }
+        }
+        if (c === '\\') {
+            // a trailing \ is a literal \
+            const e = p.codePointAt(i + 1);
+            const ch = e === undefined ? c : String.fromCodePoint(e);
+            toks.push(lit(ch));
+            i += 1 + ch.length;
+            continue;
+        }
+        if (c === '[') {
+            const [re, consumed] = parseClass(p, i, nocase, form);
+            if (consumed) {
+                toks.push({ t: 'class', re });
+                i += consumed;
+                continue;
+            }
+        }
+        if (!noext && extTypes.includes(c) && p[i + 1] === '(') {
+            toks.push({ t: 'open', type: c });
+            i += 2;
+            continue;
+        }
+        toks.push(!noext && c === '|' ? { t: 'bar' }
+            : !noext && c === ')' ? { t: 'close' }
+                : c === '*' ? { t: 'star' }
+                    : c === '?' ? { t: 'any' }
+                        : lit(c));
+        i += c.length;
+    }
+    return toks;
+};
+// map each open token index to the index of its close token
+const pair = (toks) => {
+    const pairs = new Map();
+    const stack = [];
+    toks.forEach((tok, i) => {
+        if (tok.t === 'open')
+            stack.push(i);
+        else if (tok.t === 'close' && stack.length)
+            pairs.set(stack.pop(), i);
+    });
+    return pairs;
+};
+// build the alternatives between start and end. An open token that
+// is not closed is never inside a closed extglob, so bar and close
+// tokens are only literal at the top level.
+const build = (toks, pairs, start, end, top) => {
+    let seq = [];
+    const alts = [seq];
+    for (let i = start; i < end; i++) {
+        const tok = toks[i];
+        const close = pairs.get(i);
+        if (tok.t === 'open' && close !== undefined) {
+            const sub = build(toks, pairs, i + 1, close, false);
+            seq.push({ t: 'ext', type: tok.type, alts: sub });
+            i = close;
+        }
+        else if (tok.t === 'bar' && !top) {
+            alts.push((seq = []));
+        }
+        else if (tok.t === 'open') {
+            seq.push(lit(tok.type), lit('('));
+        }
+        else if (tok.t === 'bar') {
+            seq.push(lit('|'));
+        }
+        else if (tok.t === 'close') {
+            seq.push(lit(')'));
+        }
+        else {
+            seq.push(tok);
+        }
+    }
+    return alts;
+};
+// normalize each run of literal chars as one string, so that a char
+// and the combining marks after it compose (or decompose) together.
+// Syntax is already parsed, so a char that normalizes to a syntax
+// char (such as full-width `＊` in NFKC) stays a literal.
+const normalize = (items, form) => {
+    const out = [];
+    let run = '';
+    const flush = () => {
+        for (const ch of run.normalize(form))
+            out.push(lit(ch));
+        run = '';
+    };
+    for (const it of items) {
+        if (it.t === 'lit') {
+            run += it.ch;
+            continue;
+        }
+        flush();
+        out.push(it.t === 'ext' ?
+            { ...it, alts: it.alts.map(a => normalize(a, form)) }
+            : it);
+    }
+    flush();
+    return out;
+};
+// the start node, and the number of node ids. Ids are dense, from 0
+// for the match node.
+const compile = (items, nocase) => {
+    let id = 1;
+    const split = (out) => ({ t: 'split', id: id++, out });
+    const seq = (items, next) => items.reduceRight((next, it) => item(it, next), next);
+    const item = (it, next) => {
+        switch (it.t) {
+            case 'lit':
+                const re = nocase ? foldRe(it.ch) : undefined;
+                return { t: 'lit', id: id++, ch: it.ch, re, next };
+            case 'any':
+            case 'star':
+                return { t: it.t, id: id++, next };
+            case 'class':
+                return { t: 'class', id: id++, re: it.re, next };
+        }
+        const alts = (next) => it.alts.map(a => seq(a, next));
+        switch (it.type) {
+            case '@':
+                return split(alts(next));
+            case '?':
+                return split([next, ...alts(next)]);
+            case '!':
+                return { t: 'neg', id: id++, sub: split(alts(MATCH)), next };
+        }
+        // * and +, loop back after each match
+        const after = split([]);
+        const entry = split(alts(after));
+        after.out.push(next, entry);
+        return it.type === '*' ? after : entry;
+    };
+    const start = seq(items, MATCH);
+    return [start, id];
+};
+// one line per node, in the order that a walk from the start
+// reaches them. Edges point to node ids. The nodes of a negated
+// sub-pattern are indented under their negation.
+const show = (start) => {
+    const lines = [];
+    const seen = new Set();
+    const ref = (n) => (n.t === 'match' ? 'match' : String(n.id));
+    const walk = (n, indent) => {
+        if (n.t === 'match' || seen.has(n))
+            return;
+        seen.add(n);
+        const line = (desc) => lines.push(`${indent}${n.id}: ${desc}`);
+        switch (n.t) {
+            case 'split':
+                line(`split -> ${n.out.map(ref).join(', ')}`);
+                for (const o of n.out)
+                    walk(o, indent);
+                return;
+            case 'neg':
+                line(`!(${ref(n.sub)}) -> ${ref(n.next)}`);
+                walk(n.sub, indent + '  ');
+                return walk(n.next, indent);
+            case 'lit':
+                line(`${JSON.stringify(n.ch)} -> ${ref(n.next)}`);
+                break;
+            case 'class':
+                line(`${n.re} -> ${ref(n.next)}`);
+                break;
+            default:
+                line(`${n.t === 'any' ? '?' : '*'} -> ${ref(n.next)}`);
+        }
+        walk(n.next, indent);
+    };
+    walk(start, '');
+    return [`start -> ${ref(start)}`, ...lines].join('\n');
+};
+// The threads at one position in the string. Each node thread is
+// only kept once, and runs with the same state are only kept once,
+// so that identical threads merge. The match node is not in
+// `threads`, because it can not step. It sets `match` instead.
+class State {
+    // set by the Sim, to mark the nodes that this state has
+    gen;
+    threads = [];
+    match = false;
+    runs = [];
+    // the sorted ids of the threads, with 0 for a match, once the
+    // state is done
+    ids = [];
+    constructor(gen) {
+        this.gen = gen;
+    }
+    // no threads, so nothing more can match
+    get dead() {
+        return !this.threads.length && !this.match && !this.runs.length;
+    }
+}
+// true if the two states hold the same threads
+const sameState = (a, b) => {
+    if (a.ids.length !== b.ids.length)
+        return false;
+    if (a.runs.length !== b.runs.length)
+        return false;
+    if (a.ids.some((id, i) => id !== b.ids[i]))
+        return false;
+    return a.runs.every(r => b.runs.some(o => o.neg === r.neg && sameState(o.state, r.state)));
+};
+const marks = (size) => ({
+    has: new Float64Array(size),
+    seen: new Float64Array(size),
+    gen: 0,
+});
+class Sim {
+    // `.` and `..` only match literal dots, even with `dot:true`
+    dots;
+    // the string starts with `.`, and `dot:true` is not set
+    dotStart;
+    #marks;
+    constructor(dots, dotStart, marks) {
+        this.dots = dots;
+        this.dotStart = dotStart;
+        this.#marks = marks;
+    }
+    state() {
+        return new State(++this.#marks.gen);
+    }
+    // sort the ids of a state, once it has all of its threads
+    done(state) {
+        state.ids = state.threads.map(n => n.id).sort((a, b) => a - b);
+        if (state.match)
+            state.ids.unshift(MATCH.id);
+        return state;
+    }
+    // true the first time that the state walks through the node, so
+    // that loops in the graph stop
+    #visit(state, node) {
+        const { seen } = this.#marks;
+        if (seen[node.id] === state.gen)
+            return false;
+        seen[node.id] = state.gen;
+        return true;
+    }
+    #addThread(state, node) {
+        const { has } = this.#marks;
+        if (has[node.id] === state.gen)
+            return false;
+        has[node.id] = state.gen;
+        state.threads.push(node);
+        return true;
+    }
+    // wildcards only match a leading dot if `dot:true`. In a negated
+    // sub-pattern, this does not apply, because the negation itself
+    // can not match a leading dot.
+    restricted(i, top) {
+        return top && (this.dots || (this.dotStart && i === 0));
+    }
+    add(state, node, i, top) {
+        switch (node.t) {
+            case 'split':
+                if (!this.#visit(state, node))
+                    return;
+                for (const o of node.out)
+                    this.add(state, o, i, top);
+                return;
+            case 'neg':
+                if (!this.#visit(state, node))
+                    return;
+                const sub = this.state();
+                this.add(sub, node.sub, i, false);
+                this.done(sub);
+                return this.addRun(state, { t: 'run', neg: node, state: sub }, i, top);
+            case 'star':
+                // a * can not start a dotfile, even if it matches nothing
+                if (this.restricted(i, top))
+                    return;
+                if (this.#addThread(state, node))
+                    this.add(state, node.next, i, top);
+                return;
+            case 'match':
+                state.match = true;
+                return;
+            default:
+                this.#addThread(state, node);
+        }
+    }
+    addRun(state, run, i, top) {
+        for (const r of state.runs) {
+            if (r.neg === run.neg && sameState(r.state, run.state))
+                return;
+        }
+        state.runs.push(run);
+        if (!run.state.match) {
+            this.add(state, run.neg.next, i, top);
+        }
+    }
+    // the threads after char `c`, at index `i`
+    step(state, c, i, top) {
+        const next = this.state();
+        for (const th of state.threads) {
+            switch (th.t) {
+                case 'lit':
+                    if (litMatch(th, c)) {
+                        this.add(next, th.next, i + 1, top);
+                    }
+                    break;
+                case 'any':
+                    if (!this.restricted(i, top))
+                        this.add(next, th.next, i + 1, top);
+                    break;
+                case 'class':
+                    if (!this.restricted(i, top) && th.re.test(c)) {
+                        this.add(next, th.next, i + 1, top);
+                    }
+                    break;
+                case 'star':
+                    if (!this.restricted(i, top))
+                        this.add(next, th, i + 1, top);
+            }
+        }
+        if (!this.restricted(i, top)) {
+            for (const run of state.runs) {
+                // a sub-pattern with no threads can not match again, so the
+                // run stays the same
+                if (run.state.dead) {
+                    this.addRun(next, run, i + 1, top);
+                    continue;
+                }
+                const sub = this.step(run.state, c, i, false);
+                this.addRun(next, { t: 'run', neg: run.neg, state: sub }, i + 1, top);
+            }
+        }
+        return this.done(next);
+    }
+}
+// A canonical key for the threads in a state. States with the same
+// key hold the same threads, so they match the same strings.
+const stateKey = (state) => {
+    const ids = state.ids.join();
+    if (!state.runs.length)
+        return ids;
+    const runs = state.runs.map(r => `${r.neg.id}(${stateKey(r.state)})`);
+    return `${ids}|${runs.sort().join('|')}`;
+};
+// The cache can hold about this many chars of state keys and
+// transitions. When it is full, it is cleared, so that a pattern
+// can not use an unbounded amount of memory.
+const DFA_BUDGET = 1 << 18;
+// A cache of the states that the simulation reaches, built as the
+// matcher is used. Each char of a string is then one Map lookup,
+// once the states that it leads to are known.
+//
+// The dot rules only restrict the first char of a dotfile (strings
+// that are only `.` or `..` do not use the cache). So a dotfile
+// starts at its own state, which takes its first step with the
+// restriction, and every other state takes steps without it.
+class Dfa {
+    #start;
+    #states = new Map();
+    #size = 0;
+    #plain;
+    #dotStart;
+    #sim;
+    #dotSim;
+    constructor(start, marks) {
+        this.#start = start;
+        this.#sim = new Sim(false, false, marks);
+        this.#dotSim = new Sim(false, true, marks);
+    }
+    #make(state) {
+        return {
+            state,
+            match: state.match,
+            dead: state.dead,
+            next: new Map(),
+        };
+    }
+    #intern(state) {
+        const key = stateKey(state);
+        const found = this.#states.get(key);
+        if (found)
+            return found;
+        if (this.#size > DFA_BUDGET)
+            this.#clear();
+        const d = this.#make(state);
+        this.#states.set(key, d);
+        this.#size += key.length + 1;
+        return d;
+    }
+    #clear() {
+        this.#states.clear();
+        this.#size = 0;
+        this.#plain = undefined;
+        this.#dotStart = undefined;
+    }
+    start(dotStart) {
+        if (dotStart) {
+            if (this.#dotStart)
+                return this.#dotStart;
+            const state = this.#dotSim.state();
+            this.#dotSim.add(state, this.#start, 0, true);
+            return (this.#dotStart = this.#make(this.#dotSim.done(state)));
+        }
+        if (this.#plain)
+            return this.#plain;
+        const state = this.#sim.state();
+        this.#sim.add(state, this.#start, 0, true);
+        return (this.#plain = this.#intern(this.#sim.done(state)));
+    }
+    // the next state, after a miss in `d.ascii`
+    next(d, c) {
+        const code = c.charCodeAt(0);
+        const found = code < 128 ? undefined : d.next.get(c);
+        if (found)
+            return found;
+        // the dotfile start is not in the cache, so it is never shared
+        const n = d === this.#dotStart ?
+            this.#intern(this.#dotSim.step(d.state, c, 0, true))
+            : this.#intern(this.#sim.step(d.state, c, 1, true));
+        if (code < 128) {
+            if (!d.ascii) {
+                d.ascii = new Array(128);
+                this.#size += 128;
+            }
+            d.ascii[code] = n;
+        }
+        else {
+            d.next.set(c, n);
+        }
+        this.#size++;
+        return n;
+    }
+}
+// the nodes in order, if the graph is a single chain
+const linear = (start) => {
+    const nodes = [];
+    for (let n = start; n.t !== 'match'; n = n.next) {
+        if (n.t === 'split' || n.t === 'neg')
+            return undefined;
+        nodes.push(n);
+    }
+    return nodes;
+};
+// Match a chain of nodes. Each node other than `*` matches exactly
+// one char, so on a failure it is enough to go back to the last `*`
+// and let it match one more char. This takes at most
+// nodes.length * chars.length steps.
+const testLinear = (nodes, chars, start, end) => {
+    let ni = 0;
+    let ci = start;
+    let starNi = -1;
+    let starCi = 0;
+    while (ci < end) {
+        const n = nodes[ni];
+        if (n?.t === 'star') {
+            starNi = ni++;
+            starCi = ci;
+            continue;
+        }
+        const c = chars[ci];
+        if (n &&
+            (n.t === 'any' ||
+                (n.t === 'lit' && litMatch(n, c)) ||
+                (n.t === 'class' && n.re.test(c)))) {
+            ni++;
+            ci++;
+            continue;
+        }
+        if (starNi === -1)
+            return false;
+        ni = starNi + 1;
+        ci = ++starCi;
+    }
+    while (nodes[ni]?.t === 'star')
+        ni++;
+    return ni === nodes.length;
+};
+// The least and most chars that the items can match. These are only
+// bounds: a negation can match a string of any length, so it counts
+// as 0 to Infinity.
+const lengths = (items) => {
+    let min = 0;
+    let max = 0;
+    for (const it of items) {
+        const [lo, hi] = itemLengths(it);
+        min += lo;
+        max += hi;
+    }
+    return [min, max];
+};
+const itemLengths = (it) => {
+    if (it.t === 'star')
+        return [0, Infinity];
+    if (it.t !== 'ext')
+        return [1, 1];
+    if (it.type === '!')
+        return [0, Infinity];
+    const alts = it.alts.map(lengths);
+    const min = Math.min(...alts.map(a => a[0]));
+    const max = Math.max(...alts.map(a => a[1]));
+    // a loop of alternatives that only match the empty string is empty
+    const loop = max === 0 ? 0 : Infinity;
+    return (it.type === '@' ? [min, max]
+        : it.type === '?' ? [0, max]
+            : it.type === '*' ? [0, loop]
+                : [min, loop]);
+};
+// true if the chars from `start` match the literals
+const hasAffix = (lits, chars, start) => {
+    for (let j = 0; j < lits.length; j++) {
+        if (!litMatch(lits[j], chars[start + j]))
+            return false;
+    }
+    return true;
+};
+// a `/`, or half of a surrogate pair
+const slashOrSurrogate = /[/\ud800-\udfff]/;
+const surrogate = /[\ud800-\udfff]/;
+// a string can be indexed by code point, unless it has surrogate
+// pairs
+const codePoints = (s) => surrogate.test(s) ? [...s] : s;
+const noSlash = (s) => {
+    if (s.includes('/')) {
+        throw new Error('can only match a single path portion, got: ' + s);
+    }
+};
+class Matcher {
+    pattern;
+    options;
+    #start;
+    // the number of node ids
+    #size;
+    #marks;
+    // the Sim for strings that are only `.` or `..`
+    #dotsSim;
+    // the string to compare, if the pattern has no magic. With
+    // `nocase:true`, the RegExp that folds case is made when it is
+    // first used.
+    #literal;
+    #literalFold = false;
+    #literalRe;
+    // the nodes between the prefix and suffix, if the graph is a
+    // single chain
+    #linear;
+    // the linear nodes are only `*` and `?`, so the length bounds and
+    // the prefix and suffix decide the match
+    #wild = false;
+    // the least and most chars that a match can have
+    #min = 0;
+    #max = Infinity;
+    // the literals that a match must start and end with. Each one
+    // matches exactly one char, and they are distinct items in the
+    // pattern, so a string that does not have them can not match.
+    #prefix = [];
+    #suffix = [];
+    // the prefix and suffix as strings, if they do not fold case
+    #prefixStr;
+    #suffixStr;
+    // there is a prefix or suffix to check
+    #affix = false;
+    #dfa;
+    #form;
+    constructor(pattern, options = {}) {
+        if (pattern.includes('/')) {
+            throw new Error('can only match a single path portion, got pattern: ' + pattern);
+        }
+        this.pattern = pattern;
+        this.options = options;
+        const { nocase = false, noext = false, normalize: n } = options;
+        this.#form = n === true ? 'NFC' : n || undefined;
+        // a pattern that is only an empty extglob is a literal string,
+        // except for `!()`, which matches any non-empty string
+        const literal = /^[?*+@]\(\)$/.test(pattern);
+        const toks = tokenize(pattern, nocase, noext || literal, this.#form, options.rangeMark);
+        let [items] = build(toks, pair(toks), 0, toks.length, true);
+        if (this.#form)
+            items = normalize(items, this.#form);
+        const [start, size] = compile(items, nocase);
+        this.#start = start;
+        this.#size = size;
+        if (items.every(it => it.t === 'lit')) {
+            this.#literal = items.map(it => it.ch).join('');
+            this.#literalFold = nocase;
+        }
+        else {
+            const lit = (it) => it.t !== 'lit' ? undefined
+                : nocase ? { ch: it.ch, re: foldRe(it.ch) }
+                    : { ch: it.ch };
+            for (const it of items) {
+                const l = lit(it);
+                if (!l)
+                    break;
+                this.#prefix.push(l);
+            }
+            for (let j = items.length - 1; j >= 0; j--) {
+                const l = lit(items[j]);
+                if (!l)
+                    break;
+                this.#suffix.unshift(l);
+            }
+            this.#affix = !!(this.#prefix.length || this.#suffix.length);
+            if (!nocase) {
+                this.#prefixStr = this.#prefix.map(l => l.ch).join('');
+                this.#suffixStr = this.#suffix.map(l => l.ch).join('');
+            }
+            this.#linear = linear(this.#start)?.slice(this.#prefix.length, -this.#suffix.length || undefined);
+            this.#wild = !!this.#linear?.every(n => n.t === 'star' || n.t === 'any');
+            const [min, max] = lengths(items);
+            this.#min = min;
+            this.#max = max;
+        }
+    }
+    test(s) {
+        // The `/` check uses the string as given, so with normalization it
+        // is a separate step. Otherwise, one scan finds both a `/` and the
+        // surrogate pairs that stop the string being indexed by code point.
+        if (this.#form) {
+            noSlash(s);
+            return this.#test(s.normalize(this.#form));
+        }
+        if (slashOrSurrogate.test(s)) {
+            noSlash(s);
+            return this.#test(s, [...s]);
+        }
+        return this.#test(s, s);
+    }
+    /**
+     * The same as {@link Matcher#test}, but the string is not checked
+     * for `/` chars, so the result for a string that has one is not
+     * defined. Only use it for a string that is known to be one path
+     * portion, such as a part of a path that was split on `/`. It can
+     * be faster, because some patterns do not need to look at each char
+     * of the string.
+     */
+    testUnchecked(s) {
+        return this.#test(this.#form ? s.normalize(this.#form) : s);
+    }
+    // Test a string that has no `/`. `chars` indexes it by code point.
+    // If it is not given, it is only found if a step needs it.
+    #test(s, chars) {
+        if (this.#literal !== undefined) {
+            return this.#literalFold ?
+                (this.#literalRe ??= newFoldRe(this.#literal)).test(s)
+                : s === this.#literal;
+        }
+        // the length check means that the prefix and suffix do not
+        // overlap. Without the chars, the length in code points is from
+        // half of the UTF-16 length (if each one is a surrogate pair) to
+        // all of it, which is often enough to know.
+        const min = this.#min;
+        const max = this.#max;
+        if (chars === undefined) {
+            const most = s.length;
+            const least = (most + 1) >> 1;
+            if (most < min || least > max)
+                return false;
+            if (least < min || most > max)
+                chars = codePoints(s);
+        }
+        if (chars !== undefined &&
+            (chars.length < min || chars.length > max)) {
+            return false;
+        }
+        const prefix = this.#prefix.length;
+        if (this.#affix) {
+            if (this.#prefixStr !== undefined && this.#suffixStr !== undefined) {
+                if (!s.startsWith(this.#prefixStr) ||
+                    !s.endsWith(this.#suffixStr)) {
+                    return false;
+                }
+            }
+            else {
+                chars ??= codePoints(s);
+                const end = chars.length - this.#suffix.length;
+                if (!hasAffix(this.#prefix, chars, 0) ||
+                    !hasAffix(this.#suffix, chars, end)) {
+                    return false;
+                }
+            }
+        }
+        const dotStart = !this.options.dot && s.startsWith('.');
+        if (this.#linear) {
+            // `.` and `..` only match literal dots, even with `dot:true`
+            if (s === '.' || s === '..')
+                return false;
+            // only a literal can match the leading dot. A `*` can not
+            // start a dotfile, even if it matches nothing.
+            if (dotStart && !prefix)
+                return false;
+            if (this.#wild)
+                return true;
+            chars ??= codePoints(s);
+            const end = chars.length - this.#suffix.length;
+            return testLinear(this.#linear, chars, prefix, end);
+        }
+        chars ??= codePoints(s);
+        if (s === '.' || s === '..') {
+            this.#marks ??= marks(this.#size);
+            const sim = (this.#dotsSim ??= new Sim(true, false, this.#marks));
+            const start = sim.state();
+            sim.add(start, this.#start, 0, true);
+            let state = sim.done(start);
+            for (let i = 0; i < chars.length; i++) {
+                state = sim.step(state, chars[i], i, true);
+            }
+            return state.match;
+        }
+        this.#marks ??= marks(this.#size);
+        const dfa = (this.#dfa ??= new Dfa(this.#start, this.#marks));
+        let d = dfa.start(dotStart);
+        // read char codes from the string, so that a one-char string is
+        // only made for a cache miss
+        const str = chars === s;
+        for (let i = 0; i < chars.length; i++) {
+            if (d.dead)
+                return false;
+            const code = str ? s.charCodeAt(i) : chars[i].charCodeAt(0);
+            d = d.ascii?.[code] ?? dfa.next(d, chars[i]);
+        }
+        return d.match;
+    }
+    /** a readable listing of the state machine */
+    toString() {
+        return show(this.#start);
+    }
+}
+//# sourceMappingURL=index.js.map
+;// CONCATENATED MODULE: ./node_modules/minimatch/dist/esm/assert-valid-pattern.js
+const MAX_PATTERN_LENGTH = 1024 * 64;
+const assertValidPattern = (pattern) => {
+    if (typeof pattern !== 'string') {
+        throw new TypeError('invalid pattern');
+    }
+    if (pattern.length > MAX_PATTERN_LENGTH) {
+        throw new TypeError('pattern is too long');
+    }
+};
+//# sourceMappingURL=assert-valid-pattern.js.map
+;// CONCATENATED MODULE: ./node_modules/minimatch/dist/esm/escape.js
+/**
+ * Escape all magic characters in a glob pattern.
+ *
+ * If the {@link MinimatchOptions.windowsPathsNoEscape}
+ * option is used, then characters are escaped by wrapping in `[]`, because
+ * a magic character wrapped in a character class can only be satisfied by
+ * that exact character.  In this mode, `\` is _not_ escaped, because it is
+ * not interpreted as a magic character, but instead as a path separator.
+ *
+ * If the {@link MinimatchOptions.magicalBraces} option is used,
+ * then braces (`{` and `}`) will be escaped.
+ *
+ * A leading `#` or `!` is escaped as well, so that the result is never a
+ * comment or a negated pattern. In `windowsPathsNoEscape` mode, a leading
+ * `!` is written as `@(!)`, because `[!` starts a negated class.
+ */
+const escape_escape = (s, { windowsPathsNoEscape = false, magicalBraces = false, } = {}) => {
+    // don't need to escape +@! because we escape the parens
+    // that make those magic, and escaping ! as [!] isn't valid,
+    // because [!]] is a valid glob class meaning not ']'.
+    // However, at the start of the pattern, '!' negates the pattern and
+    // '#' makes it a comment, so the first character is handled below.
+    const e = magicalBraces ?
+        windowsPathsNoEscape ? s.replace(/[?*()[\]{}]/g, '[$&]')
+            : s.replace(/[?*()[\]\\{}]/g, '\\$&')
+        : windowsPathsNoEscape ? s.replace(/[?*()[\]]/g, '[$&]')
+            : s.replace(/[?*()[\]\\]/g, '\\$&');
+    const c = e.charAt(0);
+    if (c === '#') {
+        return (windowsPathsNoEscape ? '[#]' : '\\#') + e.slice(1);
+    }
+    if (c === '!') {
+        // '[!]' can not be used, because '[!' starts a negated class, and
+        // '\' is a path separator in windowsPathsNoEscape mode. '@(!)'
+        // matches only '!'. If extglobs are disabled with `noext`, it
+        // matches nothing, rather than everything.
+        return (windowsPathsNoEscape ? '@(!)' : '\\!') + e.slice(1);
+    }
+    return e;
+};
+//# sourceMappingURL=escape.js.map
+;// CONCATENATED MODULE: ./node_modules/minimatch/dist/esm/unescape.js
 /**
  * Un-escape a string that has been escaped with {@link escape}.
  *
@@ -83903,983 +84635,241 @@ const parseClass = (glob, position) => {
  * unescaped.
  */
 const unescape_unescape = (s, { windowsPathsNoEscape = false, magicalBraces = true, } = {}) => {
+    // escape() writes a leading '!' as '@(!)' in windowsPathsNoEscape mode
+    if (windowsPathsNoEscape && s.startsWith('@(!)')) {
+        return ('!' + unescape_unescape(s.slice(4), { windowsPathsNoEscape, magicalBraces }));
+    }
+    // Skip backslash escapes while finding bracket escapes, without
+    // consuming the character before a bracket (which may close the
+    // previous escape).
     if (magicalBraces) {
         return windowsPathsNoEscape ?
             s.replace(/\[([^/\\])\]/g, '$1')
             : s
-                .replace(/((?!\\).|^)\[([^/\\])\]/g, '$1$2')
+                .replace(/\\.|\[([^/\\])\]/g, (match, value) => value ?? match)
                 .replace(/\\([^/])/g, '$1');
     }
     return windowsPathsNoEscape ?
         s.replace(/\[([^/\\{}])\]/g, '$1')
         : s
-            .replace(/((?!\\).|^)\[([^/\\{}])\]/g, '$1$2')
+            .replace(/\\.|\[([^/\\{}])\]/g, (match, value) => value ?? match)
             .replace(/\\([^/{}])/g, '$1');
 };
 //# sourceMappingURL=unescape.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/minimatch/dist/esm/ast.js
-// parse a single path portion
-var _a;
-
-
-const types = new Set(['!', '?', '+', '*', '@']);
-const isExtglobType = (c) => types.has(c);
-const isExtglobAST = (c) => isExtglobType(c.type);
-// Map of which extglob types can adopt the children of a nested extglob
-//
-// anything but ! can adopt a matching type:
-// +(a|+(b|c)|d) => +(a|b|c|d)
-// *(a|*(b|c)|d) => *(a|b|c|d)
-// @(a|@(b|c)|d) => @(a|b|c|d)
-// ?(a|?(b|c)|d) => ?(a|b|c|d)
-//
-// * can adopt anything, because 0 or repetition is allowed
-// *(a|?(b|c)|d) => *(a|b|c|d)
-// *(a|+(b|c)|d) => *(a|b|c|d)
-// *(a|@(b|c)|d) => *(a|b|c|d)
-//
-// + can adopt @, because 1 or repetition is allowed
-// +(a|@(b|c)|d) => +(a|b|c|d)
-//
-// + and @ CANNOT adopt *, because 0 would be allowed
-// +(a|*(b|c)|d) => would match "", on *(b|c)
-// @(a|*(b|c)|d) => would match "", on *(b|c)
-//
-// + and @ CANNOT adopt ?, because 0 would be allowed
-// +(a|?(b|c)|d) => would match "", on ?(b|c)
-// @(a|?(b|c)|d) => would match "", on ?(b|c)
-//
-// ? can adopt @, because 0 or 1 is allowed
-// ?(a|@(b|c)|d) => ?(a|b|c|d)
-//
-// ? and @ CANNOT adopt * or +, because >1 would be allowed
-// ?(a|*(b|c)|d) => would match bbb on *(b|c)
-// @(a|*(b|c)|d) => would match bbb on *(b|c)
-// ?(a|+(b|c)|d) => would match bbb on +(b|c)
-// @(a|+(b|c)|d) => would match bbb on +(b|c)
-//
-// ! CANNOT adopt ! (nothing else can either)
-// !(a|!(b|c)|d) => !(a|b|c|d) would fail to match on b (not not b|c)
-//
-// ! can adopt @
-// !(a|@(b|c)|d) => !(a|b|c|d)
-//
-// ! CANNOT adopt *
-// !(a|*(b|c)|d) => !(a|b|c|d) would match on bbb, not allowed
-//
-// ! CANNOT adopt +
-// !(a|+(b|c)|d) => !(a|b|c|d) would match on bbb, not allowed
-//
-// ! CANNOT adopt ?
-// x!(a|?(b|c)|d) => x!(a|b|c|d) would fail to match "x"
-const adoptionMap = new Map([
-    ['!', ['@']],
-    ['?', ['?', '@']],
-    ['@', ['@']],
-    ['*', ['*', '+', '?', '@']],
-    ['+', ['+', '@']],
-]);
-// nested extglobs that can be adopted in, but with the addition of
-// a blank '' element.
-const adoptionWithSpaceMap = new Map([
-    ['!', ['?']],
-    ['@', ['?']],
-    ['+', ['?', '*']],
-]);
-// union of the previous two maps
-const adoptionAnyMap = new Map([
-    ['!', ['?', '@']],
-    ['?', ['?', '@']],
-    ['@', ['?', '@']],
-    ['*', ['*', '+', '?', '@']],
-    ['+', ['+', '@', '?', '*']],
-]);
-// Extglobs that can take over their parent if they are the only child
-// the key is parent, value maps child to resulting extglob parent type
-// '@' is omitted because it's a special case. An `@` extglob with a single
-// member can always be usurped by that subpattern.
-const usurpMap = new Map([
-    ['!', new Map([['!', '@']])],
-    [
-        '?',
-        new Map([
-            ['*', '*'],
-            ['+', '*'],
-        ]),
-    ],
-    [
-        '@',
-        new Map([
-            ['!', '!'],
-            ['?', '?'],
-            ['@', '@'],
-            ['*', '*'],
-            ['+', '+'],
-        ]),
-    ],
-    [
-        '+',
-        new Map([
-            ['?', '*'],
-            ['*', '*'],
-        ]),
-    ],
-]);
-// Patterns that get prepended to bind to the start of either the
-// entire string, or just a single path portion, to prevent dots
-// and/or traversal patterns, when needed.
-// Exts don't need the ^ or / bit, because the root binds that already.
-const startNoTraversal = '(?!(?:^|/)\\.\\.?(?:$|/))';
-const startNoDot = '(?!\\.)';
-// characters that indicate a start of pattern needs the "no dots" bit,
-// because a dot *might* be matched. ( is not in the list, because in
-// the case of a child extglob, it will handle the prevention itself.
-const addPatternStart = new Set(['[', '.']);
-// cases where traversal is A-OK, no dot prevention needed
-const justDots = new Set(['..', '.']);
-const reSpecials = new Set('().*{}+?[]^$\\!');
-const regExpEscape = (s) => s.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
-// any single thing other than /
-const qmark = '[^/]';
-// * => any number of characters
-const star = qmark + '*?';
-// use + when we need to ensure that *something* matches, because the * is
-// the only thing in the path portion.
-const starNoEmpty = qmark + '+?';
-// remove the \ chars that we added if we end up doing a nonmagic compare
-// const deslash = (s: string) => s.replace(/\\(.)/g, '$1')
-let ID = 0;
-class AST {
-    type;
-    #root;
-    #hasMagic;
-    #uflag = false;
-    #parts = [];
-    #parent;
-    #parentIndex;
-    #negs;
-    #filledNegs = false;
-    #options;
-    #toString;
-    // set to true if it's an extglob with no children
-    // (which really means one child of '')
-    #emptyExt = false;
-    id = ++ID;
-    get depth() {
-        return (this.#parent?.depth ?? -1) + 1;
-    }
-    [Symbol.for('nodejs.util.inspect.custom')]() {
-        return {
-            '@@type': 'AST',
-            id: this.id,
-            type: this.type,
-            root: this.#root.id,
-            parent: this.#parent?.id,
-            depth: this.depth,
-            partsLength: this.#parts.length,
-            parts: this.#parts,
-        };
-    }
-    constructor(type, parent, options = {}) {
-        this.type = type;
-        // extglobs are inherently magical
-        if (type)
-            this.#hasMagic = true;
-        this.#parent = parent;
-        this.#root = this.#parent ? this.#parent.#root : this;
-        this.#options = this.#root === this ? options : this.#root.#options;
-        this.#negs = this.#root === this ? [] : this.#root.#negs;
-        if (type === '!' && !this.#root.#filledNegs)
-            this.#negs.push(this);
-        this.#parentIndex = this.#parent ? this.#parent.#parts.length : 0;
-    }
-    get hasMagic() {
-        /* c8 ignore start */
-        if (this.#hasMagic !== undefined)
-            return this.#hasMagic;
-        /* c8 ignore stop */
-        for (const p of this.#parts) {
-            if (typeof p === 'string')
-                continue;
-            if (p.type || p.hasMagic)
-                return (this.#hasMagic = true);
-        }
-        // note: will be undefined until we generate the regexp src and find out
-        return this.#hasMagic;
-    }
-    // reconstructs the pattern
-    toString() {
-        return (this.#toString !== undefined ? this.#toString
-            : !this.type ?
-                (this.#toString = this.#parts.map(p => String(p)).join(''))
-                : (this.#toString =
-                    this.type +
-                        '(' +
-                        this.#parts.map(p => String(p)).join('|') +
-                        ')'));
-    }
-    #fillNegs() {
-        /* c8 ignore start */
-        if (this !== this.#root)
-            throw new Error('should only call on root');
-        if (this.#filledNegs)
-            return this;
-        /* c8 ignore stop */
-        // call toString() once to fill this out
-        this.toString();
-        this.#filledNegs = true;
-        let n;
-        while ((n = this.#negs.pop())) {
-            if (n.type !== '!')
-                continue;
-            // walk up the tree, appending everthing that comes AFTER parentIndex
-            let p = n;
-            let pp = p.#parent;
-            while (pp) {
-                for (let i = p.#parentIndex + 1; !pp.type && i < pp.#parts.length; i++) {
-                    for (const part of n.#parts) {
-                        /* c8 ignore start */
-                        if (typeof part === 'string') {
-                            throw new Error('string part in extglob AST??');
-                        }
-                        /* c8 ignore stop */
-                        part.copyIn(pp.#parts[i]);
-                    }
-                }
-                p = pp;
-                pp = p.#parent;
-            }
-        }
-        return this;
-    }
-    push(...parts) {
-        for (const p of parts) {
-            if (p === '')
-                continue;
-            /* c8 ignore start */
-            if (typeof p !== 'string' &&
-                !(p instanceof _a && p.#parent === this)) {
-                throw new Error('invalid part: ' + p);
-            }
-            /* c8 ignore stop */
-            this.#parts.push(p);
-        }
-    }
-    toJSON() {
-        const ret = this.type === null ?
-            this.#parts
-                .slice()
-                .map(p => (typeof p === 'string' ? p : p.toJSON()))
-            : [this.type, ...this.#parts.map(p => p.toJSON())];
-        if (this.isStart() && !this.type)
-            ret.unshift([]);
-        if (this.isEnd() &&
-            (this === this.#root ||
-                (this.#root.#filledNegs && this.#parent?.type === '!'))) {
-            ret.push({});
-        }
-        return ret;
-    }
-    isStart() {
-        if (this.#root === this)
-            return true;
-        // if (this.type) return !!this.#parent?.isStart()
-        if (!this.#parent?.isStart())
-            return false;
-        if (this.#parentIndex === 0)
-            return true;
-        // if everything AHEAD of this is a negation, then it's still the "start"
-        const p = this.#parent;
-        for (let i = 0; i < this.#parentIndex; i++) {
-            const pp = p.#parts[i];
-            if (!(pp instanceof _a && pp.type === '!')) {
-                return false;
-            }
-        }
-        return true;
-    }
-    isEnd() {
-        if (this.#root === this)
-            return true;
-        if (this.#parent?.type === '!')
-            return true;
-        if (!this.#parent?.isEnd())
-            return false;
-        if (!this.type)
-            return this.#parent?.isEnd();
-        // if not root, it'll always have a parent
-        /* c8 ignore start */
-        const pl = this.#parent ? this.#parent.#parts.length : 0;
-        /* c8 ignore stop */
-        return this.#parentIndex === pl - 1;
-    }
-    copyIn(part) {
-        if (typeof part === 'string')
-            this.push(part);
-        else
-            this.push(part.clone(this));
-    }
-    clone(parent) {
-        const c = new _a(this.type, parent);
-        for (const p of this.#parts) {
-            c.copyIn(p);
-        }
-        return c;
-    }
-    static #parseAST(str, ast, pos, opt, extDepth) {
-        const maxDepth = opt.maxExtglobRecursion ?? 2;
-        let escaping = false;
-        let inBrace = false;
-        let braceStart = -1;
-        let braceNeg = false;
-        if (ast.type === null) {
-            // outside of a extglob, append until we find a start
-            let i = pos;
-            let acc = '';
-            while (i < str.length) {
-                const c = str.charAt(i++);
-                // still accumulate escapes at this point, but we do ignore
-                // starts that are escaped
-                if (escaping || c === '\\') {
-                    escaping = !escaping;
-                    acc += c;
-                    continue;
-                }
-                if (inBrace) {
-                    if (i === braceStart + 1) {
-                        if (c === '^' || c === '!') {
-                            braceNeg = true;
-                        }
-                    }
-                    else if (c === ']' && !(i === braceStart + 2 && braceNeg)) {
-                        inBrace = false;
-                    }
-                    acc += c;
-                    continue;
-                }
-                else if (c === '[') {
-                    inBrace = true;
-                    braceStart = i;
-                    braceNeg = false;
-                    acc += c;
-                    continue;
-                }
-                // we don't have to check for adoption here, because that's
-                // done at the other recursion point.
-                const doRecurse = !opt.noext &&
-                    isExtglobType(c) &&
-                    str.charAt(i) === '(' &&
-                    extDepth <= maxDepth;
-                if (doRecurse) {
-                    ast.push(acc);
-                    acc = '';
-                    const ext = new _a(c, ast);
-                    i = _a.#parseAST(str, ext, i, opt, extDepth + 1);
-                    ast.push(ext);
-                    continue;
-                }
-                acc += c;
-            }
-            ast.push(acc);
-            return i;
-        }
-        // some kind of extglob, pos is at the (
-        // find the next | or )
-        let i = pos + 1;
-        let part = new _a(null, ast);
-        const parts = [];
-        let acc = '';
-        while (i < str.length) {
-            const c = str.charAt(i++);
-            // still accumulate escapes at this point, but we do ignore
-            // starts that are escaped
-            if (escaping || c === '\\') {
-                escaping = !escaping;
-                acc += c;
-                continue;
-            }
-            if (inBrace) {
-                if (i === braceStart + 1) {
-                    if (c === '^' || c === '!') {
-                        braceNeg = true;
-                    }
-                }
-                else if (c === ']' && !(i === braceStart + 2 && braceNeg)) {
-                    inBrace = false;
-                }
-                acc += c;
-                continue;
-            }
-            else if (c === '[') {
-                inBrace = true;
-                braceStart = i;
-                braceNeg = false;
-                acc += c;
-                continue;
-            }
-            const doRecurse = !opt.noext &&
-                isExtglobType(c) &&
-                str.charAt(i) === '(' &&
-                /* c8 ignore start - the maxDepth is sufficient here */
-                (extDepth <= maxDepth || (ast && ast.#canAdoptType(c)));
-            /* c8 ignore stop */
-            if (doRecurse) {
-                const depthAdd = ast && ast.#canAdoptType(c) ? 0 : 1;
-                part.push(acc);
-                acc = '';
-                const ext = new _a(c, part);
-                part.push(ext);
-                i = _a.#parseAST(str, ext, i, opt, extDepth + depthAdd);
-                continue;
-            }
-            if (c === '|') {
-                part.push(acc);
-                acc = '';
-                parts.push(part);
-                part = new _a(null, ast);
-                continue;
-            }
-            if (c === ')') {
-                if (acc === '' && ast.#parts.length === 0) {
-                    ast.#emptyExt = true;
-                }
-                part.push(acc);
-                acc = '';
-                ast.push(...parts, part);
-                return i;
-            }
-            acc += c;
-        }
-        // unfinished extglob
-        // if we got here, it was a malformed extglob! not an extglob, but
-        // maybe something else in there.
-        ast.type = null;
-        ast.#hasMagic = undefined;
-        ast.#parts = [str.substring(pos - 1)];
-        return i;
-    }
-    #canAdoptWithSpace(child) {
-        return this.#canAdopt(child, adoptionWithSpaceMap);
-    }
-    #canAdopt(child, map = adoptionMap) {
-        if (!child ||
-            typeof child !== 'object' ||
-            child.type !== null ||
-            child.#parts.length !== 1 ||
-            this.type === null) {
-            return false;
-        }
-        const gc = child.#parts[0];
-        if (!gc || typeof gc !== 'object' || gc.type === null) {
-            return false;
-        }
-        return this.#canAdoptType(gc.type, map);
-    }
-    #canAdoptType(c, map = adoptionAnyMap) {
-        return !!map.get(this.type)?.includes(c);
-    }
-    #adoptWithSpace(child, index) {
-        const gc = child.#parts[0];
-        const blank = new _a(null, gc, this.options);
-        blank.#parts.push('');
-        gc.push(blank);
-        this.#adopt(child, index);
-    }
-    #adopt(child, index) {
-        const gc = child.#parts[0];
-        this.#parts.splice(index, 1, ...gc.#parts);
-        for (const p of gc.#parts) {
-            if (typeof p === 'object')
-                p.#parent = this;
-        }
-        this.#toString = undefined;
-    }
-    #canUsurpType(c) {
-        const m = usurpMap.get(this.type);
-        return !!m?.has(c);
-    }
-    #canUsurp(child) {
-        if (!child ||
-            typeof child !== 'object' ||
-            child.type !== null ||
-            child.#parts.length !== 1 ||
-            this.type === null ||
-            this.#parts.length !== 1) {
-            return false;
-        }
-        const gc = child.#parts[0];
-        if (!gc || typeof gc !== 'object' || gc.type === null) {
-            return false;
-        }
-        return this.#canUsurpType(gc.type);
-    }
-    #usurp(child) {
-        const m = usurpMap.get(this.type);
-        const gc = child.#parts[0];
-        const nt = m?.get(gc.type);
-        /* c8 ignore start - impossible */
-        if (!nt)
-            return false;
-        /* c8 ignore stop */
-        this.#parts = gc.#parts;
-        for (const p of this.#parts) {
-            if (typeof p === 'object') {
-                p.#parent = this;
-            }
-        }
-        this.type = nt;
-        this.#toString = undefined;
-        this.#emptyExt = false;
-    }
-    static fromGlob(pattern, options = {}) {
-        const ast = new _a(null, undefined, options);
-        _a.#parseAST(pattern, ast, 0, options, 0);
-        return ast;
-    }
-    // returns the regular expression if there's magic, or the unescaped
-    // string if not.
-    toMMPattern() {
-        // should only be called on root
-        /* c8 ignore start */
-        if (this !== this.#root)
-            return this.#root.toMMPattern();
-        /* c8 ignore stop */
-        const glob = this.toString();
-        const [re, body, hasMagic, uflag] = this.toRegExpSource();
-        // if we're in nocase mode, and not nocaseMagicOnly, then we do
-        // still need a regular expression if we have to case-insensitively
-        // match capital/lowercase characters.
-        const anyMagic = hasMagic ||
-            this.#hasMagic ||
-            (this.#options.nocase &&
-                !this.#options.nocaseMagicOnly &&
-                glob.toUpperCase() !== glob.toLowerCase());
-        if (!anyMagic) {
-            return body;
-        }
-        const flags = (this.#options.nocase ? 'i' : '') + (uflag ? 'u' : '');
-        return Object.assign(new RegExp(`^${re}$`, flags), {
-            _src: re,
-            _glob: glob,
-        });
-    }
-    get options() {
-        return this.#options;
-    }
-    // returns the string match, the regexp source, whether there's magic
-    // in the regexp (so a regular expression is required) and whether or
-    // not the uflag is needed for the regular expression (for posix classes)
-    // TODO: instead of injecting the start/end at this point, just return
-    // the BODY of the regexp, along with the start/end portions suitable
-    // for binding the start/end in either a joined full-path makeRe context
-    // (where we bind to (^|/), or a standalone matchPart context (where
-    // we bind to ^, and not /).  Otherwise slashes get duped!
-    //
-    // In part-matching mode, the start is:
-    // - if not isStart: nothing
-    // - if traversal possible, but not allowed: ^(?!\.\.?$)
-    // - if dots allowed or not possible: ^
-    // - if dots possible and not allowed: ^(?!\.)
-    // end is:
-    // - if not isEnd(): nothing
-    // - else: $
-    //
-    // In full-path matching mode, we put the slash at the START of the
-    // pattern, so start is:
-    // - if first pattern: same as part-matching mode
-    // - if not isStart(): nothing
-    // - if traversal possible, but not allowed: /(?!\.\.?(?:$|/))
-    // - if dots allowed or not possible: /
-    // - if dots possible and not allowed: /(?!\.)
-    // end is:
-    // - if last pattern, same as part-matching mode
-    // - else nothing
-    //
-    // Always put the (?:$|/) on negated tails, though, because that has to be
-    // there to bind the end of the negated pattern portion, and it's easier to
-    // just stick it in now rather than try to inject it later in the middle of
-    // the pattern.
-    //
-    // We can just always return the same end, and leave it up to the caller
-    // to know whether it's going to be used joined or in parts.
-    // And, if the start is adjusted slightly, can do the same there:
-    // - if not isStart: nothing
-    // - if traversal possible, but not allowed: (?:/|^)(?!\.\.?$)
-    // - if dots allowed or not possible: (?:/|^)
-    // - if dots possible and not allowed: (?:/|^)(?!\.)
-    //
-    // But it's better to have a simpler binding without a conditional, for
-    // performance, so probably better to return both start options.
-    //
-    // Then the caller just ignores the end if it's not the first pattern,
-    // and the start always gets applied.
-    //
-    // But that's always going to be $ if it's the ending pattern, or nothing,
-    // so the caller can just attach $ at the end of the pattern when building.
-    //
-    // So the todo is:
-    // - better detect what kind of start is needed
-    // - return both flavors of starting pattern
-    // - attach $ at the end of the pattern when creating the actual RegExp
-    //
-    // Ah, but wait, no, that all only applies to the root when the first pattern
-    // is not an extglob. If the first pattern IS an extglob, then we need all
-    // that dot prevention biz to live in the extglob portions, because eg
-    // +(*|.x*) can match .xy but not .yx.
-    //
-    // So, return the two flavors if it's #root and the first child is not an
-    // AST, otherwise leave it to the child AST to handle it, and there,
-    // use the (?:^|/) style of start binding.
-    //
-    // Even simplified further:
-    // - Since the start for a join is eg /(?!\.) and the start for a part
-    // is ^(?!\.), we can just prepend (?!\.) to the pattern (either root
-    // or start or whatever) and prepend ^ or / at the Regexp construction.
-    toRegExpSource(allowDot) {
-        const dot = allowDot ?? !!this.#options.dot;
-        if (this.#root === this) {
-            this.#flatten();
-            this.#fillNegs();
-        }
-        if (!isExtglobAST(this)) {
-            const noEmpty = this.isStart() &&
-                this.isEnd() &&
-                !this.#parts.some(s => typeof s !== 'string');
-            const src = this.#parts
-                .map(p => {
-                const [re, _, hasMagic, uflag] = typeof p === 'string' ?
-                    _a.#parseGlob(p, this.#hasMagic, noEmpty)
-                    : p.toRegExpSource(allowDot);
-                this.#hasMagic = this.#hasMagic || hasMagic;
-                this.#uflag = this.#uflag || uflag;
-                return re;
-            })
-                .join('');
-            let start = '';
-            if (this.isStart()) {
-                if (typeof this.#parts[0] === 'string') {
-                    // this is the string that will match the start of the pattern,
-                    // so we need to protect against dots and such.
-                    // '.' and '..' cannot match unless the pattern is that exactly,
-                    // even if it starts with . or dot:true is set.
-                    const dotTravAllowed = this.#parts.length === 1 && justDots.has(this.#parts[0]);
-                    if (!dotTravAllowed) {
-                        const aps = addPatternStart;
-                        // check if we have a possibility of matching . or ..,
-                        // and prevent that.
-                        const needNoTrav = 
-                        // dots are allowed, and the pattern starts with [ or .
-                        (dot && aps.has(src.charAt(0))) ||
-                            // the pattern starts with \., and then [ or .
-                            (src.startsWith('\\.') && aps.has(src.charAt(2))) ||
-                            // the pattern starts with \.\., and then [ or .
-                            (src.startsWith('\\.\\.') && aps.has(src.charAt(4)));
-                        // no need to prevent dots if it can't match a dot, or if a
-                        // sub-pattern will be preventing it anyway.
-                        const needNoDot = !dot && !allowDot && aps.has(src.charAt(0));
-                        start =
-                            needNoTrav ? startNoTraversal
-                                : needNoDot ? startNoDot
-                                    : '';
-                    }
-                }
-            }
-            // append the "end of path portion" pattern to negation tails
-            let end = '';
-            if (this.isEnd() &&
-                this.#root.#filledNegs &&
-                this.#parent?.type === '!') {
-                end = '(?:$|\\/)';
-            }
-            const final = start + src + end;
-            return [
-                final,
-                unescape_unescape(src),
-                (this.#hasMagic = !!this.#hasMagic),
-                this.#uflag,
-            ];
-        }
-        // We need to calculate the body *twice* if it's a repeat pattern
-        // at the start, once in nodot mode, then again in dot mode, so a
-        // pattern like *(?) can match 'x.y'
-        const repeated = this.type === '*' || this.type === '+';
-        // some kind of extglob
-        const start = this.type === '!' ? '(?:(?!(?:' : '(?:';
-        let body = this.#partsToRegExp(dot);
-        if (this.isStart() && this.isEnd() && !body && this.type !== '!') {
-            // invalid extglob, has to at least be *something* present, if it's
-            // the entire path portion.
-            const s = this.toString();
-            const me = this;
-            me.#parts = [s];
-            me.type = null;
-            me.#hasMagic = undefined;
-            return [s, unescape_unescape(this.toString()), false, false];
-        }
-        let bodyDotAllowed = !repeated || allowDot || dot || !startNoDot ?
-            ''
-            : this.#partsToRegExp(true);
-        if (bodyDotAllowed === body) {
-            bodyDotAllowed = '';
-        }
-        if (bodyDotAllowed) {
-            body = `(?:${body})(?:${bodyDotAllowed})*?`;
-        }
-        // an empty !() is exactly equivalent to a starNoEmpty
-        let final = '';
-        if (this.type === '!' && this.#emptyExt) {
-            final = (this.isStart() && !dot ? startNoDot : '') + starNoEmpty;
-        }
-        else {
-            const close = this.type === '!' ?
-                // !() must match something,but !(x) can match ''
-                '))' +
-                    (this.isStart() && !dot && !allowDot ? startNoDot : '') +
-                    star +
-                    ')'
-                : this.type === '@' ? ')'
-                    : this.type === '?' ? ')?'
-                        : this.type === '+' && bodyDotAllowed ? ')'
-                            : this.type === '*' && bodyDotAllowed ? `)?`
-                                : `)${this.type}`;
-            final = start + body + close;
-        }
-        return [
-            final,
-            unescape_unescape(body),
-            (this.#hasMagic = !!this.#hasMagic),
-            this.#uflag,
-        ];
-    }
-    #flatten() {
-        if (!isExtglobAST(this)) {
-            for (const p of this.#parts) {
-                if (typeof p === 'object') {
-                    p.#flatten();
-                }
-            }
-        }
-        else {
-            // do up to 10 passes to flatten as much as possible
-            let iterations = 0;
-            let done = false;
-            do {
-                done = true;
-                for (let i = 0; i < this.#parts.length; i++) {
-                    const c = this.#parts[i];
-                    if (typeof c === 'object') {
-                        c.#flatten();
-                        if (this.#canAdopt(c)) {
-                            done = false;
-                            this.#adopt(c, i);
-                        }
-                        else if (this.#canAdoptWithSpace(c)) {
-                            done = false;
-                            this.#adoptWithSpace(c, i);
-                        }
-                        else if (this.#canUsurp(c)) {
-                            done = false;
-                            this.#usurp(c);
-                        }
-                    }
-                }
-            } while (!done && ++iterations < 10);
-        }
-        this.#toString = undefined;
-    }
-    #partsToRegExp(dot) {
-        return this.#parts
-            .map(p => {
-            // extglob ASTs should only contain parent ASTs
-            /* c8 ignore start */
-            if (typeof p === 'string') {
-                throw new Error('string type in extglob ast??');
-            }
-            /* c8 ignore stop */
-            // can ignore hasMagic, because extglobs are already always magic
-            const [re, _, _hasMagic, uflag] = p.toRegExpSource(dot);
-            this.#uflag = this.#uflag || uflag;
-            return re;
-        })
-            .filter(p => !(this.isStart() && this.isEnd()) || !!p)
-            .join('|');
-    }
-    static #parseGlob(glob, hasMagic, noEmpty = false) {
-        let escaping = false;
-        let re = '';
-        let uflag = false;
-        // multiple stars that aren't globstars coalesce into one *
-        let inStar = false;
-        for (let i = 0; i < glob.length; i++) {
-            const c = glob.charAt(i);
-            if (escaping) {
-                escaping = false;
-                re += (reSpecials.has(c) ? '\\' : '') + c;
-                continue;
-            }
-            if (c === '*') {
-                if (inStar)
-                    continue;
-                inStar = true;
-                re += noEmpty && /^[*]+$/.test(glob) ? starNoEmpty : star;
-                hasMagic = true;
-                continue;
-            }
-            else {
-                inStar = false;
-            }
-            if (c === '\\') {
-                if (i === glob.length - 1) {
-                    re += '\\\\';
-                }
-                else {
-                    escaping = true;
-                }
-                continue;
-            }
-            if (c === '[') {
-                const [src, needUflag, consumed, magic] = parseClass(glob, i);
-                if (consumed) {
-                    re += src;
-                    uflag = uflag || needUflag;
-                    i += consumed - 1;
-                    hasMagic = hasMagic || magic;
-                    continue;
-                }
-            }
-            if (c === '?') {
-                re += qmark;
-                hasMagic = true;
-                continue;
-            }
-            re += regExpEscape(c);
-        }
-        return [re, unescape_unescape(glob), !!hasMagic, uflag];
-    }
-}
-_a = AST;
-//# sourceMappingURL=ast.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/minimatch/dist/esm/escape.js
-/**
- * Escape all magic characters in a glob pattern.
- *
- * If the {@link MinimatchOptions.windowsPathsNoEscape}
- * option is used, then characters are escaped by wrapping in `[]`, because
- * a magic character wrapped in a character class can only be satisfied by
- * that exact character.  In this mode, `\` is _not_ escaped, because it is
- * not interpreted as a magic character, but instead as a path separator.
- *
- * If the {@link MinimatchOptions.magicalBraces} option is used,
- * then braces (`{` and `}`) will be escaped.
- */
-const escape_escape = (s, { windowsPathsNoEscape = false, magicalBraces = false, } = {}) => {
-    // don't need to escape +@! because we escape the parens
-    // that make those magic, and escaping ! as [!] isn't valid,
-    // because [!]] is a valid glob class meaning not ']'.
-    if (magicalBraces) {
-        return windowsPathsNoEscape ?
-            s.replace(/[?*()[\]{}]/g, '[$&]')
-            : s.replace(/[?*()[\]\\{}]/g, '\\$&');
-    }
-    return windowsPathsNoEscape ?
-        s.replace(/[?*()[\]]/g, '[$&]')
-        : s.replace(/[?*()[\]\\]/g, '\\$&');
-};
-//# sourceMappingURL=escape.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/minimatch/dist/esm/index.js
+;// CONCATENATED MODULE: ./node_modules/minimatch/dist/esm/index.js
 
 
 
 
 
-const minimatch = (p, pattern, options = {}) => {
+const DEFAULT_BRACE_EXPAND_MAX = 100_000;
+const DEFAULT_GLOB_STAR_RECURSION_MAX = 200;
+// A limit option must be a finite number. Any other value, such as
+// null, NaN or Infinity, is the same as undefined.
+const limit = (v) => Number.isFinite(v) ? v : undefined;
+// avoid the annoying deprecation flag lol
+const AWE_KEY = ('allowWindow' + 'sEscape');
+const minimatch = (p, pattern, options) => {
     assertValidPattern(pattern);
     // shortcut: comments match nothing.
-    if (!options.nocomment && pattern.charAt(0) === '#') {
+    if (!options?.nocomment && pattern.charAt(0) === '#') {
         return false;
     }
-    return new Minimatch(pattern, options).match(p);
+    return cachedMinimatch(pattern, options).match(p);
 };
-// Optimized checking for the most common glob patterns.
-const starDotExtRE = /^\*+([^+@!?*[(]*)$/;
-const starDotExtTest = (ext) => (f) => !f.startsWith('.') && f.endsWith(ext);
-const starDotExtTestDot = (ext) => (f) => f.endsWith(ext);
-const starDotExtTestNocase = (ext) => {
-    ext = ext.toLowerCase();
-    return (f) => !f.startsWith('.') && f.toLowerCase().endsWith(ext);
+// The Minimatch objects that minimatch() used most recently, by options
+// and then by pattern. When the cache is full, it becomes the old one,
+// and the objects used from the old one are moved back to a new one.
+// So it keeps 256 to 512 objects.
+// The patterns can come from users, so the cache is also bounded by
+// the total weight of the objects (see cacheWeight()), and an object
+// that is too heavy is never kept. Otherwise a few unique patterns
+// with large brace expansions would fill the heap.
+let cache = new Map();
+let oldCache = new Map();
+let cacheSize = 0;
+let cacheTotalWeight = 0;
+const cacheMax = 256;
+const cacheMaxWeight = 1 << 15;
+const cacheMaxEntryWeight = 1 << 12;
+// About the memory that a compiled object keeps: the pattern and the
+// expanded patterns, of which each row in set is made.
+const cacheWeight = (mm) => {
+    let w = mm.pattern.length;
+    for (const s of mm.globSet) {
+        w += s.length + 1;
+        if (w > cacheMaxEntryWeight)
+            break;
+    }
+    return w;
 };
-const starDotExtTestNocaseDot = (ext) => {
-    ext = ext.toLowerCase();
-    return (f) => f.toLowerCase().endsWith(ext);
+// tsc fails here if a new option is in neither type. Add it to
+// optionsKey() too.
+const allOptionsKeyed = true;
+void allOptionsKeyed;
+// 0, 1 or 2 for undefined, falsy or truthy.
+const tri = (v) => v === undefined ? 0
+    : v ? 2
+        : 1;
+// The weight of each boolean option's base-3 digit in the key. The
+// weights below 24 are for optimizationLevel (1), platform (3) and
+// windowsPathsNoEscape (12). tsc fails here if a boolean option is
+// not in the list.
+const booleanWeights = new Map(Object.keys({
+    nobrace: 0,
+    nocomment: 0,
+    nonegate: 0,
+    noglobstar: 0,
+    noext: 0,
+    nonull: 0,
+    partial: 0,
+    dot: 0,
+    nocase: 0,
+    nocaseMagicOnly: 0,
+    magicalBraces: 0,
+    matchBase: 0,
+    flipNegate: 0,
+    preserveMultipleSlashes: 0,
+    windowsNoMagicRoot: 0,
+}).map((k, i) => [k, 24 * 3 ** i]));
+// JSON.stringify() only reads own keys, so the key is made from the
+// copy that Minimatch gets, which has the inherited keys as its own.
+// It writes NaN and Infinity as null, so those get a string with a
+// prefix. Each string gets a prefix too, so that it is not equal to
+// one of those.
+const jsonKey = (o) => JSON.stringify(copyOptions(o), (_, v) => typeof v === 'string' ? 's' + v
+    : typeof v === 'number' && !Number.isFinite(v) ? 'n' + v
+        : v);
+// The cache key for a set of options. It is a number, unless an
+// option is set to a value that the number can not show, such as
+// normalize or an uncommon platform. Then it is a JSON string.
+// The defaults give 0, the same key as no options.
+// It only reads the keys that are set, so that the speed does not
+// depend on the shape of the options object.
+const optionsKey = (o) => {
+    let n = 0;
+    let wpe = false;
+    // inherited keys too, because Minimatch reads them
+    // oxlint-disable-next-line guard-for-in
+    for (const k in o) {
+        const v = o[k];
+        switch (k) {
+            // the same test as the Minimatch constructor
+            case 'windowsPathsNoEscape':
+                if (v)
+                    wpe = true;
+                break;
+            case AWE_KEY:
+                if (v === false)
+                    wpe = true;
+                break;
+            case 'platform': {
+                // the same test as the Minimatch constructor
+                const p = v || defaultPlatform;
+                if (p === defaultPlatform)
+                    break;
+                if (p === 'darwin')
+                    n += 3;
+                else if (p === 'win32')
+                    n += 6;
+                else if (p === 'linux')
+                    n += 9;
+                else
+                    return jsonKey(o);
+                break;
+            }
+            case 'optimizationLevel':
+                // The same tests as Minimatch: 1 when undefined, then >= 2,
+                // >= 1, or else 0. The default level 1 adds 0.
+                if (v === undefined)
+                    break;
+                n +=
+                    v >= 2 ? 1
+                        : v >= 1 ? 0
+                            : 2;
+                break;
+            // the same test as Minimatch: only a finite number is a limit
+            case 'braceExpandMax':
+                if ((limit(v) ?? DEFAULT_BRACE_EXPAND_MAX) !==
+                    DEFAULT_BRACE_EXPAND_MAX) {
+                    return jsonKey(o);
+                }
+                break;
+            case 'maxGlobstarRecursion':
+                if ((limit(v) ?? DEFAULT_GLOB_STAR_RECURSION_MAX) !==
+                    DEFAULT_GLOB_STAR_RECURSION_MAX) {
+                    return jsonKey(o);
+                }
+                break;
+            case 'normalize':
+                if (v !== undefined)
+                    return jsonKey(o);
+                break;
+            default:
+                // unknown keys have no weight
+                n += (booleanWeights.get(k) ?? 0) * tri(v);
+        }
+    }
+    return wpe ? n + 12 : n;
 };
-const starDotStarRE = /^\*+\.\*+$/;
-const starDotStarTest = (f) => !f.startsWith('.') && f.includes('.');
-const starDotStarTestDot = (f) => f !== '.' && f !== '..' && f.includes('.');
-const dotStarRE = /^\.\*+$/;
-const dotStarTest = (f) => f !== '.' && f !== '..' && f.startsWith('.');
-const starRE = /^\*+$/;
-const starTest = (f) => f.length !== 0 && !f.startsWith('.');
-const starTestDot = (f) => f.length !== 0 && f !== '.' && f !== '..';
-const qmarksRE = /^\?+([^+@!?*[(]*)?$/;
-const qmarksTestNocase = ([$0, ext = '']) => {
-    const noext = qmarksTestNoExt([$0]);
-    if (!ext)
-        return noext;
-    ext = ext.toLowerCase();
-    return (f) => noext(f) && f.toLowerCase().endsWith(ext);
+// A copy, so a later change to the options can not change it. It has
+// the inherited keys as its own keys, and no prototype. So Minimatch
+// reads from it only the values that optionsKey() read, and a
+// `__proto__` key is a plain key.
+const copyOptions = (o) => {
+    const copy = Object.create(null);
+    // oxlint-disable-next-line guard-for-in
+    for (const k in o)
+        copy[k] = o[k];
+    return copy;
 };
-const qmarksTestNocaseDot = ([$0, ext = '']) => {
-    const noext = qmarksTestNoExtDot([$0]);
-    if (!ext)
-        return noext;
-    ext = ext.toLowerCase();
-    return (f) => noext(f) && f.toLowerCase().endsWith(ext);
+// Used when there are no options, so that keys inherited from
+// Object.prototype are read the same as Minimatch reads them.
+const noOptions = {};
+const cachedMinimatch = (pattern, options) => {
+    options ||= noOptions;
+    const key = optionsKey(options);
+    let mm = cache.get(key)?.get(pattern);
+    if (mm)
+        return mm;
+    mm =
+        oldCache.get(key)?.get(pattern) ??
+            new Minimatch(pattern, copyOptions(options));
+    const weight = cacheWeight(mm);
+    // too big to keep, so it is compiled again each time
+    if (weight > cacheMaxEntryWeight)
+        return mm;
+    if (cacheSize >= cacheMax ||
+        cacheTotalWeight + weight > cacheMaxWeight) {
+        oldCache = cache;
+        cache = new Map();
+        cacheSize = 0;
+        cacheTotalWeight = 0;
+    }
+    let byPattern = cache.get(key);
+    if (!byPattern)
+        cache.set(key, (byPattern = new Map()));
+    byPattern.set(pattern, mm);
+    cacheSize++;
+    cacheTotalWeight += weight;
+    return mm;
 };
-const qmarksTestDot = ([$0, ext = '']) => {
-    const noext = qmarksTestNoExtDot([$0]);
-    return !ext ? noext : (f) => noext(f) && f.endsWith(ext);
-};
-const qmarksTest = ([$0, ext = '']) => {
-    const noext = qmarksTestNoExt([$0]);
-    return !ext ? noext : (f) => noext(f) && f.endsWith(ext);
-};
-const qmarksTestNoExt = ([$0]) => {
-    const len = $0.length;
-    return (f) => f.length === len && !f.startsWith('.');
-};
-const qmarksTestNoExtDot = ([$0]) => {
-    const len = $0.length;
-    return (f) => f.length === len && f !== '.' && f !== '..';
-};
-/* c8 ignore start */
 const defaultPlatform = (typeof process === 'object' && process ?
-    (typeof process.env === 'object' &&
-        process.env &&
-        process.env.__MINIMATCH_TESTING_PLATFORM__) ||
-        process.platform
+    process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform
+    // ubq: not measured: tests always run where process exists
     : 'posix');
 const esm_path = {
     win32: { sep: '\\' },
     posix: { sep: '/' },
 };
-/* c8 ignore stop */
 const sep = defaultPlatform === 'win32' ? esm_path.win32.sep : esm_path.posix.sep;
 minimatch.sep = sep;
 const GLOBSTAR = Symbol('globstar **');
 minimatch.GLOBSTAR = GLOBSTAR;
-// any single thing other than /
-// don't need to escape / when using new RegExp()
-const esm_qmark = '[^/]';
-// * => any number of characters
-const esm_star = esm_qmark + '*?';
-// ** when dots are allowed.  Anything goes, except .. and .
-// not (^ or / followed by one or two dots followed by $ or /),
-// followed by anything, any number of times.
-const twoStarDot = '(?:(?!(?:\\/|^)(?:\\.{1,2})($|\\/)).)*?';
-// not a ^ or / followed by a dot,
-// followed by anything, any number of times.
-const twoStarNoDot = '(?:(?!(?:\\/|^)\\.).)*?';
-const filter = (pattern, options = {}) => (p) => minimatch(p, pattern, options);
+const filter = (pattern, options) => {
+    let mm;
+    return (p) => (mm ??= cachedMinimatch(pattern, options)).match(p);
+};
 minimatch.filter = filter;
 const ext = (a, b = {}) => Object.assign({}, a, b);
 const defaults = (def) => {
@@ -84897,21 +84887,10 @@ const defaults = (def) => {
                 return orig.defaults(ext(def, options)).Minimatch;
             }
         },
-        AST: class AST extends orig.AST {
-            /* c8 ignore start */
-            constructor(type, parent, options = {}) {
-                super(type, parent, ext(def, options));
-            }
-            /* c8 ignore stop */
-            static fromGlob(pattern, options = {}) {
-                return orig.AST.fromGlob(pattern, ext(def, options));
-            }
-        },
         unescape: (s, options = {}) => orig.unescape(s, ext(def, options)),
         escape: (s, options = {}) => orig.escape(s, ext(def, options)),
         filter: (pattern, options = {}) => orig.filter(pattern, ext(def, options)),
         defaults: (options) => orig.defaults(ext(def, options)),
-        makeRe: (pattern, options = {}) => orig.makeRe(pattern, ext(def, options)),
         braceExpand: (pattern, options = {}) => orig.braceExpand(pattern, ext(def, options)),
         match: (list, pattern, options = {}) => orig.match(list, pattern, ext(def, options)),
         sep: orig.sep,
@@ -84937,22 +84916,56 @@ const braceExpand = (pattern, options = {}) => {
         // shortcut. no need to expand.
         return [pattern];
     }
-    return expand(pattern, { max: options.braceExpandMax });
+    // brace-expansion turns each escaped backslash '\\' into a single '\',
+    // which then escapes the next character instead, and can turn an
+    // escaped magic character (for example '\\\*') into a live one.
+    // Double every pair, so an escaped backslash comes back out still
+    // escaped. The parity of each run of backslashes is unchanged.
+    let p = pattern.replace(/\\\\/g, '\\\\\\\\');
+    // brace-expansion does not know about [...] classes. In
+    // windowsPathsNoEscape mode, escape() writes a literal brace as '[{]'
+    // or '[}]'. Escape the brace for brace-expansion, which removes that
+    // backslash again, leaving '[{]' or '[}]'.
+    if (options.windowsPathsNoEscape || options[AWE_KEY] === false) {
+        p = p.replace(/\[([{}])\]/g, '[\\$1]');
+    }
+    return expand(p, { max: limit(options.braceExpandMax) });
 };
 minimatch.braceExpand = braceExpand;
-// parse a component of the expanded set.
-// At this point, no pattern may contain "/" in it
-// so we're going to return a 2d array, where each entry is the full
-// pattern, split on '/', and then turned into a regular expression.
-// A regexp is made at the end which joins each array with an
-// escaped /, and another full one which joins each regexp with |.
-//
-// Following the lead of Bash 4.1, note that "**" only has special meaning
-// when it is the *only* thing in a path portion.  Otherwise, any series
-// of * is equivalent to a single *.  Globstar behavior is enabled by
-// default, and can be disabled by setting options.noglobstar.
-const makeRe = (pattern, options = {}) => new Minimatch(pattern, options).makeRe();
-minimatch.makeRe = makeRe;
+// A numeric range with at least this many values is matched as one
+// pattern portion, rather than expanded. For a glob walk, that is
+// one directory read, in place of a stat for each value.
+const RANGE_MIN = 100;
+// a {lo..hi} range that is not escaped, and not a ${...} variable
+const rangeRe = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
+// true if a range mark in this portion is inside a `!(...)`,
+// `*(...)` or `+(...)` extglob. Those repeat or negate their
+// contents, so one Matcher for the whole range does not match the
+// same strings as the union of one pattern per value. For example,
+// `*({1..100})` would match `510` as `5` then `10`, and `!({1..100})`
+// would not match `5`, but every expanded pattern except `!(5)` does.
+// `@(...)` and `?(...)` are fine: they pick one value at most.
+const inRepeatOrNegExt = (portion, mark) => {
+    const stack = [];
+    for (let i = 0; i < portion.length; i++) {
+        const c = portion.charAt(i);
+        if (c === '\\') {
+            i++;
+        }
+        else if (c === mark) {
+            if (stack.some(t => t !== '@' && t !== '?'))
+                return true;
+        }
+        else if (portion.charAt(i + 1) === '(' && '!?+*@'.includes(c)) {
+            stack.push(c);
+            i++;
+        }
+        else if (c === ')') {
+            stack.pop();
+        }
+    }
+    return false;
+};
 const match = (list, pattern, options = {}) => {
     const mm = new Minimatch(pattern, options);
     list = list.filter(f => mm.match(f));
@@ -84962,9 +84975,228 @@ const match = (list, pattern, options = {}) => {
     return list;
 };
 minimatch.match = match;
-// replace stuff like \* with *
 const globMagic = /[?*]|[+@!]\(.*?\)|\[|\]/;
-const esm_regExpEscape = (s) => s.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+// Index of the `]` that closes the class that starts at `start`,
+// or -1 if it is not closed. Posix classes such as `[:alpha:]` are
+// not skipped, so this can find a `]` before the real end. That
+// only makes a class look less like a literal.
+const classEnd = (pattern, start) => {
+    let i = start + 1;
+    if (pattern.charAt(i) === '!' || pattern.charAt(i) === '^')
+        i++;
+    let sawStart = false;
+    for (; i < pattern.length; i++) {
+        const c = pattern.charAt(i);
+        if (c === ']' && sawStart)
+            return i;
+        sawStart = true;
+        if (c === '\\')
+            i++;
+    }
+    return -1;
+};
+// If a path portion pattern has no magic, return the string it
+// matches. Otherwise, return undefined. This can report magic for
+// a pattern that is in fact literal (eg, `[]`), but never the
+// reverse, so a string result is always safe to compare directly.
+const literal = (pattern, noext) => {
+    if (!noext && (pattern === '+()' || pattern === '@()'))
+        return pattern;
+    let lit = '';
+    for (let i = 0; i < pattern.length; i++) {
+        const c = pattern.charAt(i);
+        if (c === '\\') {
+            // a trailing \ is a literal \
+            lit += pattern.charAt(++i) || c;
+        }
+        else if (c === '*' || c === '?') {
+            return undefined;
+        }
+        else if (c === '[') {
+            const close = classEnd(pattern, i);
+            if (close === -1) {
+                // not closed, so the [ is a literal
+                lit += c;
+                continue;
+            }
+            // a class of one char, such as `[*]` or `[\b]`, is a literal
+            let body = pattern.slice(i + 1, close);
+            if (body.startsWith('\\'))
+                body = body.slice(1);
+            if ([...body].length !== 1 || '!^'.includes(pattern.charAt(i + 1))) {
+                return undefined;
+            }
+            lit += body;
+            i = close;
+        }
+        else if (!noext &&
+            '+@!'.includes(c) &&
+            pattern.charAt(i + 1) === '(' &&
+            pattern.includes(')', i + 2)) {
+            return undefined;
+        }
+        else {
+            lit += c;
+        }
+    }
+    return lit;
+};
+// The matching engine compiles and walks extglobs recursively, so a
+// path portion with very many extglobs (nested, such as `*(*(*(a)))`,
+// or in a row, such as `?(a)?(a)?(a)`) can exhaust the call stack.
+// Portions with more than this many extglobs are rejected.
+const MAX_EXTGLOBS = 256;
+// The number of extglob openers, such as `*(`, in a path portion
+// pattern. Chars in a class are counted too, so this can be more than
+// the number of extglobs, but never less.
+const extglobCount = (pattern) => {
+    let n = 0;
+    for (let i = 0; i < pattern.length - 1; i++) {
+        const c = pattern.charAt(i);
+        if (c === '\\') {
+            i++;
+        }
+        else if ('+@!?*'.includes(c) && pattern.charAt(i + 1) === '(') {
+            n++;
+            i++;
+        }
+    }
+    return n;
+};
+const assertValidExtglobs = (pattern) => {
+    if (extglobCount(pattern) > MAX_EXTGLOBS) {
+        throw new TypeError('pattern has too many extglobs');
+    }
+};
+// True if the portion pattern has the same meaning as an alternative
+// inside `@(...)`. It must not have a `|` or `)` that is not in a
+// closed extglob (those are literal at the top level), an extglob
+// that is not closed (the `)` of the `@(...)` would close it), or a
+// trailing `\` (it would escape the next `|`). A pattern that is
+// only an empty extglob, such as `?()`, is literal on its own, but
+// not in `@(...)`. Posix classes such as `[:alpha:]` can hide a `]`
+// from classEnd, so patterns with them are not merged.
+const extSafe = (pattern) => {
+    if (/^[?*+@]\(\)$/.test(pattern) || pattern.includes('[:'))
+        return false;
+    let depth = 0;
+    for (let i = 0; i < pattern.length; i++) {
+        const c = pattern.charAt(i);
+        if (c === '\\') {
+            if (++i === pattern.length)
+                return false;
+        }
+        else if (c === '[') {
+            const close = classEnd(pattern, i);
+            if (close !== -1)
+                i = close;
+        }
+        else if ('+@!?*'.includes(c) && pattern.charAt(i + 1) === '(') {
+            depth++;
+            i++;
+        }
+        else if (c === ')') {
+            if (!depth--)
+                return false;
+        }
+        else if (c === '|' && !depth) {
+            return false;
+        }
+    }
+    return !depth;
+};
+// The last path that Minimatch#match split, and its parts. A path is
+// often tested against many patterns in a row (such as a list of
+// ignore patterns), so this saves splitting it again. The parts are
+// never changed, so they can be shared.
+let lastSplit;
+// The last path that Minimatch#match checked before splitting it. If
+// the same path is checked again, it is being tested against many
+// patterns, so it is split and the parts are kept for the others.
+let lastChecked;
+// true if a pattern portion that is not ** matches a path portion.
+// An empty path portion only matches an empty pattern portion. A path
+// portion never has a `/`, so the Matcher does not need to check it.
+const portionMatch = (p, f) => typeof p === 'string' ? f === p : f !== '' && p.testUnchecked(f);
+// Where the last portion of a row matches in a path: the start of the
+// last portion of the path, or of the one before a trailing `/`. -1 if
+// it matches neither.
+const endIndex = (p, last, lastStart, prev, prevStart) => portionMatch(p, last) ? lastStart
+    : prev !== undefined && portionMatch(p, prev) ? prevStart
+        : -1;
+const isDots = (p) => p === '.' || p === '..';
+// a Windows drive letter portion, like `c:`
+const isDrive = (p) => typeof p === 'string' && /^[a-z]:$/i.test(p);
+// true for the `UNC` portion of a long UNC root, //?/UNC/host/share
+const isLongUNC = (p) => typeof p === 'string' && /^unc$/i.test(p);
+// The index of the host in a row or split path that starts with a
+// Windows UNC root: 2 for `//host/share`, and 4 for
+// `//?/UNC/host/share`. Otherwise -1. `//?/c:` is not one.
+const uncHost = (p) => {
+    if (p[0] !== '' || p[1] !== '')
+        return -1;
+    const h = p[2] !== '?' ? 2
+        : isLongUNC(p[3]) ? 4
+            : -1;
+    const host = p[h];
+    const share = p[h + 1];
+    return (h !== -1 &&
+        host !== undefined &&
+        host !== '' &&
+        host !== GLOBSTAR &&
+        share !== undefined &&
+        share !== '' &&
+        share !== GLOBSTAR) ?
+        h
+        : -1;
+};
+// true if ** can walk the path portion: not `.` or `..`, and not a
+// dotfile unless `dot` is set
+const walkable = (p, dot) => !isDots(p) && (dot || !p.startsWith('.'));
+// True if a portion of the path from `start` to `end` can not be
+// walked by **: one that starts with `.`, or with `dot`, one that is
+// `.` or `..`. `start` is the start of a portion, and `end` is the end
+// of the path, or just after a separator.
+const dotPortion = (f, start, end, dot, sep) => {
+    for (let k = start; k < end;) {
+        if (f.charCodeAt(k) === 46) {
+            if (!dot)
+                return true;
+            const n = f.charCodeAt(k + 1) === 46 ? k + 2 : k + 1;
+            if (n >= end || isSep(f.charCodeAt(n), sep))
+                return true;
+        }
+        // the start of the next portion, after any run of separators
+        const s = nextSep(f, k, sep);
+        if (s === -1)
+            return false;
+        k = s + 1;
+        while (k < end && isSep(f.charCodeAt(k), sep))
+            k++;
+    }
+    return false;
+};
+const isSep = (c, sep) => sep === '/' ? c === 47
+    : sep === '\\' ? c === 92
+        : c === 47 || c === 92;
+// the index of the first separator at or after `from`, or -1
+const nextSep = (f, from, sep) => {
+    if (sep !== 'both')
+        return f.indexOf(sep, from);
+    const s = f.indexOf('/', from);
+    const b = f.indexOf('\\', from);
+    return (s === -1 ? b
+        : b === -1 ? s
+            : Math.min(s, b));
+};
+// the index of the last separator at or before `from`, or -1
+const lastSep = (f, from, sep) => sep !== 'both' ?
+    f.lastIndexOf(sep, from)
+    : Math.max(f.lastIndexOf('/', from), f.lastIndexOf('\\', from));
+// What parse() returns in place of a Matcher while make() builds and
+// merges the rows. Most of the Matchers in rows that are merged would
+// never be used, so they are only made for the rows that are left.
+const PENDING = {};
 class Minimatch {
     options;
     set;
@@ -84983,24 +85215,45 @@ class Minimatch {
     platform;
     windowsNoMagicRoot;
     maxGlobstarRecursion;
-    regexp;
+    // the path can be checked against the last portion, and the string
+    // portions, of each row before it is split. See #canMatch.
+    #endCheck;
+    #literalCheck;
+    // level 2 resolves `.` and `..` portions in the path
+    #level2;
+    // the unicode normalization form, if any
+    #form;
+    // the string portions of each row in the set
+    #literals = [];
+    // the rows that #canMatch can match without splitting the path
+    #shapes = [];
+    // the rows whose last portion can be checked against the path's
+    #endRows = [];
+    // brace expansion can make the same portion in many rows, so they
+    // share one Matcher, and the states that it caches
+    #matchers = new Map();
+    // parse() returns PENDING in place of a Matcher
+    #pending = false;
+    // the char that marks numeric ranges in globSet, if any
+    #rangeMark;
+    // the GlobstarParts of each pattern row, by start index and partial
+    #globstarParts = new WeakMap();
     constructor(pattern, options = {}) {
         assertValidPattern(pattern);
         options = options || {};
         this.options = options;
-        this.maxGlobstarRecursion = options.maxGlobstarRecursion ?? 200;
+        this.maxGlobstarRecursion =
+            limit(options.maxGlobstarRecursion) ??
+                DEFAULT_GLOB_STAR_RECURSION_MAX;
         this.pattern = pattern;
         this.platform = options.platform || defaultPlatform;
         this.isWindows = this.platform === 'win32';
-        // avoid the annoying deprecation flag lol
-        const awe = ('allowWindow' + 'sEscape');
         this.windowsPathsNoEscape =
-            !!options.windowsPathsNoEscape || options[awe] === false;
+            !!options.windowsPathsNoEscape || options[AWE_KEY] === false;
         if (this.windowsPathsNoEscape) {
             this.pattern = this.pattern.replace(/\\/g, '/');
         }
         this.preserveMultipleSlashes = !!options.preserveMultipleSlashes;
-        this.regexp = null;
         this.negate = false;
         this.nonegate = !!options.nonegate;
         this.comment = false;
@@ -85014,8 +85267,81 @@ class Minimatch {
         this.globSet = [];
         this.globParts = [];
         this.set = [];
-        // make the set of regexps etc.
+        this.#endCheck = !this.preserveMultipleSlashes;
+        this.#level2 = (options.optimizationLevel ?? 1) >= 2;
+        const n = options.normalize;
+        this.#form = n === true ? 'NFC' : n || undefined;
+        // make the set of Matchers etc.
         this.make();
+        // On Windows, the portions of a row up to its drive letter or UNC
+        // share are skipped or compared without case, if the path has one
+        // too. So the checks only use the portions after it.
+        const drives = this.set.map(row => this.#rootIndex(row));
+        this.#endRows = this.set.map((row, r) => this.#endCheck && row.length - 1 > drives[r]);
+        // with the end check, the last portion is already checked
+        this.#literals = this.set.map((row, r) => {
+            const end = this.#endRows[r] ? row.length - 1 : row.length;
+            const lits = row
+                .slice(drives[r] + 1, end)
+                .filter((p) => typeof p === 'string' && !!p);
+            return [...new Set(lits)];
+        });
+        this.#literalCheck = this.#literals.some(l => l.length);
+        this.#shapes = this.set.map((row, r) => {
+            const [p0, p1, p2] = row;
+            if (this.#endRows[r] && row.length === 2) {
+                if (p0 === GLOBSTAR && p1 !== GLOBSTAR)
+                    return 'tail';
+            }
+            // the basename of a path that is split on / is its last portion,
+            // or the one before a trailing /, the same as the end check
+            if (this.#endRows[r] &&
+                options.matchBase &&
+                row.length === 1 &&
+                p0 !== GLOBSTAR &&
+                p0 !== '') {
+                return 'base';
+            }
+            // the portion must not be a root, or '', which can be a
+            // different portion on Windows (where //x paths get an extra '')
+            if (!this.#endCheck || drives[r] !== -1)
+                return undefined;
+            if (row.length === 3 &&
+                p0 === GLOBSTAR &&
+                p2 === GLOBSTAR &&
+                p1 !== GLOBSTAR &&
+                p1 !== '' &&
+                // the portion between is only matched below this limit
+                this.maxGlobstarRecursion > 0) {
+                return 'mid';
+            }
+            if (row.length === 2 &&
+                p1 === GLOBSTAR &&
+                p0 !== GLOBSTAR &&
+                p0 !== '') {
+                return 'head';
+            }
+            return undefined;
+        });
+    }
+    // a string portion of a pattern, normalized if the option is set
+    #norm(p) {
+        return this.#form ? p.normalize(this.#form) : p;
+    }
+    // On Windows, the index of the last root portion of a row, as
+    // #matchRow finds it: 0 for `c:/...`, 3 for `//?/c:/...` and
+    // `//host/share/...`, and 5 for `//?/UNC/host/share/...`. Otherwise
+    // -1.
+    #rootIndex(row) {
+        if (!this.isWindows)
+            return -1;
+        if (isDrive(row[0]))
+            return 0;
+        const uncDrive = row[0] === '' && row[1] === '' && row[2] === '?' && isDrive(row[3]);
+        if (uncDrive)
+            return 3;
+        const h = uncHost(row);
+        return h === -1 ? -1 : h + 1;
     }
     hasMagic() {
         if (this.options.magicalBraces && this.set.length > 1) {
@@ -85029,7 +85355,6 @@ class Minimatch {
         }
         return false;
     }
-    debug(..._) { }
     make() {
         const pattern = this.pattern;
         const options = this.options;
@@ -85045,46 +85370,45 @@ class Minimatch {
         // step 1: figure out negation, etc.
         this.parseNegate();
         // step 2: expand braces
-        this.globSet = [...new Set(this.braceExpand())];
-        if (options.debug) {
-            //oxlint-disable-next-line no-console
-            this.debug = (...args) => console.error(...args);
-        }
-        this.debug(this.pattern, this.globSet);
+        this.globSet = [...new Set(this.#expandBraces())];
         // step 3: now we have a set, so turn each one into a series of
         // path-portion matching patterns.
-        // These will be regexps, except in the case of "**", which is
+        // These will be Matchers, except in the case of "**", which is
         // set to the GLOBSTAR object for globstar behavior,
         // and will not contain any / characters
         //
         // First, we preprocess to make the glob pattern sets a bit simpler
         // and deduped.  There are some perf-killing patterns that can cause
         // problems with a glob walk, but we can simplify them down a bit.
-        const rawGlobParts = this.globSet.map(s => this.slashSplit(s));
+        const rawGlobParts = this.globSet.map(s => this.#slashSplit(s));
         this.globParts = this.preprocess(rawGlobParts);
-        this.debug(this.pattern, this.globParts);
-        // glob --> regexps
+        // glob --> Matchers
+        this.#pending = true;
         let set = this.globParts.map((s, _, __) => {
             if (this.isWindows && this.windowsNoMagicRoot) {
-                // check if it's a drive or unc path.
+                // check if it's a drive or unc path. The root of a long UNC
+                // path, //?/UNC/host/share, is 6 portions.
+                const n = s[2] === '?' && isLongUNC(s[3]) ? 6 : 4;
                 const isUNC = s[0] === '' &&
                     s[1] === '' &&
                     (s[2] === '?' || !globMagic.test(s[2])) &&
-                    !globMagic.test(s[3]);
+                    s.slice(3, n).every(p => !globMagic.test(p));
                 const isDrive = /^[a-z]:/i.test(s[0]);
                 if (isUNC) {
                     return [
-                        ...s.slice(0, 4),
-                        ...s.slice(4).map(ss => this.parse(ss)),
+                        ...s.slice(0, n).map(p => this.#norm(p)),
+                        ...s.slice(n).map(ss => this.parse(ss)),
                     ];
                 }
                 else if (isDrive) {
-                    return [s[0], ...s.slice(1).map(ss => this.parse(ss))];
+                    return [
+                        this.#norm(s[0]),
+                        ...s.slice(1).map(ss => this.parse(ss)),
+                    ];
                 }
             }
             return s.map(ss => this.parse(ss));
         });
-        this.debug(this.pattern, set);
         // filter out everything that didn't compile properly.
         this.set = set.filter(s => s.indexOf(false) === -1);
         // do not treat the ? in UNC paths as magic
@@ -85094,13 +85418,135 @@ class Minimatch {
                 if (p[0] === '' &&
                     p[1] === '' &&
                     this.globParts[i][2] === '?' &&
-                    typeof p[3] === 'string' &&
-                    /^[a-z]:$/i.test(p[3])) {
+                    (isDrive(p[3]) || isLongUNC(this.globParts[i][3]))) {
+                    if (isLongUNC(this.globParts[i][3]))
+                        p[3] = 'UNC';
                     p[2] = '?';
                 }
             }
         }
-        this.debug(this.pattern, this.set);
+        // with noext, `@(...)` would be literal
+        if (!options.noext)
+            this.mergeRows();
+        this.#pending = false;
+        this.set.forEach((row, i) => {
+            for (let k = 0; k < row.length; k++) {
+                if (row[k] === PENDING) {
+                    row[k] = this.parse(this.globParts[i][k]);
+                }
+            }
+        });
+    }
+    // Merge rows that only differ in one portion, where each of them
+    // is a Matcher, into one row that matches any of them with
+    // `@(a|b|...)`. Then a path is only walked once for all of them,
+    // for example with `**/*.{js,ts}`.
+    mergeRows() {
+        let merged = true;
+        while (merged) {
+            merged = false;
+            // a single row cannot be merged with anything
+            if (this.set.length < 2)
+                return;
+            let keys = this.#mergeKeys();
+            const len = Math.max(0, ...this.set.map(r => r.length));
+            for (let k = 0; k < len; k++) {
+                // the rows that are the same other than at portion k, keyed
+                // by the ids of the parts before k and the parts after k,
+                // which are at most the number of rows
+                const groups = new Map();
+                const R = this.set.length + 1;
+                this.set.forEach((row, i) => {
+                    if (!(row[k] instanceof Matcher || row[k] === PENDING) ||
+                        !extSafe(this.globParts[i][k])) {
+                        return;
+                    }
+                    const { pre, suf } = keys[i];
+                    const key = pre[k] * R + suf[k + 1];
+                    const g = groups.get(key);
+                    if (g)
+                        g.push(i);
+                    else
+                        groups.set(key, [i]);
+                });
+                const drop = new Set();
+                for (const g of groups.values()) {
+                    if (g.length < 2)
+                        continue;
+                    const [first, ...rest] = g;
+                    const alts = g.map(i => this.globParts[i][k]);
+                    const glob = `@(${alts.join('|')})`;
+                    // merging is only an optimization, so leave the rows as they
+                    // are if the merged portion would have too many extglobs
+                    if (extglobCount(glob) > MAX_EXTGLOBS)
+                        continue;
+                    this.globParts[first][k] = glob;
+                    this.set[first][k] = this.parse(glob);
+                    for (const i of rest)
+                        drop.add(i);
+                }
+                if (drop.size) {
+                    merged = true;
+                    this.set = this.set.filter((_, i) => !drop.has(i));
+                    this.globParts = this.globParts.filter((_, i) => !drop.has(i));
+                    // every merge drops a row, so this happens at most once per row
+                    if (this.set.length < 2)
+                        return;
+                    keys = this.#mergeKeys();
+                }
+            }
+        }
+    }
+    // For each row, number ids for its prefixes and suffixes, such that
+    // pre[k] identifies parts[0..k) and suf[k] identifies parts[k..n).
+    // Two rows are the same other than at portion k exactly when they
+    // have the same pre[k] and suf[k + 1]. This is linear in the size of
+    // the rows, where joining the whole row for every k was quadratic.
+    #mergeKeys() {
+        const partIds = new Map();
+        const ids = this.globParts.map(parts => parts.map(s => {
+            let id = partIds.get(s);
+            if (id === undefined)
+                partIds.set(s, (id = partIds.size));
+            return id;
+        }));
+        // ids are only compared at the same k, so they are numbered per
+        // portion, with 0 for the empty prefix or suffix. Then they are
+        // at most the number of rows, and id * P + part id is a safe
+        // integer key for any set that fits in memory.
+        const P = partIds.size;
+        const len = Math.max(0, ...ids.map(r => r.length));
+        const keys = ids.map(r => ({
+            pre: [0],
+            suf: new Array(r.length + 1).fill(0),
+        }));
+        for (let k = 0; k < len; k++) {
+            const m = new Map();
+            ids.forEach((r, i) => {
+                if (k >= r.length)
+                    return;
+                const { pre } = keys[i];
+                const key = pre[k] * P + r[k];
+                let id = m.get(key);
+                if (id === undefined)
+                    m.set(key, (id = m.size + 1));
+                pre.push(id);
+            });
+        }
+        for (let k = len - 1; k >= 0; k--) {
+            const m = new Map();
+            ids.forEach((r, i) => {
+                if (k >= r.length)
+                    return;
+                const { suf } = keys[i];
+                const key = suf[k + 1] * P + r[k];
+                let id = m.get(key);
+                if (id === undefined)
+                    m.set(key, (id = m.size + 1));
+                suf[k] = id;
+            });
+        }
+        return keys;
     }
     // various transforms to equivalent pattern sets that are
     // faster to process in a filesystem walk.  The goal is to
@@ -85153,13 +85599,19 @@ class Minimatch {
     // get rid of adjascent ** and resolve .. portions
     levelOneOptimize(globParts) {
         return globParts.map(parts => {
+            // .. can not remove the root of a Windows path
+            const root = this.#rootIndex(parts) + 1;
             parts = parts.reduce((set, part) => {
                 const prev = set[set.length - 1];
                 if (part === '**' && prev === '**') {
                     return set;
                 }
                 if (part === '..') {
-                    if (prev && prev !== '..' && prev !== '.' && prev !== '**') {
+                    if (set.length > root &&
+                        prev &&
+                        prev !== '..' &&
+                        prev !== '.' &&
+                        prev !== '**') {
                         set.pop();
                         return set;
                     }
@@ -85170,10 +85622,214 @@ class Minimatch {
             return parts.length === 0 ? [''] : parts;
         });
     }
-    levelTwoFileOptimize(parts) {
-        if (!Array.isArray(parts)) {
-            parts = this.slashSplit(parts);
+    // Check the path against each row before it is split. 'no' if no
+    // row can match, so it does not need to be split. 'yes' if a row of
+    // `**` and one more portion matches. 'maybe' if it must be split to
+    // know. None of this applies with partial, where the path can end
+    // before the row does.
+    //
+    // On Windows, `\` is a separator in the path too, and the portions of
+    // a row up to its drive letter or UNC share are not checked (see
+    // #rootIndex).
+    //
+    // Each string portion of a row must be a portion of the path, so the
+    // path must contain it. Level 2 can only take portions out of the
+    // path, so this is still true then.
+    //
+    // The last portion of a row must match the last portion of the path,
+    // or the one before a trailing `/` (as a/* and a/**/* match a/b/).
+    // This does not apply to rows that end in **, rows that end in a
+    // root, or preserveMultipleSlashes (which can leave more
+    // than one '' at the end). At level 2, it does not apply if that
+    // portion is `.` or `..`, which can be
+    // resolved away. Level 2 only takes other portions out of the
+    // middle of the path.
+    //
+    // A row of `**/x` then matches if the ** can walk the portions
+    // before the one that x matches, the same as #matchGlobstar. At
+    // level 2, this is only known if none of them are `.` or `..`, so
+    // that the path does not change when it is resolved.
+    #canMatch(f) {
+        const sep = !this.isWindows || !f.includes('\\') ? '/'
+            : f.includes('/') ? 'both'
+                : '\\';
+        // the portions that f.split(/\/+/) would end with, and where they
+        // start in f, found when a row needs them. `ends` is 0 until they
+        // are found, then 1, or -1 if they can not be used.
+        let ends = this.#endCheck ? 0 : -1;
+        let last = '';
+        let lastStart = 0;
+        let prev;
+        let prevStart = 0;
+        const dot = !!this.options.dot;
+        // A string compare is cheaper than includes(), and a Matcher test
+        // costs more, so the cheaper check goes first.
+        ROWS: for (let r = 0; r < this.set.length; r++) {
+            const row = this.set[r];
+            const p = row[row.length - 1];
+            let end = ends !== -1 && this.#endRows[r] && p !== GLOBSTAR;
+            if (end && ends === 0) {
+                const i = lastSep(f, f.length, sep);
+                lastStart = i + 1;
+                last = f.slice(lastStart);
+                if (last === '' && i >= 0) {
+                    let j = i;
+                    while (j > 0 && isSep(f.charCodeAt(j - 1), sep))
+                        j--;
+                    prevStart = j === 0 ? 0 : lastSep(f, j - 1, sep) + 1;
+                    prev = f.slice(prevStart, j);
+                }
+                const resolves = this.#level2 &&
+                    (isDots(last) ||
+                        (last === '' && prev !== undefined && isDots(prev)));
+                ends = resolves ? -1 : 1;
+                end = !resolves;
+            }
+            let tailStart = -1;
+            if (end && typeof p === 'string') {
+                tailStart = endIndex(p, last, lastStart, prev, prevStart);
+                if (tailStart === -1)
+                    continue;
+            }
+            if (this.#literalCheck) {
+                for (const l of this.#literals[r]) {
+                    if (!f.includes(l))
+                        continue ROWS;
+                }
+            }
+            if (end && typeof p === 'object') {
+                tailStart = endIndex(p, last, lastStart, prev, prevStart);
+                if (tailStart === -1)
+                    continue;
+            }
+            const shape = this.#shapes[r];
+            if (shape === 'base' && end)
+                return 'yes';
+            if (shape === 'tail' && end) {
+                if (this.#level2 && dotPortion(f, 0, tailStart, true, sep)) {
+                    return 'maybe';
+                }
+                if (!dotPortion(f, 0, tailStart, dot, sep))
+                    return 'yes';
+                continue;
+            }
+            if (shape === 'mid' || shape === 'head') {
+                const m = this.#walk(f, row, shape === 'head', dot, sep);
+                if (m !== 'no')
+                    return m;
+                continue;
+            }
+            return 'maybe';
         }
+        return 'no';
+    }
+    // Match a row of a known shape against the split path, the same as
+    // #matchGlobstar and #matchGlobStarBodySections do. None of these
+    // rows have a drive letter, so they start at the first portion.
+    #matchShape(file, row, shape) {
+        const dot = !!this.options.dot;
+        const n = file.length;
+        if (shape === 'head') {
+            // x, then at least one portion that ** can walk
+            if (n < 2 || !portionMatch(row[0], file[0])) {
+                return false;
+            }
+            for (let i = 1; i < n; i++)
+                if (!walkable(file[i], dot))
+                    return false;
+            return true;
+        }
+        const x = row[1];
+        if (shape === 'tail') {
+            // x is the last portion, or the one before a trailing ''
+            let t = n - 1;
+            if (!portionMatch(x, file[t])) {
+                if (file[t] !== '' || n === 1 || !portionMatch(x, file[--t])) {
+                    return false;
+                }
+            }
+            for (let i = 0; i < t; i++)
+                if (!walkable(file[i], dot))
+                    return false;
+            return true;
+        }
+        // mid: the first x that ** can walk to, with a portion after it,
+        // and ** can walk all of those
+        for (let k = 0; k < n; k++) {
+            if (portionMatch(x, file[k]) && k + 1 < n) {
+                let i = k + 1;
+                while (i < n && walkable(file[i], dot))
+                    i++;
+                if (i === n)
+                    return true;
+            }
+            if (!walkable(file[k], dot))
+                return false;
+        }
+        return false;
+    }
+    // Match a row of `**/x/**` or `x/**` against the path, the same as
+    // #matchGlobstar and #matchGlobStarBodySections do once it is split.
+    // x must match a portion (the first one, for `x/**`), the ** before
+    // it must be able to walk the portions before that one, and there
+    // must be a portion after it, which the ** after it can walk. At
+    // level 2, this is only known if no portion is `.` or `..`.
+    #walk(f, row, head, dot, sep) {
+        if (this.#level2 && dotPortion(f, 0, f.length, true, sep))
+            return 'maybe';
+        const x = row[head ? 0 : 1];
+        // the last portion has none after it, so it can not be x
+        let s = 0;
+        for (let e = nextSep(f, s, sep); e !== -1; e = nextSep(f, s, sep)) {
+            // the start of the next portion
+            let next = e + 1;
+            while (next < f.length && isSep(f.charCodeAt(next), sep))
+                next++;
+            const hit = typeof x === 'string' ?
+                e - s === x.length && f.startsWith(x, s)
+                : e > s && x.testUnchecked(f.slice(s, e));
+            if (hit && !dotPortion(f, next, f.length, dot, sep))
+                return 'yes';
+            if (head || dotPortion(f, s, next, dot, sep))
+                return 'no';
+            s = next;
+        }
+        return 'no';
+    }
+    // the last split, if it was the same path with the same split
+    // settings
+    #cachedSplit(f) {
+        const last = lastSplit;
+        return (last?.f === f &&
+            last.isWindows === this.isWindows &&
+            last.preserveMultipleSlashes === this.preserveMultipleSlashes &&
+            last.normalize === this.#form) ?
+            last
+            : undefined;
+    }
+    // split a path for match(), and keep the parts for the next call
+    #split(f) {
+        const { isWindows, preserveMultipleSlashes } = this;
+        // windows: need to use /, not \
+        let parts = this.#slashSplit(isWindows ? f.split('\\').join('/') : f);
+        // normalize each portion, so that a char that normalizes to `/`
+        // does not make a new portion
+        const normalize = this.#form;
+        if (normalize)
+            parts = parts.map(p => p.normalize(normalize));
+        lastSplit = {
+            f,
+            isWindows,
+            preserveMultipleSlashes,
+            normalize,
+            parts,
+        };
+        return lastSplit;
+    }
+    // resolve `.` and `..` portions of a path, for level 2
+    #levelTwoFileOptimize(file) {
+        // work on a copy, so that the cached parts do not change
+        const parts = [...file];
         let didSomething = false;
         do {
             didSomething = false;
@@ -85198,17 +85854,15 @@ class Minimatch {
                 }
             }
             // <pre>/<p>/../<rest> -> <pre>/<rest>
-            let dd = 0;
+            // .. can not remove the root of a Windows path
+            const root = this.#rootIndex(parts) + 1;
+            let dd = root;
             while (-1 !== (dd = parts.indexOf('..', dd + 1))) {
                 const p = parts[dd - 1];
-                if (p &&
-                    p !== '.' &&
-                    p !== '..' &&
-                    p !== '**' &&
-                    !(this.isWindows && /^[a-z]:$/i.test(p))) {
+                if (p && p !== '.' && p !== '..' && p !== '**') {
                     didSomething = true;
                     parts.splice(dd - 1, 2);
-                    dd -= 2;
+                    dd = Math.max(dd - 2, root);
                 }
             }
         } while (didSomething);
@@ -85233,6 +85887,13 @@ class Minimatch {
     // **/*/<rest> -> */**/<rest> <== not valid because ** doesn't follow
     // this WOULD be allowed if ** did follow symlinks, or * didn't
     firstPhasePreProcess(globParts) {
+        // each **/.. split doubles the patterns, and adds a copy of the
+        // whole pattern. Throw if either gets too large. A partial split
+        // would match some paths and not others, depending on which rows
+        // the pass reached first.
+        const braceExpandMax = limit(this.options.braceExpandMax) ?? DEFAULT_BRACE_EXPAND_MAX;
+        let splitCells = 0;
+        const maxSplitCells = 1_000_000;
         let didSomething = false;
         do {
             didSomething = false;
@@ -85263,11 +85924,18 @@ class Minimatch {
                         p2 === '..') {
                         continue;
                     }
+                    // Check before changing parts or allocating the new row.
+                    const addedCells = parts.length - 1;
+                    if (globParts.length >= braceExpandMax ||
+                        splitCells + addedCells > maxSplitCells) {
+                        throw new RangeError(`optimizationLevel 2: too many patterns from '**/..'`);
+                    }
                     didSomething = true;
                     // edit parts in place, and push the new one
                     parts.splice(gs, 1);
                     const other = parts.slice(0);
                     other[gs] = '**';
+                    splitCells += addedCells;
                     globParts.push(other);
                     gs--;
                 }
@@ -85292,7 +85960,9 @@ class Minimatch {
                     }
                 }
                 // <pre>/<p>/../<rest> -> <pre>/<rest>
-                let dd = 0;
+                // .. can not remove the root of a Windows path
+                const root = this.#rootIndex(parts) + 1;
+                let dd = root;
                 while (-1 !== (dd = parts.indexOf('..', dd + 1))) {
                     const p = parts[dd - 1];
                     if (p && p !== '.' && p !== '..' && p !== '**') {
@@ -85302,7 +85972,7 @@ class Minimatch {
                         parts.splice(dd - 1, 2, ...splin);
                         if (parts.length === 0)
                             parts.push('');
-                        dd -= 2;
+                        dd = Math.max(dd - 2, root);
                     }
                 }
             }
@@ -85310,73 +85980,59 @@ class Minimatch {
         return globParts;
     }
     // second phase: multi-pattern dedupes
-    // {<pre>/*/<rest>,<pre>/<p>/<rest>} -> <pre>/*/<rest>
     // {<pre>/<rest>,<pre>/<rest>} -> <pre>/<rest>
-    // {<pre>/**/<rest>,<pre>/<rest>} -> <pre>/**/<rest>
-    //
-    // {<pre>/**/<rest>,<pre>/**/<p>/<rest>} -> <pre>/**/<rest>
-    // ^-- not valid because ** doens't follow symlinks
+    // {<pre>/*/<rest>,<pre>/<p>/<rest>} -> <pre>/*/<rest>
     secondPhasePreProcess(globParts) {
-        for (let i = 0; i < globParts.length - 1; i++) {
-            for (let j = i + 1; j < globParts.length; j++) {
-                const matched = this.partsMatch(globParts[i], globParts[j], !this.preserveMultipleSlashes);
-                if (matched) {
-                    globParts[i] = [];
-                    globParts[j] = matched;
-                    break;
-                }
-            }
-        }
-        return globParts.filter(gs => gs.length);
-    }
-    partsMatch(a, b, emptyGSMatch = false) {
-        let ai = 0;
-        let bi = 0;
-        let result = [];
-        let which = '';
-        while (ai < a.length && bi < b.length) {
-            if (a[ai] === b[bi]) {
-                result.push(which === 'b' ? b[bi] : a[ai]);
-                ai++;
-                bi++;
-            }
-            else if (emptyGSMatch && a[ai] === '**' && b[bi] === a[ai + 1]) {
-                result.push(a[ai]);
-                ai++;
-            }
-            else if (emptyGSMatch && b[bi] === '**' && a[ai] === b[bi + 1]) {
-                result.push(b[bi]);
-                bi++;
-            }
-            else if (a[ai] === '*' &&
-                b[bi] &&
-                (this.options.dot || !b[bi].startsWith('.')) &&
-                b[bi] !== '**') {
-                if (which === 'b')
-                    return false;
-                which = 'a';
-                result.push(a[ai]);
-                ai++;
-                bi++;
-            }
-            else if (b[bi] === '*' &&
-                a[ai] &&
-                (this.options.dot || !a[ai].startsWith('.')) &&
-                a[ai] !== '**') {
-                if (which === 'a')
-                    return false;
-                which = 'b';
-                result.push(b[bi]);
-                ai++;
-                bi++;
-            }
-            else {
+        const keys = new Set();
+        const rows = globParts.filter(parts => {
+            const key = parts.join('/');
+            if (keys.has(key))
                 return false;
+            keys.add(key);
+            return true;
+        });
+        // A row is covered by another row that has `*` at some positions,
+        // and is the same at all others. Collect each distinct set of `*`
+        // positions, then look up each row with `*` put at those positions.
+        const stars = new Map();
+        for (const parts of rows) {
+            const s = [];
+            for (let i = 0; i < parts.length; i++) {
+                if (parts[i] === '*')
+                    s.push(i);
             }
+            if (s.length)
+                stars.set(s.join(','), s);
         }
-        // if we fall out of the loop, it means they two are identical
-        // as long as their lengths match
-        return a.length === b.length && result;
+        // Each row is checked against each set of `*` positions, so skip
+        // this if there are too many. The patterns match the same paths
+        // either way.
+        if (!stars.size || rows.length * stars.size > 100_000)
+            return rows;
+        const { dot } = this.options;
+        return rows.filter(parts => {
+            for (const s of stars.values()) {
+                if (s[s.length - 1] >= parts.length)
+                    continue;
+                const c = [...parts];
+                let ok = true;
+                let changed = false;
+                for (const i of s) {
+                    const p = parts[i];
+                    if (p === '*')
+                        continue;
+                    if (!p || p === '**' || (!dot && p.startsWith('.'))) {
+                        ok = false;
+                        break;
+                    }
+                    c[i] = '*';
+                    changed = true;
+                }
+                if (ok && changed && keys.has(c.join('/')))
+                    return false;
+            }
+            return true;
+        });
     }
     parseNegate() {
         if (this.nonegate)
@@ -85392,18 +86048,36 @@ class Minimatch {
             this.pattern = pattern.slice(negateOffset);
         this.negate = negate;
     }
-    // set partial to true to test if, for example,
-    // "/a/b" matches the start of "/*/b/*/d"
-    // Partial means, if you run out of file before you run
-    // out of pattern, then that's fine, as long as all
-    // the parts match.
-    matchOne(file, pattern, partial = false) {
+    // Match the parts of a path against one row of the set. `resolved`
+    // is the parts after level 2 resolves `.` and `..` in them, or the
+    // same parts below level 2. Set partial to true to test if, for
+    // example, "/a/b" matches the start of "/*/b/*/d". Partial means, if
+    // you run out of file before you run out of pattern, then that's
+    // fine, as long as all the parts match.
+    #matchRow(file, resolved, pattern, partial) {
         let fileStartIndex = 0;
         let patternStartIndex = 0;
-        // UNC paths like //?/X:/... can match X:/... and vice versa
-        // Drive letters in absolute drive or unc paths are always compared
-        // case-insensitively.
-        if (this.isWindows) {
+        // UNC paths like //?/X:/... can match X:/... and vice versa, and
+        // //?/UNC/host/share/... can match //host/share/... and vice versa.
+        // Drive letters in absolute drive or unc paths, and the host and
+        // share of UNC paths, are always compared case-insensitively.
+        const fh = this.isWindows ? uncHost(resolved) : -1;
+        const ph = fh === -1 ? -1 : uncHost(pattern);
+        if (ph !== -1) {
+            const host = pattern[ph];
+            const share = pattern[ph + 1];
+            if (typeof host !== 'string' || typeof share !== 'string') {
+                // a host or share with magic is matched as usual
+                fileStartIndex = fh;
+                patternStartIndex = ph;
+            }
+            else if (resolved[fh].toLowerCase() === host.toLowerCase() &&
+                resolved[fh + 1].toLowerCase() === share.toLowerCase()) {
+                fileStartIndex = fh + 2;
+                patternStartIndex = ph + 2;
+            }
+        }
+        else if (this.isWindows) {
             const fileDrive = typeof file[0] === 'string' && /^[a-z]:$/i.test(file[0]);
             const fileUNC = !fileDrive &&
                 file[0] === '' &&
@@ -85428,47 +86102,27 @@ class Minimatch {
                     file[fdi],
                     pattern[pdi],
                 ];
-                // start matching at the drive letter index of each
+                // the drives match, so start matching after them
                 if (fd.toLowerCase() === pd.toLowerCase()) {
-                    pattern[pdi] = fd;
-                    patternStartIndex = pdi;
-                    fileStartIndex = fdi;
+                    patternStartIndex = pdi + 1;
+                    fileStartIndex = fdi + 1;
                 }
             }
         }
-        // resolve and reduce . and .. portions in the file as well.
-        // don't need to do the second phase, because it's only one string[]
-        const { optimizationLevel = 1 } = this.options;
-        if (optimizationLevel >= 2) {
-            file = this.levelTwoFileOptimize(file);
-        }
+        // the drive letters are found in the parts before level 2 resolves
+        // them, and the match uses the resolved parts
+        file = resolved;
         if (pattern.includes(GLOBSTAR)) {
             return this.#matchGlobstar(file, pattern, partial, fileStartIndex, patternStartIndex);
         }
         return this.#matchOne(file, pattern, partial, fileStartIndex, patternStartIndex);
     }
     #matchGlobstar(file, pattern, partial, fileIndex, patternIndex) {
-        // split the pattern into head, tail, and middle of ** delimited parts
-        const firstgs = pattern.indexOf(GLOBSTAR, patternIndex);
-        const lastgs = pattern.lastIndexOf(GLOBSTAR);
-        // split the pattern up into globstar-delimited sections
-        // the tail has to be at the end, and the others just have
-        // to be found in order from the head.
-        const [head, body, tail] = partial ?
-            [
-                pattern.slice(patternIndex, firstgs),
-                pattern.slice(firstgs + 1),
-                [],
-            ]
-            : [
-                pattern.slice(patternIndex, firstgs),
-                pattern.slice(firstgs + 1, lastgs),
-                pattern.slice(lastgs + 1),
-            ];
+        const { head, body, tail, segments } = this.#getGlobstarParts(pattern, partial, patternIndex);
         // check the head, from the current file/pattern index.
         if (head.length) {
-            const fileHead = file.slice(fileIndex, fileIndex + head.length);
-            if (!this.#matchOne(fileHead, head, partial, 0, 0)) {
+            const headEnd = fileIndex + head.length;
+            if (!this.#matchOne(file, head, partial, fileIndex, 0, headEnd)) {
                 return false;
             }
             fileIndex += head.length;
@@ -85526,36 +86180,67 @@ class Minimatch {
         // now we know that there's one or more body sections, which can
         // be matched anywhere from the 0 index (because the head was pruned)
         // through to the length-fileTailMatch index.
-        // split the body up into sections, and note the minimum index it can
-        // be found at (start with the length of all previous segments)
-        // [section, before, after]
-        const bodySegments = [[[], 0]];
-        let currentBody = bodySegments[0];
+        return !!this.#matchGlobStarBodySections(file, segments, file.length - fileTailMatch, fileIndex, 0, partial, 0, !!fileTailMatch, new Array(segments.length).fill(-1));
+    }
+    // Split the pattern into head, tail, and middle of ** delimited
+    // parts. The tail has to be at the end, and the others just have to
+    // be found in order from the head. These only depend on the pattern
+    // row, so they are kept for the next path.
+    #getGlobstarParts(pattern, partial, patternIndex) {
+        let byStart = this.#globstarParts.get(pattern);
+        if (!byStart) {
+            byStart = [];
+            this.#globstarParts.set(pattern, byStart);
+        }
+        const key = patternIndex * 2 + (partial ? 1 : 0);
+        const found = byStart[key];
+        if (found)
+            return found;
+        const firstgs = pattern.indexOf(GLOBSTAR, patternIndex);
+        const lastgs = pattern.lastIndexOf(GLOBSTAR);
+        const head = pattern.slice(patternIndex, firstgs);
+        const body = pattern.slice(firstgs + 1, partial ? undefined : lastgs);
+        const tail = partial ? [] : pattern.slice(lastgs + 1);
+        // split the body up into sections, and note the number of
+        // portions that must come after the start of each one
+        const segments = [[[], 0]];
+        let current = segments[0];
         let nonGsParts = 0;
         const nonGsPartsSums = [0];
         for (const b of body) {
             if (b === GLOBSTAR) {
                 nonGsPartsSums.push(nonGsParts);
-                currentBody = [[], 0];
-                bodySegments.push(currentBody);
+                current = [[], 0];
+                segments.push(current);
             }
             else {
-                currentBody[0].push(b);
+                current[0].push(b);
                 nonGsParts++;
             }
         }
-        let i = bodySegments.length - 1;
-        const fileLength = file.length - fileTailMatch;
-        for (const b of bodySegments) {
-            b[1] = fileLength - (nonGsPartsSums[i--] + b[0].length);
-        }
-        return !!this.#matchGlobStarBodySections(file, bodySegments, fileIndex, 0, partial, 0, !!fileTailMatch);
+        // the portions in this section and the ones after it
+        segments.forEach((b, i) => {
+            b[1] = nonGsParts - nonGsPartsSums[i];
+        });
+        const parts = { head, body, tail, segments };
+        byStart[key] = parts;
+        return parts;
     }
     // return false for "nope, not matching"
     // return null for "not matching, cannot keep trying"
     #matchGlobStarBodySections(file, 
-    // pattern section, last possible position for it
-    bodySegments, fileIndex, bodyIndex, partial, globStarDepth, sawTail) {
+    // pattern section, and the portions that it and the rest need
+    bodySegments, 
+    // the end of the file portions that the body can match
+    fileLength, fileIndex, bodyIndex, partial, globStarDepth, sawTail, 
+    // for each body segment, the last file index that a walk has
+    // already tried it at, or -1. A walk from a place does the same no
+    // matter how it got there, and it only comes back if it found no
+    // match, so a walk that gets to one stops. The walks of a segment
+    // only go forward: each walk of the one before it tries it at
+    // later places, and starts after the places that walk tried. So
+    // the places it was tried at are the ones up to this index.
+    tried) {
         // take the first body segment, and walk from fileIndex to its "after"
         // value at the end
         // If it doesn't match at that position, we increment, until we hit
@@ -85567,8 +86252,16 @@ class Minimatch {
         // can't possibly be a valid matching condition.
         const bs = bodySegments[bodyIndex];
         if (!bs) {
-            // just make sure that there's no bad dots
-            for (let i = fileIndex; i < file.length; i++) {
+            // with partial, the body is the rest of the pattern, so it
+            // matches if no portions are left, or only the '' of a trailing
+            // / (as a/* matches a/b/). A ** at the end walks them as its own
+            // empty section.
+            if (partial) {
+                return (fileIndex >= fileLength ||
+                    (fileIndex === fileLength - 1 && file[fileIndex] === ''));
+            }
+            // just make sure that there's no bad dots before the tail
+            for (let i = fileIndex; i < fileLength; i++) {
                 sawTail = true;
                 const f = file[i];
                 if (f === '.' ||
@@ -85579,19 +86272,28 @@ class Minimatch {
             }
             return sawTail;
         }
-        // have a non-globstar body section to test
-        const [body, after] = bs;
+        // have a non-globstar body section to test, up to the last index
+        // where it can start
+        const [body, need] = bs;
+        // with partial, the path can end before the body does
+        const after = partial ? fileLength : fileLength - need;
         while (fileIndex <= after) {
-            const m = this.#matchOne(file.slice(0, fileIndex + body.length), body, partial, fileIndex, 0);
+            if (fileIndex <= tried[bodyIndex])
+                return false;
+            tried[bodyIndex] = fileIndex;
+            const m = this.#matchOne(file, body, partial, fileIndex, 0, fileIndex + body.length);
             // if limit exceeded, no match. intentional false negative,
             // acceptable break in correctness for security.
             if (m && globStarDepth < this.maxGlobstarRecursion) {
                 // match! see if the rest match. if so, we're done!
-                const sub = this.#matchGlobStarBodySections(file, bodySegments, fileIndex + body.length, bodyIndex + 1, partial, globStarDepth + 1, sawTail);
+                const sub = this.#matchGlobStarBodySections(file, bodySegments, fileLength, fileIndex + body.length, bodyIndex + 1, partial, globStarDepth + 1, sawTail, tried);
                 if (sub !== false) {
                     return sub;
                 }
             }
+            // the ** does not walk past the last place the body can start
+            if (fileIndex === after)
+                break;
             const f = file[fileIndex];
             if (f === '.' ||
                 f === '..' ||
@@ -85603,39 +86305,27 @@ class Minimatch {
         // walked off. no point continuing
         return partial || null;
     }
-    #matchOne(file, pattern, partial, fileIndex, patternIndex) {
+    #matchOne(file, pattern, partial, fileIndex, patternIndex, 
+    // only match the file portions before this index
+    fileEnd = file.length) {
         let fi;
         let pi;
         let pl;
         let fl;
         for (fi = fileIndex,
             pi = patternIndex,
-            fl = file.length,
+            fl = Math.min(fileEnd, file.length),
             pl = pattern.length; fi < fl && pi < pl; fi++, pi++) {
-            this.debug('matchOne loop');
             let p = pattern[pi];
             let f = file[fi];
-            this.debug(pattern, p, f);
-            // should be impossible.
-            // some invalid regexp stuff in the set.
-            /* c8 ignore start */
+            // ubq: not measured: should be impossible
             if (p === false || p === GLOBSTAR) {
                 return false;
             }
-            /* c8 ignore stop */
             // something other than **
             // non-magic patterns just have to match exactly
-            // patterns with magic have been turned into regexps.
-            let hit;
-            if (typeof p === 'string') {
-                hit = f === p;
-                this.debug('string match', p, f, hit);
-            }
-            else {
-                hit = p.test(f);
-                this.debug('pattern match', p, f, hit);
-            }
-            if (!hit)
+            // patterns with magic have been turned into Matchers.
+            if (!portionMatch(p, f))
                 return false;
         }
         // Note: ending in / means that we'll get a final ""
@@ -85644,9 +86334,8 @@ class Minimatch {
         // If the file ends in /, then it can only match a
         // a pattern that ends in /, unless the pattern just
         // doesn't have any more for it. But, a/b/ should *not*
-        // match "a/b/*", even though "" matches against the
-        // [^/]*? pattern, except in partial mode, where it might
-        // simply not be reached yet.
+        // match "a/b/*", even though * can match "", except in
+        // partial mode, where it might simply not be reached yet.
         // However, a/b/ should still satisfy a/*
         // now either we fell off the end of the pattern, or we're done.
         if (fi === fl && pi === pl) {
@@ -85666,16 +86355,57 @@ class Minimatch {
             // empty segment of a file with a trailing slash.
             // a/* should match a/b/
             return fi === fl - 1 && file[fi] === '';
-            /* c8 ignore start */
         }
         else {
-            // should be unreachable.
+            // ubq: not measured: should be unreachable
             throw new Error('wtf?');
         }
-        /* c8 ignore stop */
     }
     braceExpand() {
         return braceExpand(this.pattern, this.options);
+    }
+    // Expand braces, except numeric ranges such as {0..999} with at
+    // least RANGE_MIN values. Each of those stays in its pattern as
+    // `<mark>0..999<mark>`, for the Matcher to test. If a range might
+    // be inside a [...] class, expand all of them instead.
+    #expandBraces() {
+        const { pattern } = this;
+        if (this.options.nobrace)
+            return this.braceExpand();
+        let code = 0xe000;
+        while (pattern.includes(String.fromCharCode(code))) {
+            if (++code > 0xf8ff)
+                return this.braceExpand();
+        }
+        const mark = String.fromCharCode(code);
+        let found = false;
+        const marked = pattern.replace(rangeRe, (m, lo, hi) => {
+            const a = Number(lo);
+            const b = Number(hi);
+            if (!Number.isSafeInteger(a) ||
+                !Number.isSafeInteger(b) ||
+                Math.abs(a - b) + 1 < RANGE_MIN) {
+                return m;
+            }
+            found = true;
+            return `${mark}${lo}..${hi}${mark}`;
+        });
+        if (!found)
+            return this.braceExpand();
+        const set = braceExpand(marked, this.options);
+        for (const p of set) {
+            for (const portion of p.split('/')) {
+                const c = portion.indexOf('[');
+                if (c !== -1 && c < portion.lastIndexOf(mark)) {
+                    return this.braceExpand();
+                }
+                if (!this.options.noext && inRepeatOrNegExt(portion, mark)) {
+                    return this.braceExpand();
+                }
+            }
+        }
+        this.#rangeMark = mark;
+        return set;
     }
     parse(pattern) {
         assertValidPattern(pattern);
@@ -85685,139 +86415,37 @@ class Minimatch {
             return GLOBSTAR;
         if (pattern === '')
             return '';
-        // far and away, the most common glob pattern parts are
-        // *, *.*, and *.<ext>  Add a fast check method for those.
-        let m;
-        let fastTest = null;
-        if ((m = pattern.match(starRE))) {
-            fastTest = options.dot ? starTestDot : starTest;
+        const { nocase, nocaseMagicOnly, noext = false, dot, normalize, } = options;
+        const rangeMark = this.#rangeMark;
+        const lit = rangeMark && pattern.includes(rangeMark) ?
+            undefined
+            : literal(pattern, noext);
+        // in nocase mode, a literal with cased chars still needs a
+        // Matcher, unless nocaseMagicOnly is set.
+        if (lit !== undefined &&
+            !(nocase &&
+                !nocaseMagicOnly &&
+                pattern.toUpperCase() !== pattern.toLowerCase())) {
+            return this.#norm(lit);
         }
-        else if ((m = pattern.match(starDotExtRE))) {
-            fastTest = (options.nocase ?
-                options.dot ?
-                    starDotExtTestNocaseDot
-                    : starDotExtTestNocase
-                : options.dot ? starDotExtTestDot
-                    : starDotExtTest)(m[1]);
-        }
-        else if ((m = pattern.match(qmarksRE))) {
-            fastTest = (options.nocase ?
-                options.dot ?
-                    qmarksTestNocaseDot
-                    : qmarksTestNocase
-                : options.dot ? qmarksTestDot
-                    : qmarksTest)(m);
-        }
-        else if ((m = pattern.match(starDotStarRE))) {
-            fastTest = options.dot ? starDotStarTestDot : starDotStarTest;
-        }
-        else if ((m = pattern.match(dotStarRE))) {
-            fastTest = dotStarTest;
-        }
-        const re = AST.fromGlob(pattern, this.options).toMMPattern();
-        if (fastTest && typeof re === 'object') {
-            // Avoids overriding in frozen environments
-            Reflect.defineProperty(re, 'test', { value: fastTest });
-        }
-        return re;
-    }
-    makeRe() {
-        if (this.regexp || this.regexp === false)
-            return this.regexp;
-        // at this point, this.set is a 2d array of partial
-        // pattern strings, or "**".
-        //
-        // It's better to use .match().  This function shouldn't
-        // be used, really, but it's pretty convenient sometimes,
-        // when you just want to work with a regex.
-        const set = this.set;
-        if (!set.length) {
-            this.regexp = false;
-            return this.regexp;
-        }
-        const options = this.options;
-        const twoStar = options.noglobstar ? esm_star
-            : options.dot ? twoStarDot
-                : twoStarNoDot;
-        const flags = new Set(options.nocase ? ['i'] : []);
-        // regexpify non-globstar patterns
-        // if ** is only item, then we just do one twoStar
-        // if ** is first, and there are more, prepend (\/|twoStar\/)? to next
-        // if ** is last, append (\/twoStar|) to previous
-        // if ** is in the middle, append (\/|\/twoStar\/) to previous
-        // then filter out GLOBSTAR symbols
-        let re = set
-            .map(pattern => {
-            const pp = pattern.map(p => {
-                if (p instanceof RegExp) {
-                    for (const f of p.flags.split(''))
-                        flags.add(f);
-                }
-                return (typeof p === 'string' ? esm_regExpEscape(p)
-                    : p === GLOBSTAR ? GLOBSTAR
-                        : p._src);
+        if (this.#pending)
+            return PENDING;
+        let m = this.#matchers.get(pattern);
+        if (!m) {
+            if (!noext)
+                assertValidExtglobs(pattern);
+            m = new Matcher(pattern, {
+                nocase,
+                noext,
+                dot,
+                normalize,
+                ...(rangeMark && { rangeMark }),
             });
-            pp.forEach((p, i) => {
-                const next = pp[i + 1];
-                const prev = pp[i - 1];
-                if (p !== GLOBSTAR || prev === GLOBSTAR) {
-                    return;
-                }
-                if (prev === undefined) {
-                    if (next !== undefined && next !== GLOBSTAR) {
-                        pp[i + 1] = '(?:\\/|' + twoStar + '\\/)?' + next;
-                    }
-                    else {
-                        pp[i] = twoStar;
-                    }
-                }
-                else if (next === undefined) {
-                    pp[i - 1] = prev + '(?:\\/|\\/' + twoStar + ')?';
-                }
-                else if (next !== GLOBSTAR) {
-                    pp[i - 1] = prev + '(?:\\/|\\/' + twoStar + '\\/)' + next;
-                    pp[i + 1] = GLOBSTAR;
-                }
-            });
-            const filtered = pp.filter(p => p !== GLOBSTAR);
-            // For partial matches, we need to make the pattern match
-            // any prefix of the full path. We do this by generating
-            // alternative patterns that match progressively longer prefixes.
-            if (this.partial && filtered.length >= 1) {
-                const prefixes = [];
-                for (let i = 1; i <= filtered.length; i++) {
-                    prefixes.push(filtered.slice(0, i).join('/'));
-                }
-                return '(?:' + prefixes.join('|') + ')';
-            }
-            return filtered.join('/');
-        })
-            .join('|');
-        // need to wrap in parens if we had more than one thing with |,
-        // otherwise only the first will be anchored to ^ and the last to $
-        const [open, close] = set.length > 1 ? ['(?:', ')'] : ['', ''];
-        // must match entire pattern
-        // ending in a * or ** will make it less strict.
-        re = '^' + open + re + close + '$';
-        // In partial mode, '/' should always match as it's a valid prefix for any pattern
-        if (this.partial) {
-            re = '^(?:\\/|' + open + re.slice(1, -1) + close + ')$';
+            this.#matchers.set(pattern, m);
         }
-        // can match anything, as long as it's not this.
-        if (this.negate)
-            re = '^(?!' + re + ').+$';
-        try {
-            this.regexp = new RegExp(re, [...flags].join(''));
-            /* c8 ignore start */
-        }
-        catch {
-            // should be impossible
-            this.regexp = false;
-        }
-        /* c8 ignore stop */
-        return this.regexp;
+        return m;
     }
-    slashSplit(p) {
+    #slashSplit(p) {
         // if p starts with // on windows, we preserve that
         // so that UNC paths aren't broken.  Otherwise, any number of
         // / characters are coalesced into one, unless
@@ -85834,7 +86462,6 @@ class Minimatch {
         }
     }
     match(f, partial = this.partial) {
-        this.debug('match', f, this.pattern);
         // short-circuit in the case of busted things.
         // comments, etc.
         if (this.comment) {
@@ -85847,19 +86474,36 @@ class Minimatch {
             return true;
         }
         const options = this.options;
-        // windows: need to use /, not \
-        if (this.isWindows) {
-            f = f.split('\\').join('/');
+        // treat the test path as a set of pathparts. If it was not just
+        // split or checked, check that it can match before splitting it.
+        let split = this.#cachedSplit(f);
+        if (!split) {
+            // the checks look at the path as given, so not if it is
+            // normalized
+            if (!partial &&
+                !this.#form &&
+                (this.#endCheck || this.#literalCheck) &&
+                lastChecked !== f) {
+                lastChecked = f;
+                const can = this.#canMatch(f);
+                if (can === 'no')
+                    return options.flipNegate ? false : this.negate;
+                if (can === 'yes')
+                    return options.flipNegate ? true : !this.negate;
+            }
+            split = this.#split(f);
         }
-        // treat the test path as a set of pathparts.
-        const ff = this.slashSplit(f);
-        this.debug(this.pattern, 'split', ff);
+        const ff = split.parts;
+        // the parts after level 2 resolves them, kept for the next pattern
+        // that tests the same path
+        const resolved = this.#level2 ?
+            (split.resolved ??= this.#levelTwoFileOptimize(ff))
+            : ff;
         // just ONE of the pattern sets in this.set needs to match
         // in order for it to be valid.  If negating, then just one
         // match means that we have failed.
         // Either way, return on the first hit.
         const set = this.set;
-        this.debug(this.pattern, 'set', set);
         // Find the basename of the path by looking for the last non-empty segment
         let filename = ff[ff.length - 1];
         if (!filename) {
@@ -85867,12 +86511,16 @@ class Minimatch {
                 filename = ff[i];
             }
         }
-        for (const pattern of set) {
-            let file = ff;
-            if (options.matchBase && pattern.length === 1) {
-                file = [filename];
-            }
-            const hit = this.matchOne(file, pattern, partial);
+        for (let r = 0; r < set.length; r++) {
+            const pattern = set[r];
+            const shape = partial ? undefined : this.#shapes[r];
+            // level 2 does not change a path of one portion
+            const hit = shape === 'base' ?
+                portionMatch(pattern[0], filename)
+                : shape ? this.#matchShape(resolved, pattern, shape)
+                    : options.matchBase && pattern.length === 1 ?
+                        this.#matchRow([filename], [filename], pattern, partial)
+                        : this.#matchRow(ff, resolved, pattern, partial);
             if (hit) {
                 if (options.flipNegate) {
                     return true;
@@ -85891,17 +86539,13 @@ class Minimatch {
         return minimatch.defaults(def).Minimatch;
     }
 }
-/* c8 ignore start */
 
 
-
-/* c8 ignore stop */
-minimatch.AST = AST;
 minimatch.Minimatch = Minimatch;
 minimatch.escape = escape_escape;
 minimatch.unescape = unescape_unescape;
 //# sourceMappingURL=index.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/internal-path.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/internal-path.js
 
 
 
@@ -85989,7 +86633,7 @@ class Path {
     }
 }
 //# sourceMappingURL=internal-path.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/internal-pattern.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/internal-pattern.js
 
 
 
@@ -86218,7 +86862,7 @@ class Pattern {
     }
 }
 //# sourceMappingURL=internal-pattern.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/internal-search-state.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/internal-search-state.js
 class SearchState {
     constructor(path, level) {
         this.path = path;
@@ -86226,7 +86870,7 @@ class SearchState {
     }
 }
 //# sourceMappingURL=internal-search-state.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/internal-globber.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/internal-globber.js
 var internal_globber_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -86450,7 +87094,7 @@ class DefaultGlobber {
 var external_stream_ = __nccwpck_require__(2203);
 // EXTERNAL MODULE: external "util"
 var external_util_ = __nccwpck_require__(39023);
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/internal-hash-files.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/internal-hash-files.js
 var internal_hash_files_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -86527,7 +87171,7 @@ function hashFiles(globber_1, currentWorkspace_1) {
     });
 }
 //# sourceMappingURL=internal-hash-files.js.map
-;// CONCATENATED MODULE: ./node_modules/@actions/cache/node_modules/@actions/glob/lib/glob.js
+;// CONCATENATED MODULE: ./node_modules/@actions/glob/lib/glob.js
 var glob_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -96283,7 +96927,7 @@ class MatcherView {
  * const expr = new Expression("root.users.user");
  * matcher.matches(expr); // true
  */
-class Matcher {
+class Matcher_Matcher {
   /**
    * Create a new Matcher.
    * @param {Object} [options={}]
@@ -97268,7 +97912,7 @@ function toXml(jArray, options) {
     const xmlVersion = detectXmlVersionFromArray(jArray, options);
     const qNameValidator = createValidator('qName', { xmlVersion });
     // Initialize matcher for path tracking
-    const matcher = new Matcher();
+    const matcher = new Matcher_Matcher();
 
     return arrToStr(jArray, options, indentation, matcher, stopNodeExpressions, qNameValidator);
 }
@@ -97709,7 +98353,7 @@ Builder.prototype.build = function (jObj) {
       }
     }
     // Initialize matcher for path tracking
-    const matcher = new Matcher();
+    const matcher = new Matcher_Matcher();
     const xmlVersion = detectXmlVersionFromObj(jObj, this.options);
     const qNameValidator = createValidator('qName', { xmlVersion });
     return this.j2x(jObj, 0, matcher, qNameValidator).val;
@@ -103138,7 +103782,7 @@ class OrderedObjParser {
     }
 
     // Initialize path matcher for path-expression-matcher
-    this.matcher = new Matcher();
+    this.matcher = new Matcher_Matcher();
     this.readonlyMatcher = this.matcher.readOnly();
 
     // Flag to track if current node is a stop node (optimization)
@@ -120700,7 +121344,7 @@ const comp2 = {
         },
     },
 };
-const prefix = {
+const parameters_prefix = {
     parameterPath: ["options", "prefix"],
     mapper: {
         serializedName: "prefix",
@@ -122432,7 +123076,7 @@ const listContainersSegmentOperationSpec = {
     queryParameters: [
         timeoutInSeconds,
         comp2,
-        prefix,
+        parameters_prefix,
         marker,
         maxPageSize,
         include,
@@ -123205,7 +123849,7 @@ const listBlobFlatSegmentOperationSpec = {
     queryParameters: [
         timeoutInSeconds,
         comp2,
-        prefix,
+        parameters_prefix,
         marker,
         maxPageSize,
         restype2,
@@ -123237,7 +123881,7 @@ const listBlobHierarchySegmentOperationSpec = {
     queryParameters: [
         timeoutInSeconds,
         comp2,
-        prefix,
+        parameters_prefix,
         marker,
         maxPageSize,
         restype2,
@@ -158427,12 +159071,12 @@ const ATTR_ZOS_SYSPLEX_NAME = "zos.sysplex.name";
 //# sourceMappingURL=experimental_attributes.mjs.map
 ;// CONCATENATED MODULE: external "node:timers/promises"
 const external_node_timers_promises_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:timers/promises");
-;// CONCATENATED MODULE: ./node_modules/@determinate-systems/detsys-ts/node_modules/@sindresorhus/is/distribution/utilities.js
+;// CONCATENATED MODULE: ./node_modules/@sindresorhus/is/distribution/utilities.js
 function keysOf(value) {
     return Object.keys(value);
 }
 
-;// CONCATENATED MODULE: ./node_modules/@determinate-systems/detsys-ts/node_modules/@sindresorhus/is/distribution/index.js
+;// CONCATENATED MODULE: ./node_modules/@sindresorhus/is/distribution/index.js
 
 const typedArrayTypeNames = [
     'Int8Array',
@@ -161087,7 +161731,7 @@ var defaultDeserialize = (data) => JSON.parse(data, (_, value) => {
 });
 
 
-;// CONCATENATED MODULE: ./node_modules/cacheable-request/node_modules/keyv/dist/index.js
+;// CONCATENATED MODULE: ./node_modules/keyv/dist/index.js
 // src/index.ts
 
 
@@ -162433,7 +163077,7 @@ function normalizeUrl(urlString, options) {
 	return urlString;
 }
 
-;// CONCATENATED MODULE: ./node_modules/lowercase-keys/index.js
+;// CONCATENATED MODULE: ./node_modules/responselike/node_modules/lowercase-keys/index.js
 function lowercase_keys_lowercaseKeys(object) {
 	return Object.fromEntries(Object.entries(object).map(([key, value]) => [key.toLowerCase(), value]));
 }
@@ -163413,7 +164057,7 @@ const calculate_retry_delay_calculateRetryDelay = ({ attemptCount, retryOptions,
 
 // EXTERNAL MODULE: external "node:tls"
 var external_node_tls_ = __nccwpck_require__(41692);
-;// CONCATENATED MODULE: ./node_modules/@determinate-systems/detsys-ts/node_modules/lowercase-keys/index.js
+;// CONCATENATED MODULE: ./node_modules/lowercase-keys/index.js
 function node_modules_lowercase_keys_lowercaseKeys(object, {onConflict} = {}) {
 	if (typeof object !== 'object' || object === null) {
 		throw new TypeError(`Expected an object, got ${object === null ? 'null' : typeof object}`);
@@ -174510,7 +175154,7 @@ const SCOPE_NAME = "detsys-ts";
 * `$lib_version` that the PostHog instrumentation reported, and which told
 * nobody anything.
 */
-const LIBRARY_VERSION = "2.1.5";
+const LIBRARY_VERSION = "2.1.6";
 /**
 * The OTLP/HTTP collector for all Actions.
 * The exporters add `/v1/traces` and `/v1/logs` to this URL.
@@ -174546,21 +175190,8 @@ const SHUTDOWN_TIMEOUT_MS = 5e3;
 * instead: a log record's body is not an attribute and is not truncated.
 */
 const DEFAULT_ATTRIBUTE_VALUE_LENGTH_LIMIT = 8192;
-/**
-* The attribute that tells the collector to keep this data.
-*
-* `sampling.priority` is the usual name for such a signal.
-* This SDK samples at the head and keeps everything, thus the attribute only
-* speaks to the tail sampler of the collector.
-*/
-const ATTR_SAMPLING_PRIORITY = "sampling.priority";
-/**
-* The value of {@link ATTR_SAMPLING_PRIORITY} that means "keep this trace".
-*
-* Any value above zero means the same thing.
-* Zero means the opposite: discard the trace.
-*/
-const SAMPLING_PRIORITY_KEEP = 1;
+/** The resource attribute that says this run has debug logging on. */
+const ATTR_DEBUG = "detsys.debug";
 /** The OTLP environment variables a child process inherits from this run. */
 const OTLP_EXPORT_VARIABLES = [
 	"OTEL_EXPORTER_OTLP_ENDPOINT",
@@ -174652,21 +175283,20 @@ function applyOtlpEnvironmentDefaults() {
 	}
 	if (core_build_src.getStringFromEnv("OTEL_EXPORTER_OTLP_COMPRESSION") === void 0) process.env.OTEL_EXPORTER_OTLP_COMPRESSION = "gzip";
 	if (core_build_src.getNumberFromEnv("OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT") === void 0) process.env.OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT = `${DEFAULT_ATTRIBUTE_VALUE_LENGTH_LIMIT}`;
-	if (isDebug()) markRunAsHighPriority();
+	if (isDebug()) markRunAsDebug();
 }
 /**
-* Ask the collector to keep the data of this run.
+* Mark the data of this run as that of a debug run.
 *
 * The attribute goes in `OTEL_RESOURCE_ATTRIBUTES`.
 * Thus it is on the data of this process, and on the data of each program the
 * Action runs, which all read that variable.
-* Only a value the user set for {@link ATTR_SAMPLING_PRIORITY} stays: theirs is
-* the priority they meant to use.
+* A value the user set for {@link ATTR_DEBUG} stays.
 */
-function markRunAsHighPriority() {
+function markRunAsDebug() {
 	const attributes = core_build_src.parseKeyPairsIntoRecord(core_build_src.getStringFromEnv("OTEL_RESOURCE_ATTRIBUTES"));
-	if (attributes["sampling.priority"] !== void 0) return;
-	attributes[ATTR_SAMPLING_PRIORITY] = `${SAMPLING_PRIORITY_KEEP}`;
+	if (attributes["detsys.debug"] !== void 0) return;
+	attributes[ATTR_DEBUG] = "true";
 	process.env.OTEL_RESOURCE_ATTRIBUTES = encodeKeyPairs(attributes);
 }
 /**
@@ -174817,6 +175447,17 @@ function traceparentOf(span) {
 	return carrier.traceparent;
 }
 /**
+* Serialize the W3C `tracestate` of a span, to go with {@link traceparentOf}.
+*
+* The sampling randomness of the trace is in it.
+* Returns undefined when the span has none.
+*/
+function tracestateOf(span) {
+	if (span === void 0 || !build_src.isSpanContextValid(span.spanContext())) return;
+	const tracestate = span.spanContext().traceState?.serialize();
+	return tracestate === void 0 || tracestate === "" ? void 0 : tracestate;
+}
+/**
 * The W3C trace context headers of the operation in progress, for an outgoing
 * HTTP request.
 *
@@ -174825,15 +175466,15 @@ function traceparentOf(span) {
 *
 * The headers describe the span that is active now.
 * When no span is active yet -- a request the Action makes before it starts a
-* span of its own -- they describe the span that `$TRACEPARENT` names, which is
-* the span of the program that started this one.
+* span of its own -- they describe the span that `$TRACEPARENT` and
+* `$TRACESTATE` name, which is the span of the program that started this one.
 *
 * The result is empty when the export is off.
 * A no-op span's context is all zeroes, and is not a valid parent.
 */
 function traceContextHeaders() {
 	const active = build_src.context.active();
-	const context = build_src.trace.getSpanContext(active) === void 0 ? contextFromTraceparent(process.env.TRACEPARENT) : active;
+	const context = build_src.trace.getSpanContext(active) === void 0 ? contextFromTraceparent(process.env.TRACEPARENT, process.env.TRACESTATE) : active;
 	const carrier = {};
 	PROPAGATOR.inject(context, carrier, build_src.defaultTextMapSetter);
 	return carrier;
@@ -174842,10 +175483,14 @@ function traceContextHeaders() {
 * Rebuild a Context from a W3C `traceparent` value, so a span started in one
 * process can parent spans started in another. Falls back to the root context
 * when `traceparent` is absent or unparseable.
+*
+* Give the `tracestate` that came with it, if there is one.
 */
-function contextFromTraceparent(traceparent) {
+function contextFromTraceparent(traceparent, tracestate) {
 	if (traceparent === void 0 || traceparent === "") return build_src.ROOT_CONTEXT;
-	return PROPAGATOR.extract(build_src.ROOT_CONTEXT, { traceparent }, build_src.defaultTextMapGetter);
+	const carrier = { traceparent };
+	if (tracestate !== void 0 && tracestate !== "") carrier.tracestate = tracestate;
+	return PROPAGATOR.extract(build_src.ROOT_CONTEXT, carrier, build_src.defaultTextMapGetter);
 }
 /** Mark `span` as failed and attach the exception to it. */
 function recordSpanError(span, error) {
@@ -175330,6 +175975,7 @@ const STATE_KEY_NIX_NOT_FOUND = "detsys_action_nix_not_found";
 const STATE_NOT_FOUND = "not-found";
 const STATE_KEY_CROSS_PHASE_ID = "detsys_cross_phase_id";
 const ENV_TRACEPARENT = "TRACEPARENT";
+const ENV_TRACESTATE = "TRACESTATE";
 const ENV_INVOCATION_ID = "DETSYS_INVOCATION_ID";
 const SPAN_CHECK_IN = "check_in";
 const CHECK_IN_ENDPOINT_TIMEOUT_MS = 1e3;
@@ -175646,7 +176292,12 @@ var DetSysAction = class {
 		span.setAttributes(this.pendingAttributes);
 		this.pendingAttributes = {};
 		const traceparent = traceparentOf(span);
-		if (traceparent !== void 0) process.env[ENV_TRACEPARENT] = traceparent;
+		if (traceparent !== void 0) {
+			process.env[ENV_TRACEPARENT] = traceparent;
+			const tracestate = tracestateOf(span);
+			if (tracestate === void 0) delete process.env.TRACESTATE;
+			else process.env[ENV_TRACESTATE] = tracestate;
+		}
 		this.phaseSpan = span;
 	}
 	/**
@@ -175690,8 +176341,17 @@ var DetSysAction = class {
 		return traceparentOf(build_src.trace.getActiveSpan() ?? this.phaseSpan);
 	}
 	/**
+	* The W3C `tracestate` that goes with {@link getTraceparent}.
+	*
+	* Hand this to a child process as `$TRACESTATE`.
+	*/
+	getTracestate() {
+		return tracestateOf(build_src.trace.getActiveSpan() ?? this.phaseSpan);
+	}
+	/**
 	* The environment variables that let a child process add data to this
-	* Action's trace: the current `$TRACEPARENT`, the invocation ID, and the
+	* Action's trace: the current `$TRACEPARENT` and `$TRACESTATE`, the
+	* invocation ID, and the
 	* OTLP export settings.
 	*
 	* Add these variables to the environment of each child process to trace.
@@ -175708,6 +176368,8 @@ var DetSysAction = class {
 		environment[ENV_INVOCATION_ID] = this.getInvocationId();
 		const traceparent = this.getTraceparent();
 		if (traceparent !== void 0) environment[ENV_TRACEPARENT] = traceparent;
+		const tracestate = this.getTracestate();
+		if (tracestate !== void 0) environment[ENV_TRACESTATE] = tracestate;
 		return environment;
 	}
 	/**
@@ -176235,1493 +176897,46 @@ function makeOptionsConfident(actionOptions) {
 const external_fs_promises_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("fs/promises");
 // EXTERNAL MODULE: ./node_modules/tail/lib/tail.js
 var lib_tail = __nccwpck_require__(71774);
-;// CONCATENATED MODULE: ./node_modules/@sindresorhus/is/distribution/utilities.js
-function utilities_keysOf(value) {
-    return Object.keys(value);
-}
-
-;// CONCATENATED MODULE: ./node_modules/@sindresorhus/is/distribution/index.js
-
-const distribution_typedArrayTypeNames = [
-    'Int8Array',
-    'Uint8Array',
-    'Uint8ClampedArray',
-    'Int16Array',
-    'Uint16Array',
-    'Int32Array',
-    'Uint32Array',
-    'Float32Array',
-    'Float64Array',
-    'BigInt64Array',
-    'BigUint64Array',
-];
-function distribution_isTypedArrayName(name) {
-    return distribution_typedArrayTypeNames.includes(name);
-}
-const distribution_objectTypeNames = [
-    'Function',
-    'Generator',
-    'AsyncGenerator',
-    'GeneratorFunction',
-    'AsyncGeneratorFunction',
-    'AsyncFunction',
-    'Observable',
-    'Array',
-    'Buffer',
-    'Blob',
-    'Object',
-    'RegExp',
-    'Date',
-    'Error',
-    'Map',
-    'Set',
-    'WeakMap',
-    'WeakSet',
-    'WeakRef',
-    'ArrayBuffer',
-    'SharedArrayBuffer',
-    'DataView',
-    'Promise',
-    'URL',
-    'FormData',
-    'URLSearchParams',
-    'HTMLElement',
-    'NaN',
-    ...distribution_typedArrayTypeNames,
-];
-function distribution_isObjectTypeName(name) {
-    return distribution_objectTypeNames.includes(name);
-}
-const distribution_primitiveTypeNames = [
-    'null',
-    'undefined',
-    'string',
-    'number',
-    'bigint',
-    'boolean',
-    'symbol',
-];
-function distribution_isPrimitiveTypeName(name) {
-    return distribution_primitiveTypeNames.includes(name);
-}
-const distribution_assertionTypeDescriptions = [
-    'positive number',
-    'negative number',
-    'Class',
-    'string with a number',
-    'null or undefined',
-    'Iterable',
-    'AsyncIterable',
-    'native Promise',
-    'EnumCase',
-    'string with a URL',
-    'truthy',
-    'falsy',
-    'primitive',
-    'integer',
-    'plain object',
-    'TypedArray',
-    'array-like',
-    'tuple-like',
-    'Node.js Stream',
-    'infinite number',
-    'empty array',
-    'non-empty array',
-    'empty string',
-    'empty string or whitespace',
-    'non-empty string',
-    'non-empty string and not whitespace',
-    'empty object',
-    'non-empty object',
-    'empty set',
-    'non-empty set',
-    'empty map',
-    'non-empty map',
-    'PropertyKey',
-    'even integer',
-    'odd integer',
-    'T',
-    'in range',
-    'predicate returns truthy for any value',
-    'predicate returns truthy for all values',
-    'valid Date',
-    'valid length',
-    'whitespace string',
-    ...distribution_objectTypeNames,
-    ...distribution_primitiveTypeNames,
-];
-const distribution_getObjectType = (value) => {
-    const objectTypeName = Object.prototype.toString.call(value).slice(8, -1);
-    if (/HTML\w+Element/.test(objectTypeName) && distribution_isHtmlElement(value)) {
-        return 'HTMLElement';
-    }
-    if (distribution_isObjectTypeName(objectTypeName)) {
-        return objectTypeName;
-    }
-    return undefined;
-};
-function distribution_detect(value) {
-    if (value === null) {
-        return 'null';
-    }
-    switch (typeof value) {
-        case 'undefined': {
-            return 'undefined';
-        }
-        case 'string': {
-            return 'string';
-        }
-        case 'number': {
-            return Number.isNaN(value) ? 'NaN' : 'number';
-        }
-        case 'boolean': {
-            return 'boolean';
-        }
-        case 'function': {
-            return 'Function';
-        }
-        case 'bigint': {
-            return 'bigint';
-        }
-        case 'symbol': {
-            return 'symbol';
-        }
-        default:
-    }
-    if (distribution_isObservable(value)) {
-        return 'Observable';
-    }
-    if (distribution_isArray(value)) {
-        return 'Array';
-    }
-    if (distribution_isBuffer(value)) {
-        return 'Buffer';
-    }
-    const tagType = distribution_getObjectType(value);
-    if (tagType && tagType !== 'Object') {
-        return tagType;
-    }
-    if (distribution_hasPromiseApi(value)) {
-        return 'Promise';
-    }
-    if (value instanceof String || value instanceof Boolean || value instanceof Number) {
-        throw new TypeError('Please don\'t use object wrappers for primitive types');
-    }
-    return 'Object';
-}
-function distribution_hasPromiseApi(value) {
-    return distribution_isFunction(value?.then) && distribution_isFunction(value?.catch);
-}
-const distribution_is = Object.assign(distribution_detect, {
-    all: distribution_isAll,
-    any: distribution_isAny,
-    array: distribution_isArray,
-    arrayBuffer: is_distribution_isArrayBuffer,
-    arrayLike: distribution_isArrayLike,
-    asyncFunction: distribution_isAsyncFunction,
-    asyncGenerator: distribution_isAsyncGenerator,
-    asyncGeneratorFunction: distribution_isAsyncGeneratorFunction,
-    asyncIterable: distribution_isAsyncIterable,
-    bigint: distribution_isBigint,
-    bigInt64Array: distribution_isBigInt64Array,
-    bigUint64Array: distribution_isBigUint64Array,
-    blob: is_distribution_isBlob,
-    boolean: distribution_isBoolean,
-    boundFunction: distribution_isBoundFunction,
-    buffer: distribution_isBuffer,
-    class: distribution_isClass,
-    dataView: distribution_isDataView,
-    date: distribution_isDate,
-    detect: distribution_detect,
-    directInstanceOf: distribution_isDirectInstanceOf,
-    emptyArray: distribution_isEmptyArray,
-    emptyMap: distribution_isEmptyMap,
-    emptyObject: is_distribution_isEmptyObject,
-    emptySet: distribution_isEmptySet,
-    emptyString: distribution_isEmptyString,
-    emptyStringOrWhitespace: distribution_isEmptyStringOrWhitespace,
-    enumCase: distribution_isEnumCase,
-    error: is_distribution_isError,
-    evenInteger: distribution_isEvenInteger,
-    falsy: distribution_isFalsy,
-    float32Array: distribution_isFloat32Array,
-    float64Array: distribution_isFloat64Array,
-    formData: distribution_isFormData,
-    function: distribution_isFunction,
-    generator: distribution_isGenerator,
-    generatorFunction: distribution_isGeneratorFunction,
-    htmlElement: distribution_isHtmlElement,
-    infinite: distribution_isInfinite,
-    inRange: distribution_isInRange,
-    int16Array: distribution_isInt16Array,
-    int32Array: distribution_isInt32Array,
-    int8Array: distribution_isInt8Array,
-    integer: distribution_isInteger,
-    iterable: is_distribution_isIterable,
-    map: distribution_isMap,
-    nan: distribution_isNan,
-    nativePromise: distribution_isNativePromise,
-    negativeNumber: distribution_isNegativeNumber,
-    nodeStream: distribution_isNodeStream,
-    nonEmptyArray: distribution_isNonEmptyArray,
-    nonEmptyMap: distribution_isNonEmptyMap,
-    nonEmptyObject: distribution_isNonEmptyObject,
-    nonEmptySet: distribution_isNonEmptySet,
-    nonEmptyString: distribution_isNonEmptyString,
-    nonEmptyStringAndNotWhitespace: distribution_isNonEmptyStringAndNotWhitespace,
-    null: distribution_isNull,
-    nullOrUndefined: distribution_isNullOrUndefined,
-    number: distribution_isNumber,
-    numericString: distribution_isNumericString,
-    object: is_distribution_isObject,
-    observable: distribution_isObservable,
-    oddInteger: distribution_isOddInteger,
-    plainObject: distribution_isPlainObject,
-    positiveNumber: distribution_isPositiveNumber,
-    primitive: distribution_isPrimitive,
-    promise: distribution_isPromise,
-    propertyKey: distribution_isPropertyKey,
-    regExp: distribution_isRegExp,
-    safeInteger: distribution_isSafeInteger,
-    set: distribution_isSet,
-    sharedArrayBuffer: distribution_isSharedArrayBuffer,
-    string: distribution_isString,
-    symbol: distribution_isSymbol,
-    truthy: distribution_isTruthy,
-    tupleLike: distribution_isTupleLike,
-    typedArray: distribution_isTypedArray,
-    uint16Array: distribution_isUint16Array,
-    uint32Array: distribution_isUint32Array,
-    uint8Array: distribution_isUint8Array,
-    uint8ClampedArray: distribution_isUint8ClampedArray,
-    undefined: distribution_isUndefined,
-    urlInstance: distribution_isUrlInstance,
-    urlSearchParams: distribution_isUrlSearchParams,
-    urlString: distribution_isUrlString,
-    optional: distribution_isOptional,
-    validDate: distribution_isValidDate,
-    validLength: distribution_isValidLength,
-    weakMap: distribution_isWeakMap,
-    weakRef: distribution_isWeakRef,
-    weakSet: distribution_isWeakSet,
-    whitespaceString: distribution_isWhitespaceString,
-});
-function distribution_isAbsoluteModule2(remainder) {
-    return (value) => distribution_isInteger(value) && Math.abs(value % 2) === remainder;
-}
-function distribution_validatePredicateArray(predicateArray, allowEmpty) {
-    if (predicateArray.length === 0) {
-        if (allowEmpty) {
-            // Next major release: throw for empty predicate arrays to avoid vacuous results.
-            // throw new TypeError('Invalid predicate array');
-        }
-        else {
-            throw new TypeError('Invalid predicate array');
-        }
-        return;
-    }
-    for (const predicate of predicateArray) {
-        if (!distribution_isFunction(predicate)) {
-            throw new TypeError(`Invalid predicate: ${JSON.stringify(predicate)}`);
-        }
-    }
-}
-function distribution_isAll(predicate, ...values) {
-    if (Array.isArray(predicate)) {
-        const predicateArray = predicate;
-        distribution_validatePredicateArray(predicateArray, values.length === 0);
-        const combinedPredicate = (value) => predicateArray.every(singlePredicate => singlePredicate(value));
-        if (values.length === 0) {
-            return combinedPredicate;
-        }
-        return distribution_predicateOnArray(Array.prototype.every, combinedPredicate, values);
-    }
-    return distribution_predicateOnArray(Array.prototype.every, predicate, values);
-}
-function distribution_isAny(predicate, ...values) {
-    if (Array.isArray(predicate)) {
-        const predicateArray = predicate;
-        distribution_validatePredicateArray(predicateArray, values.length === 0);
-        const combinedPredicate = (value) => predicateArray.some(singlePredicate => singlePredicate(value));
-        if (values.length === 0) {
-            return combinedPredicate;
-        }
-        return distribution_predicateOnArray(Array.prototype.some, combinedPredicate, values);
-    }
-    return distribution_predicateOnArray(Array.prototype.some, predicate, values);
-}
-function distribution_isOptional(value, predicate) {
-    return distribution_isUndefined(value) || predicate(value);
-}
-function distribution_isArray(value, assertion) {
-    if (!Array.isArray(value)) {
-        return false;
-    }
-    if (!distribution_isFunction(assertion)) {
-        return true;
-    }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    return value.every(element => assertion(element));
-}
-function is_distribution_isArrayBuffer(value) {
-    return distribution_getObjectType(value) === 'ArrayBuffer';
-}
-function distribution_isArrayLike(value) {
-    return !distribution_isNullOrUndefined(value) && !distribution_isFunction(value) && distribution_isValidLength(value.length);
-}
-function distribution_isAsyncFunction(value) {
-    return distribution_getObjectType(value) === 'AsyncFunction';
-}
-function distribution_isAsyncGenerator(value) {
-    return distribution_isAsyncIterable(value) && distribution_isFunction(value.next) && distribution_isFunction(value.throw);
-}
-function distribution_isAsyncGeneratorFunction(value) {
-    return distribution_getObjectType(value) === 'AsyncGeneratorFunction';
-}
-function distribution_isAsyncIterable(value) {
-    return distribution_isFunction(value?.[Symbol.asyncIterator]);
-}
-function distribution_isBigint(value) {
-    return typeof value === 'bigint';
-}
-function distribution_isBigInt64Array(value) {
-    return distribution_getObjectType(value) === 'BigInt64Array';
-}
-function distribution_isBigUint64Array(value) {
-    return distribution_getObjectType(value) === 'BigUint64Array';
-}
-function is_distribution_isBlob(value) {
-    return distribution_getObjectType(value) === 'Blob';
-}
-function distribution_isBoolean(value) {
-    return value === true || value === false;
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_isBoundFunction(value) {
-    return distribution_isFunction(value) && !Object.hasOwn(value, 'prototype');
-}
-/**
-Note: [Prefer using `Uint8Array` instead of `Buffer`.](https://sindresorhus.com/blog/goodbye-nodejs-buffer)
+;// CONCATENATED MODULE: external "node:stream/promises"
+const external_node_stream_promises_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:stream/promises");
+;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/strip-url-auth.js
+/*
+Returns the URL as a string with `username` and `password` stripped.
 */
-function distribution_isBuffer(value) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call
-    return value?.constructor?.isBuffer?.(value) ?? false;
+function strip_url_auth_stripUrlAuth(url) {
+    const sanitized = new URL(url);
+    sanitized.username = '';
+    sanitized.password = '';
+    return sanitized.href;
 }
-function distribution_isClass(value) {
-    return distribution_isFunction(value) && /^class(\s+|{)/.test(value.toString());
-}
-function distribution_isDataView(value) {
-    return distribution_getObjectType(value) === 'DataView';
-}
-function distribution_isDate(value) {
-    return distribution_getObjectType(value) === 'Date';
-}
-function distribution_isDirectInstanceOf(instance, class_) {
-    if (instance === undefined || instance === null) {
-        return false;
-    }
-    return Object.getPrototypeOf(instance) === class_.prototype;
-}
-function distribution_isEmptyArray(value) {
-    return distribution_isArray(value) && value.length === 0;
-}
-function distribution_isEmptyMap(value) {
-    return distribution_isMap(value) && value.size === 0;
-}
-function is_distribution_isEmptyObject(value) {
-    return is_distribution_isObject(value) && !distribution_isMap(value) && !distribution_isSet(value) && Object.keys(value).length === 0;
-}
-function distribution_isEmptySet(value) {
-    return distribution_isSet(value) && value.size === 0;
-}
-function distribution_isEmptyString(value) {
-    return distribution_isString(value) && value.length === 0;
-}
-function distribution_isEmptyStringOrWhitespace(value) {
-    return distribution_isEmptyString(value) || distribution_isWhitespaceString(value);
-}
-function distribution_isEnumCase(value, targetEnum) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    return Object.values(targetEnum).includes(value);
-}
-function is_distribution_isError(value) {
-    // TODO: Use `Error.isError` when targeting Node.js 24.`
-    return distribution_getObjectType(value) === 'Error';
-}
-function distribution_isEvenInteger(value) {
-    return distribution_isAbsoluteModule2(0)(value);
-}
-// Example: `is.falsy = (value: unknown): value is (not true | 0 | '' | undefined | null) => Boolean(value);`
-function distribution_isFalsy(value) {
-    return !value;
-}
-// TODO: Support detecting Float16Array when targeting Node.js 24.
-function distribution_isFloat32Array(value) {
-    return distribution_getObjectType(value) === 'Float32Array';
-}
-function distribution_isFloat64Array(value) {
-    return distribution_getObjectType(value) === 'Float64Array';
-}
-function distribution_isFormData(value) {
-    return distribution_getObjectType(value) === 'FormData';
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_isFunction(value) {
-    return typeof value === 'function';
-}
-function distribution_isGenerator(value) {
-    return is_distribution_isIterable(value) && distribution_isFunction(value?.next) && distribution_isFunction(value?.throw);
-}
-function distribution_isGeneratorFunction(value) {
-    return distribution_getObjectType(value) === 'GeneratorFunction';
-}
-// eslint-disable-next-line @typescript-eslint/naming-convention
-const distribution_NODE_TYPE_ELEMENT = 1;
-// eslint-disable-next-line @typescript-eslint/naming-convention
-const distribution_DOM_PROPERTIES_TO_CHECK = [
-    'innerHTML',
-    'ownerDocument',
-    'style',
-    'attributes',
-    'nodeValue',
-];
-function distribution_isHtmlElement(value) {
-    return is_distribution_isObject(value)
-        && value.nodeType === distribution_NODE_TYPE_ELEMENT
-        && distribution_isString(value.nodeName)
-        && !distribution_isPlainObject(value)
-        && distribution_DOM_PROPERTIES_TO_CHECK.every(property => property in value);
-}
-function distribution_isInfinite(value) {
-    return value === Number.POSITIVE_INFINITY || value === Number.NEGATIVE_INFINITY;
-}
-function distribution_isInRange(value, range) {
-    if (distribution_isNumber(range)) {
-        return value >= Math.min(0, range) && value <= Math.max(range, 0);
-    }
-    if (distribution_isArray(range) && range.length === 2) {
-        return value >= Math.min(...range) && value <= Math.max(...range);
-    }
-    throw new TypeError(`Invalid range: ${JSON.stringify(range)}`);
-}
-function distribution_isInt16Array(value) {
-    return distribution_getObjectType(value) === 'Int16Array';
-}
-function distribution_isInt32Array(value) {
-    return distribution_getObjectType(value) === 'Int32Array';
-}
-function distribution_isInt8Array(value) {
-    return distribution_getObjectType(value) === 'Int8Array';
-}
-function distribution_isInteger(value) {
-    return Number.isInteger(value);
-}
-function is_distribution_isIterable(value) {
-    return distribution_isFunction(value?.[Symbol.iterator]);
-}
-function distribution_isMap(value) {
-    return distribution_getObjectType(value) === 'Map';
-}
-function distribution_isNan(value) {
-    return Number.isNaN(value);
-}
-function distribution_isNativePromise(value) {
-    return distribution_getObjectType(value) === 'Promise';
-}
-function distribution_isNegativeNumber(value) {
-    return distribution_isNumber(value) && value < 0;
-}
-function distribution_isNodeStream(value) {
-    return is_distribution_isObject(value) && distribution_isFunction(value.pipe) && !distribution_isObservable(value);
-}
-function distribution_isNonEmptyArray(value) {
-    return distribution_isArray(value) && value.length > 0;
-}
-function distribution_isNonEmptyMap(value) {
-    return distribution_isMap(value) && value.size > 0;
-}
-// TODO: Use `not` operator here to remove `Map` and `Set` from type guard:
-// - https://github.com/Microsoft/TypeScript/pull/29317
-function distribution_isNonEmptyObject(value) {
-    return is_distribution_isObject(value) && !distribution_isMap(value) && !distribution_isSet(value) && Object.keys(value).length > 0;
-}
-function distribution_isNonEmptySet(value) {
-    return distribution_isSet(value) && value.size > 0;
-}
-// TODO: Use `not ''` when the `not` operator is available.
-function distribution_isNonEmptyString(value) {
-    return distribution_isString(value) && value.length > 0;
-}
-// TODO: Use `not ''` when the `not` operator is available.
-function distribution_isNonEmptyStringAndNotWhitespace(value) {
-    return distribution_isString(value) && !distribution_isEmptyStringOrWhitespace(value);
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_isNull(value) {
-    return value === null;
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_isNullOrUndefined(value) {
-    return distribution_isNull(value) || distribution_isUndefined(value);
-}
-function distribution_isNumber(value) {
-    return typeof value === 'number' && !Number.isNaN(value);
-}
-function distribution_isNumericString(value) {
-    return distribution_isString(value) && !distribution_isEmptyStringOrWhitespace(value) && !Number.isNaN(Number(value));
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function is_distribution_isObject(value) {
-    return !distribution_isNull(value) && (typeof value === 'object' || distribution_isFunction(value));
-}
-function distribution_isObservable(value) {
-    if (!value) {
-        return false;
-    }
-    // eslint-disable-next-line no-use-extend-native/no-use-extend-native, @typescript-eslint/no-unsafe-call
-    if (Symbol.observable !== undefined && value === value[Symbol.observable]?.()) {
-        return true;
-    }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-    if (value === value['@@observable']?.()) {
-        return true;
-    }
-    return false;
-}
-function distribution_isOddInteger(value) {
-    return distribution_isAbsoluteModule2(1)(value);
-}
-function distribution_isPlainObject(value) {
-    // From: https://github.com/sindresorhus/is-plain-obj/blob/main/index.js
-    if (typeof value !== 'object' || value === null) {
-        return false;
-    }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    const prototype = Object.getPrototypeOf(value);
-    return (prototype === null || prototype === Object.prototype || Object.getPrototypeOf(prototype) === null) && !(Symbol.toStringTag in value) && !(Symbol.iterator in value);
-}
-function distribution_isPositiveNumber(value) {
-    return distribution_isNumber(value) && value > 0;
-}
-function distribution_isPrimitive(value) {
-    return distribution_isNull(value) || distribution_isPrimitiveTypeName(typeof value);
-}
-function distribution_isPromise(value) {
-    return distribution_isNativePromise(value) || distribution_hasPromiseApi(value);
-}
-// `PropertyKey` is any value that can be used as an object key (string, number, or symbol)
-function distribution_isPropertyKey(value) {
-    return distribution_isAny([distribution_isString, distribution_isNumber, distribution_isSymbol], value);
-}
-function distribution_isRegExp(value) {
-    return distribution_getObjectType(value) === 'RegExp';
-}
-function distribution_isSafeInteger(value) {
-    return Number.isSafeInteger(value);
-}
-function distribution_isSet(value) {
-    return distribution_getObjectType(value) === 'Set';
-}
-function distribution_isSharedArrayBuffer(value) {
-    return distribution_getObjectType(value) === 'SharedArrayBuffer';
-}
-function distribution_isString(value) {
-    return typeof value === 'string';
-}
-function distribution_isSymbol(value) {
-    return typeof value === 'symbol';
-}
-// Example: `is.truthy = (value: unknown): value is (not false | not 0 | not '' | not undefined | not null) => Boolean(value);`
-// eslint-disable-next-line unicorn/prefer-native-coercion-functions
-function distribution_isTruthy(value) {
-    return Boolean(value);
-}
-function distribution_isTupleLike(value, guards) {
-    if (distribution_isArray(guards) && distribution_isArray(value) && guards.length === value.length) {
-        return guards.every((guard, index) => guard(value[index]));
-    }
-    return false;
-}
-function distribution_isTypedArray(value) {
-    return distribution_isTypedArrayName(distribution_getObjectType(value));
-}
-function distribution_isUint16Array(value) {
-    return distribution_getObjectType(value) === 'Uint16Array';
-}
-function distribution_isUint32Array(value) {
-    return distribution_getObjectType(value) === 'Uint32Array';
-}
-function distribution_isUint8Array(value) {
-    return distribution_getObjectType(value) === 'Uint8Array';
-}
-function distribution_isUint8ClampedArray(value) {
-    return distribution_getObjectType(value) === 'Uint8ClampedArray';
-}
-function distribution_isUndefined(value) {
-    return value === undefined;
-}
-function distribution_isUrlInstance(value) {
-    return distribution_getObjectType(value) === 'URL';
-}
-// eslint-disable-next-line unicorn/prevent-abbreviations
-function distribution_isUrlSearchParams(value) {
-    return distribution_getObjectType(value) === 'URLSearchParams';
-}
-function distribution_isUrlString(value) {
-    if (!distribution_isString(value)) {
-        return false;
-    }
-    try {
-        new URL(value); // eslint-disable-line no-new
-        return true;
-    }
-    catch {
-        return false;
-    }
-}
-function distribution_isValidDate(value) {
-    return distribution_isDate(value) && !distribution_isNan(Number(value));
-}
-function distribution_isValidLength(value) {
-    return distribution_isSafeInteger(value) && value >= 0;
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_isWeakMap(value) {
-    return distribution_getObjectType(value) === 'WeakMap';
-}
-// eslint-disable-next-line @typescript-eslint/ban-types, unicorn/prevent-abbreviations
-function distribution_isWeakRef(value) {
-    return distribution_getObjectType(value) === 'WeakRef';
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_isWeakSet(value) {
-    return distribution_getObjectType(value) === 'WeakSet';
-}
-function distribution_isWhitespaceString(value) {
-    return distribution_isString(value) && /^\s+$/.test(value);
-}
-function distribution_predicateOnArray(method, predicate, values) {
-    if (!distribution_isFunction(predicate)) {
-        throw new TypeError(`Invalid predicate: ${JSON.stringify(predicate)}`);
-    }
-    if (values.length === 0) {
-        throw new TypeError('Invalid number of values');
-    }
-    return method.call(values, predicate);
-}
-function distribution_typeErrorMessage(description, value) {
-    return `Expected value which is \`${description}\`, received value of type \`${distribution_is(value)}\`.`;
-}
-function distribution_unique(values) {
-    // eslint-disable-next-line unicorn/prefer-spread
-    return Array.from(new Set(values));
-}
-const distribution_andFormatter = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
-const distribution_orFormatter = new Intl.ListFormat('en', { style: 'long', type: 'disjunction' });
-function distribution_typeErrorMessageMultipleValues(expectedType, values) {
-    const uniqueExpectedTypes = distribution_unique((distribution_isArray(expectedType) ? expectedType : [expectedType]).map(value => `\`${value}\``));
-    const uniqueValueTypes = distribution_unique(values.map(value => `\`${distribution_is(value)}\``));
-    return `Expected values which are ${distribution_orFormatter.format(uniqueExpectedTypes)}. Received values of type${uniqueValueTypes.length > 1 ? 's' : ''} ${distribution_andFormatter.format(uniqueValueTypes)}.`;
-}
-const distribution_assert = {
-    all: distribution_assertAll,
-    any: distribution_assertAny,
-    optional: distribution_assertOptional,
-    array: distribution_assertArray,
-    arrayBuffer: distribution_assertArrayBuffer,
-    arrayLike: distribution_assertArrayLike,
-    asyncFunction: distribution_assertAsyncFunction,
-    asyncGenerator: distribution_assertAsyncGenerator,
-    asyncGeneratorFunction: distribution_assertAsyncGeneratorFunction,
-    asyncIterable: distribution_assertAsyncIterable,
-    bigint: distribution_assertBigint,
-    bigInt64Array: distribution_assertBigInt64Array,
-    bigUint64Array: distribution_assertBigUint64Array,
-    blob: distribution_assertBlob,
-    boolean: distribution_assertBoolean,
-    boundFunction: distribution_assertBoundFunction,
-    buffer: distribution_assertBuffer,
-    class: distribution_assertClass,
-    dataView: distribution_assertDataView,
-    date: distribution_assertDate,
-    directInstanceOf: distribution_assertDirectInstanceOf,
-    emptyArray: distribution_assertEmptyArray,
-    emptyMap: distribution_assertEmptyMap,
-    emptyObject: distribution_assertEmptyObject,
-    emptySet: distribution_assertEmptySet,
-    emptyString: distribution_assertEmptyString,
-    emptyStringOrWhitespace: distribution_assertEmptyStringOrWhitespace,
-    enumCase: distribution_assertEnumCase,
-    error: distribution_assertError,
-    evenInteger: distribution_assertEvenInteger,
-    falsy: distribution_assertFalsy,
-    float32Array: distribution_assertFloat32Array,
-    float64Array: distribution_assertFloat64Array,
-    formData: distribution_assertFormData,
-    function: distribution_assertFunction,
-    generator: distribution_assertGenerator,
-    generatorFunction: distribution_assertGeneratorFunction,
-    htmlElement: distribution_assertHtmlElement,
-    infinite: distribution_assertInfinite,
-    inRange: distribution_assertInRange,
-    int16Array: distribution_assertInt16Array,
-    int32Array: distribution_assertInt32Array,
-    int8Array: distribution_assertInt8Array,
-    integer: distribution_assertInteger,
-    iterable: distribution_assertIterable,
-    map: distribution_assertMap,
-    nan: distribution_assertNan,
-    nativePromise: distribution_assertNativePromise,
-    negativeNumber: distribution_assertNegativeNumber,
-    nodeStream: distribution_assertNodeStream,
-    nonEmptyArray: distribution_assertNonEmptyArray,
-    nonEmptyMap: distribution_assertNonEmptyMap,
-    nonEmptyObject: distribution_assertNonEmptyObject,
-    nonEmptySet: distribution_assertNonEmptySet,
-    nonEmptyString: distribution_assertNonEmptyString,
-    nonEmptyStringAndNotWhitespace: distribution_assertNonEmptyStringAndNotWhitespace,
-    null: distribution_assertNull,
-    nullOrUndefined: distribution_assertNullOrUndefined,
-    number: distribution_assertNumber,
-    numericString: distribution_assertNumericString,
-    object: distribution_assertObject,
-    observable: distribution_assertObservable,
-    oddInteger: distribution_assertOddInteger,
-    plainObject: distribution_assertPlainObject,
-    positiveNumber: distribution_assertPositiveNumber,
-    primitive: distribution_assertPrimitive,
-    promise: distribution_assertPromise,
-    propertyKey: distribution_assertPropertyKey,
-    regExp: distribution_assertRegExp,
-    safeInteger: distribution_assertSafeInteger,
-    set: distribution_assertSet,
-    sharedArrayBuffer: distribution_assertSharedArrayBuffer,
-    string: is_distribution_assertString,
-    symbol: distribution_assertSymbol,
-    truthy: distribution_assertTruthy,
-    tupleLike: distribution_assertTupleLike,
-    typedArray: distribution_assertTypedArray,
-    uint16Array: distribution_assertUint16Array,
-    uint32Array: distribution_assertUint32Array,
-    uint8Array: distribution_assertUint8Array,
-    uint8ClampedArray: distribution_assertUint8ClampedArray,
-    undefined: distribution_assertUndefined,
-    urlInstance: distribution_assertUrlInstance,
-    urlSearchParams: distribution_assertUrlSearchParams,
-    urlString: distribution_assertUrlString,
-    validDate: distribution_assertValidDate,
-    validLength: distribution_assertValidLength,
-    weakMap: distribution_assertWeakMap,
-    weakRef: distribution_assertWeakRef,
-    weakSet: distribution_assertWeakSet,
-    whitespaceString: distribution_assertWhitespaceString,
-};
-const distribution_methodTypeMap = {
-    isArray: 'Array',
-    isArrayBuffer: 'ArrayBuffer',
-    isArrayLike: 'array-like',
-    isAsyncFunction: 'AsyncFunction',
-    isAsyncGenerator: 'AsyncGenerator',
-    isAsyncGeneratorFunction: 'AsyncGeneratorFunction',
-    isAsyncIterable: 'AsyncIterable',
-    isBigint: 'bigint',
-    isBigInt64Array: 'BigInt64Array',
-    isBigUint64Array: 'BigUint64Array',
-    isBlob: 'Blob',
-    isBoolean: 'boolean',
-    isBoundFunction: 'Function',
-    isBuffer: 'Buffer',
-    isClass: 'Class',
-    isDataView: 'DataView',
-    isDate: 'Date',
-    isDirectInstanceOf: 'T',
-    isEmptyArray: 'empty array',
-    isEmptyMap: 'empty map',
-    isEmptyObject: 'empty object',
-    isEmptySet: 'empty set',
-    isEmptyString: 'empty string',
-    isEmptyStringOrWhitespace: 'empty string or whitespace',
-    isEnumCase: 'EnumCase',
-    isError: 'Error',
-    isEvenInteger: 'even integer',
-    isFalsy: 'falsy',
-    isFloat32Array: 'Float32Array',
-    isFloat64Array: 'Float64Array',
-    isFormData: 'FormData',
-    isFunction: 'Function',
-    isGenerator: 'Generator',
-    isGeneratorFunction: 'GeneratorFunction',
-    isHtmlElement: 'HTMLElement',
-    isInfinite: 'infinite number',
-    isInRange: 'in range',
-    isInt16Array: 'Int16Array',
-    isInt32Array: 'Int32Array',
-    isInt8Array: 'Int8Array',
-    isInteger: 'integer',
-    isIterable: 'Iterable',
-    isMap: 'Map',
-    isNan: 'NaN',
-    isNativePromise: 'native Promise',
-    isNegativeNumber: 'negative number',
-    isNodeStream: 'Node.js Stream',
-    isNonEmptyArray: 'non-empty array',
-    isNonEmptyMap: 'non-empty map',
-    isNonEmptyObject: 'non-empty object',
-    isNonEmptySet: 'non-empty set',
-    isNonEmptyString: 'non-empty string',
-    isNonEmptyStringAndNotWhitespace: 'non-empty string and not whitespace',
-    isNull: 'null',
-    isNullOrUndefined: 'null or undefined',
-    isNumber: 'number',
-    isNumericString: 'string with a number',
-    isObject: 'Object',
-    isObservable: 'Observable',
-    isOddInteger: 'odd integer',
-    isPlainObject: 'plain object',
-    isPositiveNumber: 'positive number',
-    isPrimitive: 'primitive',
-    isPromise: 'Promise',
-    isPropertyKey: 'PropertyKey',
-    isRegExp: 'RegExp',
-    isSafeInteger: 'integer',
-    isSet: 'Set',
-    isSharedArrayBuffer: 'SharedArrayBuffer',
-    isString: 'string',
-    isSymbol: 'symbol',
-    isTruthy: 'truthy',
-    isTupleLike: 'tuple-like',
-    isTypedArray: 'TypedArray',
-    isUint16Array: 'Uint16Array',
-    isUint32Array: 'Uint32Array',
-    isUint8Array: 'Uint8Array',
-    isUint8ClampedArray: 'Uint8ClampedArray',
-    isUndefined: 'undefined',
-    isUrlInstance: 'URL',
-    isUrlSearchParams: 'URLSearchParams',
-    isUrlString: 'string with a URL',
-    isValidDate: 'valid Date',
-    isValidLength: 'valid length',
-    isWeakMap: 'WeakMap',
-    isWeakRef: 'WeakRef',
-    isWeakSet: 'WeakSet',
-    isWhitespaceString: 'whitespace string',
-};
-const distribution_isMethodNames = utilities_keysOf(distribution_methodTypeMap);
-function distribution_isIsMethodName(value) {
-    return distribution_isMethodNames.includes(value);
-}
-function distribution_assertAll(predicate, ...values) {
-    if (values.length === 0) {
-        throw new TypeError('Invalid number of values');
-    }
-    if (!distribution_isAll(predicate, ...values)) {
-        const predicateFunction = predicate;
-        const expectedType = !Array.isArray(predicate) && distribution_isIsMethodName(predicateFunction.name) ? distribution_methodTypeMap[predicateFunction.name] : 'predicate returns truthy for all values';
-        throw new TypeError(distribution_typeErrorMessageMultipleValues(expectedType, values));
-    }
-}
-function distribution_assertAny(predicate, ...values) {
-    if (values.length === 0) {
-        throw new TypeError('Invalid number of values');
-    }
-    if (!distribution_isAny(predicate, ...values)) {
-        const predicates = Array.isArray(predicate) ? predicate : [predicate];
-        const expectedTypes = predicates.map(singlePredicate => distribution_isIsMethodName(singlePredicate.name) ? distribution_methodTypeMap[singlePredicate.name] : 'predicate returns truthy for any value');
-        throw new TypeError(distribution_typeErrorMessageMultipleValues(expectedTypes, values));
-    }
-}
-function distribution_assertOptional(value, assertion, message) {
-    if (!distribution_isUndefined(value)) {
-        assertion(value, message);
-    }
-}
-function distribution_assertArray(value, assertion, message) {
-    if (!distribution_isArray(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Array', value));
-    }
-    if (assertion) {
-        for (const element of value) {
-            // @ts-expect-error: "Assertions require every name in the call target to be declared with an explicit type annotation."
-            assertion(element, message);
-        }
-    }
-}
-function distribution_assertArrayBuffer(value, message) {
-    if (!is_distribution_isArrayBuffer(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('ArrayBuffer', value));
-    }
-}
-function distribution_assertArrayLike(value, message) {
-    if (!distribution_isArrayLike(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('array-like', value));
-    }
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_assertAsyncFunction(value, message) {
-    if (!distribution_isAsyncFunction(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('AsyncFunction', value));
-    }
-}
-function distribution_assertAsyncGenerator(value, message) {
-    if (!distribution_isAsyncGenerator(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('AsyncGenerator', value));
-    }
-}
-function distribution_assertAsyncGeneratorFunction(value, message) {
-    if (!distribution_isAsyncGeneratorFunction(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('AsyncGeneratorFunction', value));
-    }
-}
-function distribution_assertAsyncIterable(value, message) {
-    if (!distribution_isAsyncIterable(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('AsyncIterable', value));
-    }
-}
-function distribution_assertBigint(value, message) {
-    if (!distribution_isBigint(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('bigint', value));
-    }
-}
-function distribution_assertBigInt64Array(value, message) {
-    if (!distribution_isBigInt64Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('BigInt64Array', value));
-    }
-}
-function distribution_assertBigUint64Array(value, message) {
-    if (!distribution_isBigUint64Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('BigUint64Array', value));
-    }
-}
-function distribution_assertBlob(value, message) {
-    if (!is_distribution_isBlob(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Blob', value));
-    }
-}
-function distribution_assertBoolean(value, message) {
-    if (!distribution_isBoolean(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('boolean', value));
-    }
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_assertBoundFunction(value, message) {
-    if (!distribution_isBoundFunction(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Function', value));
-    }
-}
-/**
-Note: [Prefer using `Uint8Array` instead of `Buffer`.](https://sindresorhus.com/blog/goodbye-nodejs-buffer)
-*/
-function distribution_assertBuffer(value, message) {
-    if (!distribution_isBuffer(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Buffer', value));
-    }
-}
-function distribution_assertClass(value, message) {
-    if (!distribution_isClass(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Class', value));
-    }
-}
-function distribution_assertDataView(value, message) {
-    if (!distribution_isDataView(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('DataView', value));
-    }
-}
-function distribution_assertDate(value, message) {
-    if (!distribution_isDate(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Date', value));
-    }
-}
-function distribution_assertDirectInstanceOf(instance, class_, message) {
-    if (!distribution_isDirectInstanceOf(instance, class_)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('T', instance));
-    }
-}
-function distribution_assertEmptyArray(value, message) {
-    if (!distribution_isEmptyArray(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('empty array', value));
-    }
-}
-function distribution_assertEmptyMap(value, message) {
-    if (!distribution_isEmptyMap(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('empty map', value));
-    }
-}
-function distribution_assertEmptyObject(value, message) {
-    if (!is_distribution_isEmptyObject(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('empty object', value));
-    }
-}
-function distribution_assertEmptySet(value, message) {
-    if (!distribution_isEmptySet(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('empty set', value));
-    }
-}
-function distribution_assertEmptyString(value, message) {
-    if (!distribution_isEmptyString(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('empty string', value));
-    }
-}
-function distribution_assertEmptyStringOrWhitespace(value, message) {
-    if (!distribution_isEmptyStringOrWhitespace(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('empty string or whitespace', value));
-    }
-}
-function distribution_assertEnumCase(value, targetEnum, message) {
-    if (!distribution_isEnumCase(value, targetEnum)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('EnumCase', value));
-    }
-}
-function distribution_assertError(value, message) {
-    if (!is_distribution_isError(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Error', value));
-    }
-}
-function distribution_assertEvenInteger(value, message) {
-    if (!distribution_isEvenInteger(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('even integer', value));
-    }
-}
-function distribution_assertFalsy(value, message) {
-    if (!distribution_isFalsy(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('falsy', value));
-    }
-}
-function distribution_assertFloat32Array(value, message) {
-    if (!distribution_isFloat32Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Float32Array', value));
-    }
-}
-function distribution_assertFloat64Array(value, message) {
-    if (!distribution_isFloat64Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Float64Array', value));
-    }
-}
-function distribution_assertFormData(value, message) {
-    if (!distribution_isFormData(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('FormData', value));
-    }
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_assertFunction(value, message) {
-    if (!distribution_isFunction(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Function', value));
-    }
-}
-function distribution_assertGenerator(value, message) {
-    if (!distribution_isGenerator(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Generator', value));
-    }
-}
-function distribution_assertGeneratorFunction(value, message) {
-    if (!distribution_isGeneratorFunction(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('GeneratorFunction', value));
-    }
-}
-function distribution_assertHtmlElement(value, message) {
-    if (!distribution_isHtmlElement(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('HTMLElement', value));
-    }
-}
-function distribution_assertInfinite(value, message) {
-    if (!distribution_isInfinite(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('infinite number', value));
-    }
-}
-function distribution_assertInRange(value, range, message) {
-    if (!distribution_isInRange(value, range)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('in range', value));
-    }
-}
-function distribution_assertInt16Array(value, message) {
-    if (!distribution_isInt16Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Int16Array', value));
-    }
-}
-function distribution_assertInt32Array(value, message) {
-    if (!distribution_isInt32Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Int32Array', value));
-    }
-}
-function distribution_assertInt8Array(value, message) {
-    if (!distribution_isInt8Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Int8Array', value));
-    }
-}
-function distribution_assertInteger(value, message) {
-    if (!distribution_isInteger(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('integer', value));
-    }
-}
-function distribution_assertIterable(value, message) {
-    if (!is_distribution_isIterable(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Iterable', value));
-    }
-}
-function distribution_assertMap(value, message) {
-    if (!distribution_isMap(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Map', value));
-    }
-}
-function distribution_assertNan(value, message) {
-    if (!distribution_isNan(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('NaN', value));
-    }
-}
-function distribution_assertNativePromise(value, message) {
-    if (!distribution_isNativePromise(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('native Promise', value));
-    }
-}
-function distribution_assertNegativeNumber(value, message) {
-    if (!distribution_isNegativeNumber(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('negative number', value));
-    }
-}
-function distribution_assertNodeStream(value, message) {
-    if (!distribution_isNodeStream(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Node.js Stream', value));
-    }
-}
-function distribution_assertNonEmptyArray(value, message) {
-    if (!distribution_isNonEmptyArray(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('non-empty array', value));
-    }
-}
-function distribution_assertNonEmptyMap(value, message) {
-    if (!distribution_isNonEmptyMap(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('non-empty map', value));
-    }
-}
-function distribution_assertNonEmptyObject(value, message) {
-    if (!distribution_isNonEmptyObject(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('non-empty object', value));
-    }
-}
-function distribution_assertNonEmptySet(value, message) {
-    if (!distribution_isNonEmptySet(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('non-empty set', value));
-    }
-}
-function distribution_assertNonEmptyString(value, message) {
-    if (!distribution_isNonEmptyString(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('non-empty string', value));
-    }
-}
-function distribution_assertNonEmptyStringAndNotWhitespace(value, message) {
-    if (!distribution_isNonEmptyStringAndNotWhitespace(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('non-empty string and not whitespace', value));
-    }
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_assertNull(value, message) {
-    if (!distribution_isNull(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('null', value));
-    }
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_assertNullOrUndefined(value, message) {
-    if (!distribution_isNullOrUndefined(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('null or undefined', value));
-    }
-}
-function distribution_assertNumber(value, message) {
-    if (!distribution_isNumber(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('number', value));
-    }
-}
-function distribution_assertNumericString(value, message) {
-    if (!distribution_isNumericString(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('string with a number', value));
-    }
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_assertObject(value, message) {
-    if (!is_distribution_isObject(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Object', value));
-    }
-}
-function distribution_assertObservable(value, message) {
-    if (!distribution_isObservable(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Observable', value));
-    }
-}
-function distribution_assertOddInteger(value, message) {
-    if (!distribution_isOddInteger(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('odd integer', value));
-    }
-}
-function distribution_assertPlainObject(value, message) {
-    if (!distribution_isPlainObject(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('plain object', value));
-    }
-}
-function distribution_assertPositiveNumber(value, message) {
-    if (!distribution_isPositiveNumber(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('positive number', value));
-    }
-}
-function distribution_assertPrimitive(value, message) {
-    if (!distribution_isPrimitive(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('primitive', value));
-    }
-}
-function distribution_assertPromise(value, message) {
-    if (!distribution_isPromise(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Promise', value));
-    }
-}
-function distribution_assertPropertyKey(value, message) {
-    if (!distribution_isPropertyKey(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('PropertyKey', value));
-    }
-}
-function distribution_assertRegExp(value, message) {
-    if (!distribution_isRegExp(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('RegExp', value));
-    }
-}
-function distribution_assertSafeInteger(value, message) {
-    if (!distribution_isSafeInteger(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('integer', value));
-    }
-}
-function distribution_assertSet(value, message) {
-    if (!distribution_isSet(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Set', value));
-    }
-}
-function distribution_assertSharedArrayBuffer(value, message) {
-    if (!distribution_isSharedArrayBuffer(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('SharedArrayBuffer', value));
-    }
-}
-function is_distribution_assertString(value, message) {
-    if (!distribution_isString(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('string', value));
-    }
-}
-function distribution_assertSymbol(value, message) {
-    if (!distribution_isSymbol(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('symbol', value));
-    }
-}
-function distribution_assertTruthy(value, message) {
-    if (!distribution_isTruthy(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('truthy', value));
-    }
-}
-function distribution_assertTupleLike(value, guards, message) {
-    if (!distribution_isTupleLike(value, guards)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('tuple-like', value));
-    }
-}
-function distribution_assertTypedArray(value, message) {
-    if (!distribution_isTypedArray(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('TypedArray', value));
-    }
-}
-function distribution_assertUint16Array(value, message) {
-    if (!distribution_isUint16Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Uint16Array', value));
-    }
-}
-function distribution_assertUint32Array(value, message) {
-    if (!distribution_isUint32Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Uint32Array', value));
-    }
-}
-function distribution_assertUint8Array(value, message) {
-    if (!distribution_isUint8Array(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Uint8Array', value));
-    }
-}
-function distribution_assertUint8ClampedArray(value, message) {
-    if (!distribution_isUint8ClampedArray(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('Uint8ClampedArray', value));
-    }
-}
-function distribution_assertUndefined(value, message) {
-    if (!distribution_isUndefined(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('undefined', value));
-    }
-}
-function distribution_assertUrlInstance(value, message) {
-    if (!distribution_isUrlInstance(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('URL', value));
-    }
-}
-// eslint-disable-next-line unicorn/prevent-abbreviations
-function distribution_assertUrlSearchParams(value, message) {
-    if (!distribution_isUrlSearchParams(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('URLSearchParams', value));
-    }
-}
-function distribution_assertUrlString(value, message) {
-    if (!distribution_isUrlString(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('string with a URL', value));
-    }
-}
-function distribution_assertValidDate(value, message) {
-    if (!distribution_isValidDate(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('valid Date', value));
-    }
-}
-function distribution_assertValidLength(value, message) {
-    if (!distribution_isValidLength(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('valid length', value));
-    }
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_assertWeakMap(value, message) {
-    if (!distribution_isWeakMap(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('WeakMap', value));
-    }
-}
-// eslint-disable-next-line @typescript-eslint/ban-types, unicorn/prevent-abbreviations
-function distribution_assertWeakRef(value, message) {
-    if (!distribution_isWeakRef(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('WeakRef', value));
-    }
-}
-// eslint-disable-next-line @typescript-eslint/ban-types
-function distribution_assertWeakSet(value, message) {
-    if (!distribution_isWeakSet(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('WeakSet', value));
-    }
-}
-function distribution_assertWhitespaceString(value, message) {
-    if (!distribution_isWhitespaceString(value)) {
-        throw new TypeError(message ?? distribution_typeErrorMessage('whitespace string', value));
-    }
-}
-/* harmony default export */ const is_distribution = (distribution_is);
-
-;// CONCATENATED MODULE: ./node_modules/p-cancelable/index.js
-class CancelError extends Error {
-	constructor(reason) {
-		super(reason || 'Promise was canceled');
-		this.name = 'CancelError';
-	}
-
-	get isCanceled() {
-		return true;
-	}
-}
-
-const promiseState = Object.freeze({
-	pending: Symbol('pending'),
-	canceled: Symbol('canceled'),
-	resolved: Symbol('resolved'),
-	rejected: Symbol('rejected'),
-});
-
-class PCancelable {
-	static fn(userFunction) {
-		return (...arguments_) => new PCancelable((resolve, reject, onCancel) => {
-			arguments_.push(onCancel);
-			userFunction(...arguments_).then(resolve, reject);
-		});
-	}
-
-	#cancelHandlers = [];
-	#rejectOnCancel = true;
-	#state = promiseState.pending;
-	#promise;
-	#reject;
-
-	constructor(executor) {
-		this.#promise = new Promise((resolve, reject) => {
-			this.#reject = reject;
-
-			const onResolve = value => {
-				if (this.#state !== promiseState.canceled || !onCancel.shouldReject) {
-					resolve(value);
-					this.#setState(promiseState.resolved);
-				}
-			};
-
-			const onReject = error => {
-				if (this.#state !== promiseState.canceled || !onCancel.shouldReject) {
-					reject(error);
-					this.#setState(promiseState.rejected);
-				}
-			};
-
-			const onCancel = handler => {
-				if (this.#state !== promiseState.pending) {
-					throw new Error(`The \`onCancel\` handler was attached after the promise ${this.#state.description}.`);
-				}
-
-				this.#cancelHandlers.push(handler);
-			};
-
-			Object.defineProperties(onCancel, {
-				shouldReject: {
-					get: () => this.#rejectOnCancel,
-					set: boolean => {
-						this.#rejectOnCancel = boolean;
-					},
-				},
-			});
-
-			executor(onResolve, onReject, onCancel);
-		});
-	}
-
-	// eslint-disable-next-line unicorn/no-thenable
-	then(onFulfilled, onRejected) {
-		return this.#promise.then(onFulfilled, onRejected);
-	}
-
-	catch(onRejected) {
-		return this.#promise.catch(onRejected);
-	}
-
-	finally(onFinally) {
-		return this.#promise.finally(onFinally);
-	}
-
-	cancel(reason) {
-		if (this.#state !== promiseState.pending) {
-			return;
-		}
-
-		this.#setState(promiseState.canceled);
-
-		if (this.#cancelHandlers.length > 0) {
-			try {
-				for (const handler of this.#cancelHandlers) {
-					handler();
-				}
-			} catch (error) {
-				this.#reject(error);
-				return;
-			}
-		}
-
-		if (this.#rejectOnCancel) {
-			this.#reject(new CancelError(reason));
-		}
-	}
-
-	get isCanceled() {
-		return this.#state === promiseState.canceled;
-	}
-
-	#setState(state) {
-		if (this.#state === promiseState.pending) {
-			this.#state = state;
-		}
-	}
-}
-
-Object.setPrototypeOf(PCancelable.prototype, Promise.prototype);
 
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/errors.js
 
+
+const errors_normalizeError = (error) => {
+    if (error instanceof globalThis.Error) {
+        return error;
+    }
+    if (distribution.object(error)) {
+        const errorLike = error;
+        const message = typeof errorLike.message === 'string' ? errorLike.message : 'Non-error object thrown';
+        const normalizedError = new globalThis.Error(message, { cause: error });
+        if (typeof errorLike.stack === 'string') {
+            normalizedError.stack = errorLike.stack;
+        }
+        if (typeof errorLike.code === 'string') {
+            normalizedError.code = errorLike.code;
+        }
+        if (typeof errorLike.input === 'string') {
+            normalizedError.input = errorLike.input;
+        }
+        return normalizedError;
+    }
+    return new globalThis.Error(String(error));
+};
 // A hacky check to prevent circular references.
 function errors_isRequest(x) {
-    return is_distribution.object(x) && '_onResponse' in x;
+    return distribution.object(x) && '_onResponse' in x;
 }
 /**
 An error to be thrown when a request fails.
@@ -177732,24 +176947,35 @@ class errors_RequestError extends Error {
     code = 'ERR_GOT_REQUEST_ERROR';
     input;
     stack;
+    /**
+    The response that caused the error, if any. The body and raw body are absent when Got did not read the response body.
+    */
     response;
     request;
     timings;
-    constructor(message, error, self) {
+    constructor(message, error, self, response) {
         super(message, { cause: error });
+        // The stack is trimmed here so that the frames inside `got` do not appear in the trace the
+        // caller sees. `unicorn/no-useless-error-capture-stack-trace` assumes the call is redundant
+        // for a subclass of `Error`, which is not the case here.
+        // eslint-disable-next-line unicorn/no-useless-error-capture-stack-trace
         Error.captureStackTrace(this, this.constructor);
-        if (error.code) {
-            this.code = error.code;
+        // The cause is kept as thrown, so it can be any value. Only an object can carry details.
+        const errorLike = distribution.object(error) ? error : undefined;
+        if (typeof errorLike?.code === 'string' && errorLike.code !== '') {
+            this.code = errorLike.code;
         }
-        this.input = error.input;
+        this.input = typeof errorLike?.input === 'string' ? errorLike.input : undefined;
         if (errors_isRequest(self)) {
-            Object.defineProperty(this, 'request', {
-                enumerable: false,
-                value: self,
-            });
-            Object.defineProperty(this, 'response', {
-                enumerable: false,
-                value: self.response,
+            Object.defineProperties(this, {
+                request: {
+                    enumerable: false,
+                    value: self,
+                },
+                response: {
+                    enumerable: false,
+                    value: response ?? self.response,
+                },
             });
             this.options = self.options;
         }
@@ -177758,15 +176984,51 @@ class errors_RequestError extends Error {
         }
         this.timings = this.request?.timings;
         // Recover the original stacktrace
-        if (is_distribution.string(error.stack) && is_distribution.string(this.stack)) {
-            const indexOfMessage = this.stack.indexOf(this.message) + this.message.length;
-            const thisStackTrace = this.stack.slice(indexOfMessage).split('\n').reverse();
-            const errorStackTrace = error.stack.slice(error.stack.indexOf(error.message) + error.message.length).split('\n').reverse();
+        if (distribution.string(errorLike?.stack) && distribution.string(this.stack)) {
+            // Both stacks start with a `name: message` header, and both headers are rebuilt below
+            // by dropping everything before this point. A multi-line message spans several lines,
+            // so the whole message is the boundary. A message that is empty or absent matches at
+            // zero and would leave the header in the frames, so the first newline is the boundary.
+            // A message that is not in its stack, such as one changed after the stack was read, has no
+            // boundary at all.
+            const frameStart = (stack, message) => {
+                if (!message) {
+                    return stack.indexOf('\n');
+                }
+                // Match the complete header suffix, since a message can also occur inside the name.
+                const headerSuffix = `${message}\n`;
+                const headerStart = `${stack}\n`.indexOf(headerSuffix);
+                return headerStart === -1 ? -1 : headerStart + headerSuffix.length - 1;
+            };
+            const headerEnd = frameStart(this.stack, this.message);
+            const thisStackTrace = (headerEnd === -1 ? '' : this.stack.slice(headerEnd)).split('\n').toReversed();
+            const causeStart = frameStart(errorLike.stack, errorLike.message);
+            const originalStack = distribution.string(errorLike.message) && causeStart !== -1
+                ? errorLike.stack.slice(causeStart)
+                : `\n${errorLike.stack}`;
+            const errorStackTrace = originalStack.split('\n').toReversed();
             // Remove duplicated traces
-            while (errorStackTrace.length > 0 && errorStackTrace[0] === thisStackTrace[0]) {
-                thisStackTrace.shift();
+            let sharedFrameCount = 0;
+            while (sharedFrameCount < thisStackTrace.length && sharedFrameCount < errorStackTrace.length && errorStackTrace[sharedFrameCount] === thisStackTrace[sharedFrameCount]) {
+                sharedFrameCount++;
             }
-            this.stack = `${this.stack.slice(0, indexOfMessage)}${thisStackTrace.reverse().join('\n')}${errorStackTrace.reverse().join('\n')}`;
+            const frames = `${thisStackTrace.slice(sharedFrameCount).toReversed().join('\n')}${errorStackTrace.toReversed().join('\n')}`;
+            // A subclass sets `name` only after `super()` returns, so building the header here
+            // would label every subclass as a plain `RequestError`. Read the names on access
+            // instead, while still honouring an assigned stack the way `Error` does.
+            Object.defineProperty(this, 'stack', {
+                configurable: true,
+                enumerable: false,
+                get: () => `${this.name}: ${this.message}${frames}`,
+                set(value) {
+                    Object.defineProperty(this, 'stack', {
+                        configurable: true,
+                        enumerable: false,
+                        writable: true,
+                        value,
+                    });
+                },
+            });
         }
     }
 }
@@ -177785,13 +177047,12 @@ class errors_MaxRedirectsError extends errors_RequestError {
 An error to be thrown when the server response code is not 2xx nor 3xx if `options.followRedirect` is `true`, but always except for 304.
 Includes a `response` property.
 */
-// TODO: Change `HTTPError<T = any>` to `HTTPError<T = unknown>` in the next major version to enforce type usage.
 // eslint-disable-next-line @typescript-eslint/naming-convention
 class errors_HTTPError extends errors_RequestError {
     name = 'HTTPError';
     code = 'ERR_NON_2XX_3XX_RESPONSE';
     constructor(response) {
-        super(`Request failed with status code ${response.statusCode} (${response.statusMessage}): ${response.request.options.method} ${response.request.options.url.toString()}`, {}, response.request);
+        super(`Request failed with status code ${response.statusCode} (${response.statusMessage}): ${response.request.options.method} ${strip_url_auth_stripUrlAuth(response.request.options.url)}`, {}, response.request, response);
     }
 }
 /**
@@ -177800,11 +177061,9 @@ For example, if the database goes down or there's a filesystem error.
 */
 class errors_CacheError extends errors_RequestError {
     name = 'CacheError';
+    code = 'ERR_CACHE_ACCESS';
     constructor(error, request) {
-        super(error.message, error, request);
-        if (this.code === 'ERR_GOT_REQUEST_ERROR') {
-            this.code = 'ERR_CACHE_ACCESS';
-        }
+        super(errors_normalizeError(error).message, error, request);
     }
 }
 /**
@@ -177812,11 +177071,9 @@ An error to be thrown when the request body is a stream and an error occurs whil
 */
 class errors_UploadError extends errors_RequestError {
     name = 'UploadError';
+    code = 'ERR_UPLOAD';
     constructor(error, request) {
-        super(error.message, error, request);
-        if (this.code === 'ERR_GOT_REQUEST_ERROR') {
-            this.code = 'ERR_UPLOAD';
-        }
+        super(errors_normalizeError(error).message, error, request);
     }
 }
 /**
@@ -177825,11 +177082,13 @@ Includes an `event` and `timings` property.
 */
 class errors_TimeoutError extends errors_RequestError {
     name = 'TimeoutError';
+    code = 'ETIMEDOUT';
     timings;
     event;
     constructor(error, timings, request) {
         super(error.message, error, request);
-        this.event = error.event;
+        // `AbortSignal.timeout()` reports a `DOMException`, which names no phase.
+        this.event = error.event ?? 'request';
         this.timings = timings;
     }
 }
@@ -177838,10 +177097,11 @@ An error to be thrown when reading from response stream fails.
 */
 class errors_ReadError extends errors_RequestError {
     name = 'ReadError';
+    code = 'ERR_READING_RESPONSE_STREAM';
     constructor(error, request) {
         super(error.message, error, request);
-        if (this.code === 'ERR_GOT_REQUEST_ERROR') {
-            this.code = 'ERR_READING_RESPONSE_STREAM';
+        if (error.code === 'ECONNRESET' || error.code === 'ERR_HTTP_CONTENT_LENGTH_MISMATCH') {
+            this.code = error.code;
         }
     }
 }
@@ -177863,404 +177123,53 @@ class core_errors_AbortError extends errors_RequestError {
     code = 'ERR_ABORTED';
     constructor(request) {
         super('This operation was aborted.', {}, request);
+        if (request.options?.signal?.aborted) {
+            this.cause = request.options.signal.reason;
+        }
     }
 }
-
-;// CONCATENATED MODULE: ./node_modules/form-data-encoder/lib/index.js
-var __typeError = (msg) => {
-  throw TypeError(msg);
-};
-var __accessCheck = (obj, member, msg) => member.has(obj) || __typeError("Cannot " + msg);
-var __privateGet = (obj, member, getter) => (__accessCheck(obj, member, "read from private field"), getter ? getter.call(obj) : member.get(obj));
-var __privateAdd = (obj, member, value) => member.has(obj) ? __typeError("Cannot add the same private member more than once") : member instanceof WeakSet ? member.add(obj) : member.set(obj, value);
-var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), setter ? setter.call(obj, value) : member.set(obj, value), value);
-var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
-
-// src/util/chunk.ts
-var MAX_CHUNK_SIZE = 65536;
-function* lib_chunk(value) {
-  if (value.byteLength <= MAX_CHUNK_SIZE) {
-    yield value;
-    return;
-  }
-  let offset = 0;
-  while (offset < value.byteLength) {
-    const size = Math.min(value.byteLength - offset, MAX_CHUNK_SIZE);
-    const buffer = value.buffer.slice(offset, offset + size);
-    offset += buffer.byteLength;
-    yield new Uint8Array(buffer);
-  }
-}
-
-// src/util/createBoundary.ts
-var alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
-function createBoundary() {
-  let size = 16;
-  let res = "";
-  while (size--) {
-    res += alphabet[Math.random() * alphabet.length << 0];
-  }
-  return res;
-}
-
-// src/util/escapeName.ts
-var escapeName = (name) => String(name).replace(/\r/g, "%0D").replace(/\n/g, "%0A").replace(/"/g, "%22");
-
-// src/util/isFunction.ts
-var lib_isFunction = (value) => typeof value === "function";
-
-// src/util/isReadableStreamFallback.ts
-var isReadableStreamFallback = (value) => !!value && typeof value === "object" && !Array.isArray(value) && lib_isFunction(value.getReader);
-
-// src/util/isAsyncIterable.ts
-var lib_isAsyncIterable = (value) => lib_isFunction(value[Symbol.asyncIterator]);
-
-// src/util/getStreamIterator.ts
-async function* readStream(readable) {
-  const reader = readable.getReader();
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
-    }
-    yield value;
-  }
-}
-async function* chunkStream(stream) {
-  for await (const value of stream) {
-    yield* lib_chunk(value);
-  }
-}
-var getStreamIterator = (source) => {
-  if (lib_isAsyncIterable(source)) {
-    return chunkStream(source);
-  }
-  if (isReadableStreamFallback(source)) {
-    return chunkStream(readStream(source));
-  }
-  throw new TypeError(
-    "Unsupported data source: Expected either ReadableStream or async iterable."
-  );
-};
-
-// src/util/isFile.ts
-var isFile = (value) => Boolean(
-  value && typeof value === "object" && lib_isFunction(value.constructor) && value[Symbol.toStringTag] === "File" && lib_isFunction(value.stream) && value.name != null
-);
-
-// src/util/isFormData.ts
-var lib_isFormData = (value) => Boolean(
-  value && lib_isFunction(value.constructor) && value[Symbol.toStringTag] === "FormData" && lib_isFunction(value.append) && lib_isFunction(value.getAll) && lib_isFunction(value.entries) && lib_isFunction(value[Symbol.iterator])
-);
-
-// src/util/isPlainObject.ts
-var getType = (value) => Object.prototype.toString.call(value).slice(8, -1).toLowerCase();
-function lib_isPlainObject(value) {
-  if (getType(value) !== "object") {
-    return false;
-  }
-  const pp = Object.getPrototypeOf(value);
-  if (pp === null || pp === void 0) {
-    return true;
-  }
-  return pp.constructor?.toString?.() === Object.toString();
-}
-
-// src/util/normalizeValue.ts
-var lib_normalizeValue = (value) => String(value).replace(/\r|\n/g, (match, i, str) => {
-  if (match === "\r" && str[i + 1] !== "\n" || match === "\n" && str[i - 1] !== "\r") {
-    return "\r\n";
-  }
-  return match;
-});
-
-// src/util/proxyHeaders.ts
-function getProperty(target, prop) {
-  if (typeof prop === "string") {
-    for (const [name, value] of Object.entries(target)) {
-      if (prop.toLowerCase() === name.toLowerCase()) {
-        return value;
-      }
-    }
-  }
-  return void 0;
-}
-var proxyHeaders = (object) => new Proxy(
-  object,
-  {
-    get: (target, prop) => getProperty(target, prop),
-    has: (target, prop) => getProperty(target, prop) !== void 0
-  }
-);
-
-// src/FormDataEncoder.ts
-var lib_defaultOptions = {
-  enableAdditionalHeaders: false
-};
-var readonlyProp = { writable: false, configurable: false };
-var _CRLF, _CRLF_BYTES, _CRLF_BYTES_LENGTH, _DASHES, _encoder, _footer, _form, _options, _FormDataEncoder_instances, getFieldHeader_fn, getContentLength_fn;
-var FormDataEncoder = class {
-  constructor(form, boundaryOrOptions, options) {
-    __privateAdd(this, _FormDataEncoder_instances);
-    __privateAdd(this, _CRLF, "\r\n");
-    __privateAdd(this, _CRLF_BYTES);
-    __privateAdd(this, _CRLF_BYTES_LENGTH);
-    __privateAdd(this, _DASHES, "-".repeat(2));
-    /**
-     * TextEncoder instance
-     */
-    __privateAdd(this, _encoder, new TextEncoder());
-    /**
-     * Returns form-data footer bytes
-     */
-    __privateAdd(this, _footer);
-    /**
-     * FormData instance
-     */
-    __privateAdd(this, _form);
-    /**
-     * Instance options
-     */
-    __privateAdd(this, _options);
-    if (!lib_isFormData(form)) {
-      throw new TypeError("Expected first argument to be a FormData instance.");
-    }
-    let boundary;
-    if (lib_isPlainObject(boundaryOrOptions)) {
-      options = boundaryOrOptions;
-    } else {
-      boundary = boundaryOrOptions;
-    }
-    if (!boundary) {
-      boundary = `form-data-encoder-${createBoundary()}`;
-    }
-    if (typeof boundary !== "string") {
-      throw new TypeError("Expected boundary argument to be a string.");
-    }
-    if (options && !lib_isPlainObject(options)) {
-      throw new TypeError("Expected options argument to be an object.");
-    }
-    __privateSet(this, _form, Array.from(form.entries()));
-    __privateSet(this, _options, { ...lib_defaultOptions, ...options });
-    __privateSet(this, _CRLF_BYTES, __privateGet(this, _encoder).encode(__privateGet(this, _CRLF)));
-    __privateSet(this, _CRLF_BYTES_LENGTH, __privateGet(this, _CRLF_BYTES).byteLength);
-    this.boundary = boundary;
-    this.contentType = `multipart/form-data; boundary=${this.boundary}`;
-    __privateSet(this, _footer, __privateGet(this, _encoder).encode(
-      `${__privateGet(this, _DASHES)}${this.boundary}${__privateGet(this, _DASHES)}${__privateGet(this, _CRLF).repeat(2)}`
-    ));
-    const headers = {
-      "Content-Type": this.contentType
-    };
-    const contentLength = __privateMethod(this, _FormDataEncoder_instances, getContentLength_fn).call(this);
-    if (contentLength) {
-      this.contentLength = contentLength;
-      headers["Content-Length"] = contentLength;
-    }
-    this.headers = proxyHeaders(Object.freeze(headers));
-    Object.defineProperties(this, {
-      boundary: readonlyProp,
-      contentType: readonlyProp,
-      contentLength: readonlyProp,
-      headers: readonlyProp
-    });
-  }
-  /**
-   * Creates an iterator allowing to go through form-data parts (with metadata).
-   * This method **will not** read the files and **will not** split values big into smaller chunks.
-   *
-   * Using this method, you can convert form-data content into Blob:
-   *
-   * @example
-   *
-   * ```ts
-   * import {Readable} from "stream"
-   *
-   * import {FormDataEncoder} from "form-data-encoder"
-   *
-   * import {FormData} from "formdata-polyfill/esm-min.js"
-   * import {fileFrom} from "fetch-blob/form.js"
-   * import {File} from "fetch-blob/file.js"
-   * import {Blob} from "fetch-blob"
-   *
-   * import fetch from "node-fetch"
-   *
-   * const form = new FormData()
-   *
-   * form.set("field", "Just a random string")
-   * form.set("file", new File(["Using files is class amazing"]))
-   * form.set("fileFromPath", await fileFrom("path/to/a/file.txt"))
-   *
-   * const encoder = new FormDataEncoder(form)
-   *
-   * const options = {
-   *   method: "post",
-   *   body: new Blob(encoder, {type: encoder.contentType})
-   * }
-   *
-   * const response = await fetch("https://httpbin.org/post", options)
-   *
-   * console.log(await response.json())
-   * ```
-   */
-  *values() {
-    for (const [name, raw] of __privateGet(this, _form)) {
-      const value = isFile(raw) ? raw : __privateGet(this, _encoder).encode(lib_normalizeValue(raw));
-      yield __privateMethod(this, _FormDataEncoder_instances, getFieldHeader_fn).call(this, name, value);
-      yield value;
-      yield __privateGet(this, _CRLF_BYTES);
-    }
-    yield __privateGet(this, _footer);
-  }
-  /**
-   * Creates an async iterator allowing to perform the encoding by portions.
-   * This method reads through files and splits big values into smaller pieces (65536 bytes per each).
-   *
-   * @example
-   *
-   * ```ts
-   * import {Readable} from "stream"
-   *
-   * import {FormData, File, fileFromPath} from "formdata-node"
-   * import {FormDataEncoder} from "form-data-encoder"
-   *
-   * import fetch from "node-fetch"
-   *
-   * const form = new FormData()
-   *
-   * form.set("field", "Just a random string")
-   * form.set("file", new File(["Using files is class amazing"], "file.txt"))
-   * form.set("fileFromPath", await fileFromPath("path/to/a/file.txt"))
-   *
-   * const encoder = new FormDataEncoder(form)
-   *
-   * const options = {
-   *   method: "post",
-   *   headers: encoder.headers,
-   *   body: Readable.from(encoder.encode()) // or Readable.from(encoder)
-   * }
-   *
-   * const response = await fetch("https://httpbin.org/post", options)
-   *
-   * console.log(await response.json())
-   * ```
-   */
-  async *encode() {
-    for (const part of this.values()) {
-      if (isFile(part)) {
-        yield* getStreamIterator(part.stream());
-      } else {
-        yield* lib_chunk(part);
-      }
-    }
-  }
-  /**
-   * Creates an iterator allowing to read through the encoder data using for...of loops
-   */
-  [Symbol.iterator]() {
-    return this.values();
-  }
-  /**
-   * Creates an **async** iterator allowing to read through the encoder data using for-await...of loops
-   */
-  [Symbol.asyncIterator]() {
-    return this.encode();
-  }
-};
-_CRLF = new WeakMap();
-_CRLF_BYTES = new WeakMap();
-_CRLF_BYTES_LENGTH = new WeakMap();
-_DASHES = new WeakMap();
-_encoder = new WeakMap();
-_footer = new WeakMap();
-_form = new WeakMap();
-_options = new WeakMap();
-_FormDataEncoder_instances = new WeakSet();
-getFieldHeader_fn = function(name, value) {
-  let header = "";
-  header += `${__privateGet(this, _DASHES)}${this.boundary}${__privateGet(this, _CRLF)}`;
-  header += `Content-Disposition: form-data; name="${escapeName(name)}"`;
-  if (isFile(value)) {
-    header += `; filename="${escapeName(value.name)}"${__privateGet(this, _CRLF)}`;
-    header += `Content-Type: ${value.type || "application/octet-stream"}`;
-  }
-  if (__privateGet(this, _options).enableAdditionalHeaders === true) {
-    const size = isFile(value) ? value.size : value.byteLength;
-    if (size != null && !isNaN(size)) {
-      header += `${__privateGet(this, _CRLF)}Content-Length: ${size}`;
-    }
-  }
-  return __privateGet(this, _encoder).encode(`${header}${__privateGet(this, _CRLF).repeat(2)}`);
-};
 /**
- * Returns form-data content length
- */
-getContentLength_fn = function() {
-  let length = 0;
-  for (const [name, raw] of __privateGet(this, _form)) {
-    const value = isFile(raw) ? raw : __privateGet(this, _encoder).encode(lib_normalizeValue(raw));
-    const size = isFile(value) ? value.size : value.byteLength;
-    if (size == null || isNaN(size)) {
-      return void 0;
+An error to be thrown when the response body does not match the [Standard Schema](https://standardschema.dev) validator passed to `.json(schema)`. Includes an `issues` property with the issues from the schema. Each issue has a `message` and an optional `path`.
+
+It intentionally does not extend `RequestError`, because the request succeeded. The user-provided schema did not accept the data, so it has no `code`, `options`, `request`, `response` or `timings` property, and it is not passed to `beforeError` hooks.
+
+@example
+```
+import got, {SchemaValidationError} from 'got';
+import {z} from 'zod';
+
+const userSchema = z.object({name: z.string()});
+
+try {
+    const user = await got('https://example.com/user').json(userSchema);
+    console.log(user.name);
+} catch (error) {
+    if (error instanceof SchemaValidationError) {
+        console.error(error.issues);
+    } else {
+        throw error;
     }
-    length += __privateMethod(this, _FormDataEncoder_instances, getFieldHeader_fn).call(this, name, value).byteLength;
-    length += size;
-    length += __privateGet(this, _CRLF_BYTES_LENGTH);
-  }
-  return String(length + __privateGet(this, _footer).byteLength);
-};
-
-
-;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/defer-to-connect.js
-function defer_to_connect_isTlsSocket(socket) {
-    return 'encrypted' in socket;
 }
-const defer_to_connect_deferToConnect = (socket, fn) => {
-    let listeners;
-    if (typeof fn === 'function') {
-        const connect = fn;
-        listeners = { connect };
+```
+*/
+class SchemaValidationError extends Error {
+    name = 'SchemaValidationError';
+    issues;
+    constructor(issues) {
+        super('Response schema validation failed');
+        this.issues = issues;
     }
-    else {
-        listeners = fn;
-    }
-    const hasConnectListener = typeof listeners.connect === 'function';
-    const hasSecureConnectListener = typeof listeners.secureConnect === 'function';
-    const hasCloseListener = typeof listeners.close === 'function';
-    const onConnect = () => {
-        if (hasConnectListener) {
-            listeners.connect();
-        }
-        if (defer_to_connect_isTlsSocket(socket) && hasSecureConnectListener) {
-            if (socket.authorized) {
-                listeners.secureConnect();
-            }
-            else {
-                // Wait for secureConnect event (even if authorization fails, we need the timing)
-                socket.once('secureConnect', listeners.secureConnect);
-            }
-        }
-        if (hasCloseListener) {
-            socket.once('close', listeners.close);
-        }
-    };
-    if (socket.writable && !socket.connecting) {
-        onConnect();
-    }
-    else if (socket.connecting) {
-        socket.once('connect', onConnect);
-    }
-    else if (socket.destroyed && hasCloseListener) {
-        const hadError = '_hadError' in socket ? Boolean(socket._hadError) : false;
-        listeners.close(hadError);
-    }
-};
-/* harmony default export */ const utils_defer_to_connect = (defer_to_connect_deferToConnect);
+}
 
+// EXTERNAL MODULE: external "node:http2"
+var external_node_http2_ = __nccwpck_require__(32467);
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/timer.js
 
 
-
+const timer_getInitialConnectionTimings = (socket) => Reflect.get(socket, '__initial_connection_timings__');
+const timer_setInitialConnectionTimings = (socket, timings) => {
+    Reflect.set(socket, '__initial_connection_timings__', timings);
+};
 const timer_timer = (request) => {
     if (request.timings) {
         return request.timings;
@@ -178309,6 +177218,16 @@ const timer_timer = (request) => {
             // This prevents NaN in phases.request calculation.
             return;
         }
+        const onSecureConnect = () => {
+            timings.secureConnect = Date.now();
+            timings.phases.tls = timings.secureConnect - timings.connect;
+            // Store the handshake even when the factory supplied an already connected TCP socket.
+            timer_setInitialConnectionTimings(socket, {
+                dnsPhase: timings.phases.dns,
+                tcpPhase: timings.phases.tcp,
+                tlsPhase: timings.phases.tls,
+            });
+        };
         // Check if socket is already connected (reused from connection pool)
         const socketAlreadyConnected = socket.writable && !socket.connecting;
         if (socketAlreadyConnected) {
@@ -178318,11 +177237,12 @@ const timer_timer = (request) => {
             // original connection so they're not lost.
             timings.lookup = timings.socket;
             timings.connect = timings.socket;
-            if (socket.__initial_connection_timings__) {
+            const initialConnectionTimings = timer_getInitialConnectionTimings(socket);
+            if (initialConnectionTimings) {
                 // Restore the phase timings from the initial connection
-                timings.phases.dns = socket.__initial_connection_timings__.dnsPhase;
-                timings.phases.tcp = socket.__initial_connection_timings__.tcpPhase;
-                timings.phases.tls = socket.__initial_connection_timings__.tlsPhase;
+                timings.phases.dns = initialConnectionTimings.dnsPhase;
+                timings.phases.tcp = initialConnectionTimings.tcpPhase;
+                timings.phases.tls = initialConnectionTimings.tlsPhase;
                 // Set secureConnect timestamp if there was TLS
                 if (timings.phases.tls !== undefined) {
                     timings.secureConnect = timings.socket;
@@ -178334,6 +177254,10 @@ const timer_timer = (request) => {
                 timings.phases.dns = 0;
                 timings.phases.tcp = 0;
             }
+            // A connected TCP socket can still have a pending TLS handshake.
+            if (Reflect.get(socket, 'secureConnecting')) {
+                socket.once('secureConnect', onSecureConnect);
+            }
             return;
         }
         const lookupListener = () => {
@@ -178341,41 +177265,43 @@ const timer_timer = (request) => {
             timings.phases.dns = timings.lookup - timings.socket;
         };
         socket.prependOnceListener('lookup', lookupListener);
-        utils_defer_to_connect(socket, {
-            connect() {
-                timings.connect = Date.now();
-                if (timings.lookup === undefined) {
-                    // No DNS lookup occurred (e.g., connecting to an IP address directly)
-                    // Set lookup to socket time (no time elapsed for DNS)
-                    socket.removeListener('lookup', lookupListener);
-                    timings.lookup = timings.socket;
-                    timings.phases.dns = 0;
+        if (!socket.connecting) {
+            return;
+        }
+        socket.once('connect', () => {
+            timings.connect = Date.now();
+            if (timings.lookup === undefined) {
+                // No DNS lookup occurred (e.g., connecting to an IP address directly)
+                // Set lookup to socket time (no time elapsed for DNS)
+                socket.removeListener('lookup', lookupListener);
+                timings.lookup = timings.socket;
+                timings.phases.dns = 0;
+            }
+            timings.phases.tcp = timings.connect - timings.lookup;
+            // If lookup and connect happen at the EXACT same time (tcp = 0),
+            // DNS was served from cache and the dns value is just event loop overhead.
+            // Set dns to 0 to indicate no actual DNS resolution occurred.
+            // Fixes https://github.com/szmarczak/http-timer/issues/35
+            if (timings.phases.tcp === 0 && timings.phases.dns && timings.phases.dns > 0) {
+                timings.phases.dns = 0;
+            }
+            // Store connection phase timings on socket for potential reuse
+            if (!timer_getInitialConnectionTimings(socket)) {
+                timer_setInitialConnectionTimings(socket, {
+                    dnsPhase: timings.phases.dns,
+                    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- TypeScript can't prove this is defined due to callback structure
+                    tcpPhase: timings.phases.tcp,
+                });
+            }
+            if ('encrypted' in socket) {
+                if (socket.authorized) {
+                    onSecureConnect();
                 }
-                timings.phases.tcp = timings.connect - timings.lookup;
-                // If lookup and connect happen at the EXACT same time (tcp = 0),
-                // DNS was served from cache and the dns value is just event loop overhead.
-                // Set dns to 0 to indicate no actual DNS resolution occurred.
-                // Fixes https://github.com/szmarczak/http-timer/issues/35
-                if (timings.phases.tcp === 0 && timings.phases.dns && timings.phases.dns > 0) {
-                    timings.phases.dns = 0;
+                else {
+                    // Wait for secureConnect event (even if authorization fails, we need the timing)
+                    socket.once('secureConnect', onSecureConnect);
                 }
-                // Store connection phase timings on socket for potential reuse
-                if (!socket.__initial_connection_timings__) {
-                    socket.__initial_connection_timings__ = {
-                        dnsPhase: timings.phases.dns,
-                        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- TypeScript can't prove this is defined due to callback structure
-                        tcpPhase: timings.phases.tcp,
-                    };
-                }
-            },
-            secureConnect() {
-                timings.secureConnect = Date.now();
-                timings.phases.tls = timings.secureConnect - timings.connect;
-                // Update stored timings with TLS phase timing
-                if (socket.__initial_connection_timings__) {
-                    socket.__initial_connection_timings__.tlsPhase = timings.phases.tls;
-                }
-            },
+            }
         });
     };
     if (request.socket) {
@@ -178401,7 +177327,10 @@ const timer_timer = (request) => {
     }
     request.prependOnceListener('response', (response) => {
         timings.response = Date.now();
-        timings.phases.firstByte = timings.response - timings.upload;
+        // The server may respond before the upload finishes, for example to reject a large body early. There is no first byte phase to measure then.
+        if (timings.upload !== undefined) {
+            timings.phases.firstByte = timings.response - timings.upload;
+        }
         response.timings = timings;
         handleError(response);
         response.prependOnceListener('end', () => {
@@ -178421,117 +177350,189 @@ const timer_timer = (request) => {
 };
 /* harmony default export */ const core_utils_timer = (timer_timer);
 
-;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/is-form-data.js
+;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/decompress-response.js
 
-function is_form_data_isFormData(body) {
-    return is_distribution.nodeStream(body) && is_distribution.function(body.getBoundary);
+
+const supportedEncodings = new Set(['gzip', 'deflate', 'br', ...(typeof external_node_zlib_.createZstdDecompress === 'function' ? ['zstd'] : [])]);
+// Node.js `fetch` (undici) and curl cap chained content codings at five to prevent resource exhaustion.
+// Got counts only codings that add a decoder, so `identity` and empty list elements do not count.
+const maxContentEncodings = 5;
+function decompressResponseBody(response) {
+    const encodings = (response.headers['content-encoding'] ?? '')
+        .toLowerCase()
+        .split(',')
+        .map(encoding => encoding.trim())
+        // Empty list elements are ignored (RFC 9110, section 5.6.1.2).
+        .filter(encoding => encoding.length > 0)
+        // `identity` means the content was not transformed, so it adds no decoding step.
+        .filter(encoding => encoding !== 'identity')
+        .map(encoding => encoding === 'x-gzip' ? 'gzip' : encoding);
+    if (encodings.some(encoding => !supportedEncodings.has(encoding))) {
+        return decompressResponse(response);
+    }
+    // Each coding adds a wrapper stream, so an excessive list can exhaust resources.
+    if (encodings.length > maxContentEncodings) {
+        throw new Error(`Too many content codings in the response: ${encodings.length}. The maximum is ${maxContentEncodings}.`);
+    }
+    // Content-Encoding lists codings in application order (RFC 9110, section 8.4).
+    for (const encoding of encodings.toReversed()) {
+        const source = response;
+        const originalHeaders = source.headers;
+        try {
+            // The dependency accepts one coding. Retain the native headers for wire-byte validation.
+            source.headers = { ...originalHeaders, 'content-encoding': encoding };
+            response = decompressResponse(source);
+        }
+        finally {
+            source.headers = originalHeaders;
+        }
+        const decoded = response;
+        decoded.once('close', () => {
+            source.destroy();
+        });
+        source.once('error', error => {
+            decoded.destroy(error);
+        });
+    }
+    return response;
 }
 
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/get-body-size.js
 
 
-
-async function get_body_size_getBodySize(body, headers) {
-    if (headers && 'content-length' in headers) {
+function get_body_size_getBodySize(body, headers) {
+    if (headers && 'content-length' in headers && headers['content-length'] !== undefined) {
         return Number(headers['content-length']);
     }
     if (!body) {
         return 0;
     }
-    if (is_distribution.string(body)) {
-        return new TextEncoder().encode(body).byteLength;
+    if (distribution.string(body)) {
+        return external_node_buffer_.Buffer.byteLength(body);
     }
-    if (is_distribution.buffer(body)) {
-        return body.length;
+    return ArrayBuffer.isView(body) ? body.byteLength : undefined;
+}
+
+;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/get-connection-header-tokens.js
+/**
+Extract the lowercased field names nominated by a Connection or Proxy-Connection header.
+*/
+function getConnectionHeaderTokens(value) {
+    if (value === undefined) {
+        return [];
     }
-    if (is_distribution.typedArray(body)) {
-        return body.byteLength;
-    }
-    if (is_form_data_isFormData(body)) {
-        try {
-            return await (0,external_node_util_.promisify)(body.getLength.bind(body))();
+    const values = Array.isArray(value) ? value : [value];
+    const tokens = [];
+    for (const item of values) {
+        for (const token of String(item).split(',')) {
+            const normalizedToken = token.trim().toLowerCase();
+            if (normalizedToken.length > 0) {
+                tokens.push(normalizedToken);
+            }
         }
-        catch (error) {
-            const typedError = error;
-            throw new Error('Cannot determine content-length for form-data with stream(s) of unknown length. '
-                + 'This is a limitation of the `form-data` package. '
-                + 'To fix this, either:\n'
-                + '1. Use the `knownLength` option when appending streams:\n'
-                + '   form.append(\'file\', stream, {knownLength: 12345});\n'
-                + '2. Switch to spec-compliant FormData (formdata-node package)\n'
-                + 'See: https://github.com/form-data/form-data#alternative-submission-methods\n'
-                + `Original error: ${typedError.message}`);
-        }
     }
-    return undefined;
+    return tokens;
+}
+
+;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/is-non-replayable-body.js
+
+// A body is replayable only if iterating it again restarts from the beginning.
+// Node streams, Web `ReadableStream`s, and iterator objects are consumed by an upload, so they cannot be replayed on a redirect or retry.
+function is_non_replayable_body_isNonReplayableBody(body) {
+    // Creating an iterator can open resources or throw. Only create it when actually sending the body.
+    return distribution.nodeStream(body)
+        || body instanceof ReadableStream
+        || (distribution.object(body) && distribution.function(body.next));
 }
 
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/proxy-events.js
 function proxy_events_proxyEvents(from, to, events) {
-    const eventFunctions = {};
+    const eventFunctions = new Map();
     for (const event of events) {
         const eventFunction = (...arguments_) => {
             to.emit(event, ...arguments_);
         };
-        eventFunctions[event] = eventFunction;
+        eventFunctions.set(event, eventFunction);
         from.on(event, eventFunction);
     }
     return () => {
-        for (const [event, eventFunction] of Object.entries(eventFunctions)) {
+        for (const [event, eventFunction] of eventFunctions) {
             from.off(event, eventFunction);
         }
     };
 }
 
-;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/unhandle.js
-// When attaching listeners, it's very easy to forget about them.
-// Especially if you do error handling and set timeouts.
-// So instead of checking if it's proper to throw an error on every timeout ever,
-// use this simple tool which will remove all listeners you have attached.
-function unhandle_unhandle() {
-    const handlers = [];
-    return {
-        once(origin, event, function_) {
-            origin.once(event, function_);
-            handlers.push({ origin, event, fn: function_ });
-        },
-        unhandleAll() {
-            for (const handler of handlers) {
-                const { origin, event, fn } = handler;
-                origin.removeListener(event, fn);
-            }
-            handlers.length = 0;
-        },
-    };
-}
-
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/timed-out.js
-
 
 const timed_out_reentry = Symbol('reentry');
 const core_timed_out_noop = () => { };
 class core_timed_out_TimeoutError extends Error {
-    event;
     name = 'TimeoutError';
     code = 'ETIMEDOUT';
+    event;
     constructor(threshold, event) {
         super(`Timeout awaiting '${event}' for ${threshold}ms`);
         this.event = event;
     }
 }
+// Node.js turns timer delays above the 32-bit limit (including `Infinity`) into 1 ms with a
+// warning, so such a delay means "no timeout" instead of an instant timeout.
+const maximumTimerDelay = 2_147_483_647;
+/**
+Whether a delay can be armed as a Node.js timer without collapsing into an instant timeout.
+*/
+const isArmableTimerDelay = (delay) => delay <= maximumTimerDelay && Number.isFinite(delay);
+/**
+Bounds reading an accepted response and releases its timer when the response or its owner finishes.
+*/
+function timedOutRead(response, delay, onTimeout) {
+    if (!isArmableTimerDelay(delay) || response.readableEnded || response.destroyed) {
+        return core_timed_out_noop;
+    }
+    let timeout = setTimeout(() => {
+        // Let a queued response end or owner cancellation win when the event loop is busy.
+        timeout = setTimeout(() => {
+            cancel();
+            onTimeout(new core_timed_out_TimeoutError(delay, 'read'));
+        }, 0);
+    }, delay);
+    timeout.unref();
+    const cancel = () => {
+        clearTimeout(timeout);
+        response.off('end', cancel);
+        response.off('close', cancel);
+    };
+    response.once('end', cancel);
+    response.once('close', cancel);
+    return cancel;
+}
 function timed_out_timedOut(request, delays, options) {
+    // `reentry` is a symbol, so it cannot collide with a header name, and the request object is
+    // itself the marker. Rewriting either line as an `Object.hasOwn` call would check something else.
+    // eslint-disable-next-line unicorn/no-computed-property-existence-check
     if (timed_out_reentry in request) {
         return core_timed_out_noop;
     }
     request[timed_out_reentry] = true;
     const cancelers = [];
-    const { once, unhandleAll } = unhandle_unhandle();
-    const handled = new Map();
-    const addTimeout = (delay, callback, event) => {
-        const timeout = setTimeout(callback, delay, delay, event);
-        timeout.unref?.();
+    const handled = new Set();
+    // When attaching listeners, it's very easy to forget about them.
+    // Especially if you do error handling and set timeouts.
+    // So instead of checking if it's proper to throw an error on every timeout ever,
+    // track every listener attached through `once` below, so `cancelTimeouts` can remove all of them.
+    const listeners = [];
+    const once = (origin, event, listener) => {
+        origin.once(event, listener);
+        listeners.push({ origin, event, listener });
+    };
+    const addTimeout = (delay, event) => {
+        if (!isArmableTimerDelay(delay)) {
+            return core_timed_out_noop;
+        }
+        const timeout = setTimeout(timeoutHandler, delay, delay, event);
+        timeout.unref();
         const cancel = () => {
-            handled.set(event, true);
+            handled.add(event);
             clearTimeout(timeout);
         };
         cancelers.push(cancel);
@@ -178551,7 +177552,10 @@ function timed_out_timedOut(request, delays, options) {
         for (const cancel of cancelers) {
             cancel();
         }
-        unhandleAll();
+        for (const { origin, event, listener } of listeners) {
+            origin.removeListener(event, listener);
+        }
+        listeners.length = 0;
     };
     request.once('error', error => {
         cancelTimeouts();
@@ -178561,13 +177565,7 @@ function timed_out_timedOut(request, delays, options) {
             throw error;
         }
     });
-    if (delays.request !== undefined) {
-        const cancelTimeout = addTimeout(delays.request, timeoutHandler, 'request');
-        once(request, 'response', (response) => {
-            once(response, 'end', cancelTimeout);
-        });
-    }
-    if (delays.socket !== undefined) {
+    if (delays.socket !== undefined && isArmableTimerDelay(delays.socket)) {
         const { socket } = delays;
         const socketTimeoutHandler = () => {
             timeoutHandler(socket, 'socket');
@@ -178577,6 +177575,7 @@ function timed_out_timedOut(request, delays, options) {
         // We can just remove the listener and forget about the timer - it's unreffed.
         // See https://github.com/sindresorhus/got/issues/690
         cancelers.push(() => {
+            handled.add('socket');
             request.removeListener('timeout', socketTimeoutHandler);
         });
     }
@@ -178585,18 +177584,22 @@ function timed_out_timedOut(request, delays, options) {
     const hasSecureConnect = delays.secureConnect !== undefined;
     const hasSend = delays.send !== undefined;
     if (hasLookup || hasConnect || hasSecureConnect || hasSend) {
-        once(request, 'socket', (socket) => {
+        const onSocket = (socket) => {
             const { socketPath } = request;
             /* istanbul ignore next: hard to test */
             if (socket.connecting) {
-                const hasPath = Boolean(socketPath ?? external_node_net_.isIP(hostname ?? host ?? '') !== 0);
-                if (hasLookup && !hasPath && socket.address().address === undefined) {
-                    const cancelTimeout = addTimeout(delays.lookup, timeoutHandler, 'lookup');
+                // WHATWG URL hostnames keep IPv6 brackets, which `net.isIP` rejects. Strip them so IPv6 URLs skip DNS correctly.
+                const normalizedHostname = hostname?.startsWith('[') && hostname.endsWith(']') ? hostname.slice(1, -1) : hostname;
+                const hasPath = Boolean(socketPath ?? (external_node_net_.isIP(normalizedHostname ?? host ?? '') !== 0));
+                // A synchronous lookup can finish before the socket is assigned to the request.
+                const hasLookupCompleted = socket.address().address !== undefined;
+                if (hasLookup && !hasPath && !hasLookupCompleted) {
+                    const cancelTimeout = addTimeout(delays.lookup, 'lookup');
                     once(socket, 'lookup', cancelTimeout);
                 }
                 if (hasConnect) {
-                    const timeConnect = () => addTimeout(delays.connect, timeoutHandler, 'connect');
-                    if (hasPath) {
+                    const timeConnect = () => addTimeout(delays.connect, 'connect');
+                    if (hasPath || hasLookupCompleted) {
                         once(socket, 'connect', timeConnect());
                     }
                     else {
@@ -178607,15 +177610,21 @@ function timed_out_timedOut(request, delays, options) {
                         });
                     }
                 }
-                if (hasSecureConnect && options.protocol === 'https:') {
-                    once(socket, 'connect', () => {
-                        const cancelTimeout = addTimeout(delays.secureConnect, timeoutHandler, 'secureConnect');
-                        once(socket, 'secureConnect', cancelTimeout);
-                    });
+            }
+            if (hasSecureConnect && options.protocol === 'https:') {
+                const timeSecureConnect = () => {
+                    const cancelTimeout = addTimeout(delays.secureConnect, 'secureConnect');
+                    once(socket, 'secureConnect', cancelTimeout);
+                };
+                if (socket.connecting) {
+                    once(socket, 'connect', timeSecureConnect);
+                }
+                else if (Reflect.get(socket, 'secureConnecting')) {
+                    timeSecureConnect();
                 }
             }
             if (hasSend) {
-                const timeRequest = () => addTimeout(delays.send, timeoutHandler, 'send');
+                const timeRequest = () => addTimeout(delays.send, 'send');
                 /* istanbul ignore next: hard to test */
                 if (socket.connecting) {
                     once(socket, 'connect', () => {
@@ -178626,45 +177635,34 @@ function timed_out_timedOut(request, delays, options) {
                     once(request, 'upload-complete', timeRequest());
                 }
             }
-        });
+        };
+        if (request.socket) {
+            onSocket(request.socket);
+        }
+        else {
+            once(request, 'socket', onSocket);
+        }
     }
     if (delays.response !== undefined) {
-        once(request, 'upload-complete', () => {
-            const cancelTimeout = addTimeout(delays.response, timeoutHandler, 'response');
-            once(request, 'response', cancelTimeout);
+        let cancelTimeout = core_timed_out_noop;
+        const startTimeout = () => {
+            cancelTimeout = addTimeout(delays.response, 'response');
+        };
+        once(request, 'upload-complete', startTimeout);
+        once(request, 'response', () => {
+            // A server can respond before the upload finishes.
+            request.removeListener('upload-complete', startTimeout);
+            cancelTimeout();
         });
     }
     if (delays.read !== undefined) {
         once(request, 'response', (response) => {
-            const cancelTimeout = addTimeout(delays.read, timeoutHandler, 'read');
-            once(response, 'end', cancelTimeout);
+            cancelers.push(timedOutRead(response, delays.read, error => {
+                request.destroy(error);
+            }));
         });
     }
     return cancelTimeouts;
-}
-
-;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/url-to-options.js
-
-function urlToOptions(url) {
-    // Cast to URL
-    url = url;
-    const options = {
-        protocol: url.protocol,
-        hostname: is_distribution.string(url.hostname) && url.hostname.startsWith('[') ? url.hostname.slice(1, -1) : url.hostname,
-        host: url.host,
-        hash: url.hash,
-        search: url.search,
-        pathname: url.pathname,
-        href: url.href,
-        path: `${url.pathname || ''}${url.search || ''}`,
-    };
-    if (is_distribution.string(url.port) && url.port.length > 0) {
-        options.port = Number(url.port);
-    }
-    if (url.username || url.password) {
-        options.auth = `${url.username || ''}:${url.password || ''}`;
-    }
-    return options;
 }
 
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/weakable-map.js
@@ -178680,16 +177678,10 @@ class weakable_map_WeakableMap {
         }
     }
     get(key) {
-        if (typeof key === 'object') {
-            return this.weakMap.get(key);
-        }
-        return this.map.get(key);
+        return typeof key === 'object' ? this.weakMap.get(key) : this.map.get(key);
     }
     has(key) {
-        if (typeof key === 'object') {
-            return this.weakMap.has(key);
-        }
-        return this.map.has(key);
+        return typeof key === 'object' ? this.weakMap.has(key) : this.map.has(key);
     }
 }
 
@@ -178708,48 +177700,95 @@ const core_calculate_retry_delay_calculateRetryDelay = ({ attemptCount, retryOpt
         return 0;
     }
     if (error.response) {
-        if (retryAfter) {
-            // In this case `computedValue` is `options.request.timeout`
-            if (retryAfter > computedValue) {
-                return 0;
-            }
-            return retryAfter;
+        if (retryAfter !== undefined) {
+            // In this case `computedValue` is `retryOptions.maxRetryAfter ?? options.timeout.request ?? Infinity`
+            // Compare the server delay before applying the minimum nonzero retry timer.
+            return retryAfter > computedValue ? 0 : Math.max(1, retryAfter);
         }
         if (error.response.statusCode === 413) {
             return 0;
         }
     }
     const noise = Math.random() * retryOptions.noise;
-    return Math.min(((2 ** (attemptCount - 1)) * 1000), retryOptions.backoffLimit) + noise;
+    // Zero disables retries, so represent an immediate retry with the minimum timer delay.
+    return Math.max(1, Math.min(((2 ** (attemptCount - 1)) * 1000), retryOptions.backoffLimit) + noise);
 };
 /* harmony default export */ const core_calculate_retry_delay = (core_calculate_retry_delay_calculateRetryDelay);
 
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/parse-link-header.js
+const parse_link_header_splitHeaderValue = (value, separator) => {
+    const values = [];
+    let current = '';
+    let inQuotes = false;
+    let inReference = false;
+    let isEscaped = false;
+    for (const character of value) {
+        if (inQuotes) {
+            if (isEscaped) {
+                isEscaped = false;
+            }
+            else if (character === '\\') {
+                isEscaped = true;
+            }
+            else if (character === '"') {
+                inQuotes = false;
+            }
+        }
+        else if (character === '"') {
+            inQuotes = true;
+        }
+        else if (character === '<' || character === '>') {
+            inReference = character === '<';
+        }
+        else if (!inReference && character === separator) {
+            // Link headers use both quoted strings and <URI-reference> values, so raw
+            // splitting on `,` / `;` would break valid values containing those characters.
+            values.push(current);
+            current = '';
+            continue;
+        }
+        current += character;
+    }
+    if (inQuotes) {
+        throw new Error(`Failed to parse Link header: ${value}`);
+    }
+    values.push(current);
+    return values;
+};
 function parse_link_header_parseLinkHeader(link) {
     const parsed = [];
-    const items = link.split(',');
-    for (const item of items) {
+    for (const item of parse_link_header_splitHeaderValue(link, ',')) {
+        // HTTP list recipients ignore empty members (RFC 9110, section 5.6.1.2).
+        if (item.trim() === '') {
+            continue;
+        }
         // https://tools.ietf.org/html/rfc5988#section-5
-        const [rawUriReference, ...rawLinkParameters] = item.split(';');
+        const [rawUriReference, ...rawLinkParameters] = parse_link_header_splitHeaderValue(item, ';');
         const trimmedUriReference = rawUriReference.trim();
         // eslint-disable-next-line @typescript-eslint/prefer-string-starts-ends-with
         if (trimmedUriReference[0] !== '<' || trimmedUriReference.at(-1) !== '>') {
             throw new Error(`Invalid format of the Link header reference: ${trimmedUriReference}`);
         }
-        const reference = trimmedUriReference.slice(1, -1);
-        const parameters = {};
-        if (rawLinkParameters.length === 0) {
-            throw new Error(`Unexpected end of Link header parameters: ${rawLinkParameters.join(';')}`);
+        // Optional whitespace is allowed inside the angle brackets (RFC 8288, section 3).
+        const reference = trimmedUriReference.slice(1, -1).trim();
+        if (reference.includes('<') || reference.includes('>')) {
+            throw new Error(`Invalid format of the Link header reference: ${trimmedUriReference}`);
         }
+        // Parameter names can match `Object.prototype` properties, so use a null-prototype object.
+        const parameters = Object.create(null);
         for (const rawParameter of rawLinkParameters) {
             const trimmedRawParameter = rawParameter.trim();
             const center = trimmedRawParameter.indexOf('=');
-            if (center === -1) {
+            // The parameter value is optional. See https://www.rfc-editor.org/rfc/rfc8288#section-3
+            const name = center === -1 ? trimmedRawParameter : trimmedRawParameter.slice(0, center).trim();
+            if (name === '') {
                 throw new Error(`Failed to parse Link header: ${link}`);
             }
-            const name = trimmedRawParameter.slice(0, center).trim();
-            const value = trimmedRawParameter.slice(center + 1).trim();
-            parameters[name] = value;
+            const value = center === -1 ? '' : trimmedRawParameter.slice(center + 1).trim();
+            const normalizedName = name.toLowerCase();
+            if (!Object.hasOwn(parameters, normalizedName)) {
+                parameters[normalizedName] = value;
+            }
         }
         parsed.push({
             reference,
@@ -178759,8 +177798,1932 @@ function parse_link_header_parseLinkHeader(link) {
     return parsed;
 }
 
-;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/options.js
+;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/response.js
 
+
+
+const response_decodedBodyCache = new WeakMap();
+const redirectDecisions = new WeakMap();
+// TextDecoder strips a leading byte order mark, which Buffer#toString keeps.
+const bomStrippingDecoders = new Map([
+    ['utf8', new TextDecoder()],
+    ['utf16le', new TextDecoder('utf-16le')],
+]);
+const normalizeEncoding = (encoding) => (encoding ?? 'utf8').toLowerCase().replace('-', '').replace('ucs2', 'utf16le');
+const response_isUtf8Encoding = (encoding) => normalizeEncoding(encoding) === 'utf8';
+// Decoding is synchronous, so a Buffer view avoids copying the response bytes.
+const response_decodeUint8Array = (data, encoding) => bomStrippingDecoders.get(normalizeEncoding(encoding))?.decode(data) ?? external_node_buffer_.Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString(encoding);
+/**
+Whether the response method and status prohibit a content body.
+*/
+const isResponseBodyless = (method, statusCode) => method === 'HEAD'
+    || (statusCode >= 100 && statusCode < 200)
+    || statusCode === 204
+    || statusCode === 205
+    || statusCode === 304;
+const response_isResponseOk = (response) => {
+    const { statusCode } = response;
+    if ((statusCode >= 200 && statusCode <= 299) || statusCode === 304) {
+        return true;
+    }
+    if (statusCode < 300 || statusCode > 399) {
+        return false;
+    }
+    const { followRedirect } = response.request.options;
+    if (typeof followRedirect !== 'function') {
+        return !followRedirect;
+    }
+    let decision = redirectDecisions.get(response);
+    if (decision?.predicate !== followRedirect) {
+        decision = { predicate: followRedirect, follow: followRedirect(response) };
+        redirectDecisions.set(response, decision);
+    }
+    return !decision.follow;
+};
+/**
+Shares the redirect decision when a response stream is wrapped for decompression.
+*/
+const copyRedirectDecision = (source, destination) => {
+    const decision = redirectDecisions.get(source);
+    if (decision !== undefined) {
+        redirectDecisions.set(destination, decision);
+    }
+};
+/**
+An error to be thrown when server response code is 2xx, and parsing body fails.
+Includes a `response` property.
+*/
+class response_ParseError extends errors_RequestError {
+    name = 'ParseError';
+    code = 'ERR_BODY_PARSE_FAILURE';
+    constructor(error, response) {
+        const { options } = response.request;
+        // The thrown value is kept as the cause, so only its message is normalized.
+        super(`${errors_normalizeError(error).message} in "${strip_url_auth_stripUrlAuth(options.url)}"`, error, response.request, response);
+    }
+}
+const response_cacheDecodedBody = (response, decodedBody) => {
+    response_decodedBodyCache.set(response, decodedBody);
+};
+const response_parseBody = (response, responseType, parseJson, encoding) => {
+    const { rawBody } = response;
+    const cachedDecodedBody = response_decodedBodyCache.get(response);
+    // Shortcuts must read the current bytes because callers can mutate `rawBody`.
+    response_decodedBodyCache.delete(response);
+    try {
+        if (responseType === 'text') {
+            return cachedDecodedBody ?? response_decodeUint8Array(rawBody, encoding);
+        }
+        if (responseType === 'json') {
+            // TODO: In the next major version, return `undefined` instead of `''` for an empty body, to match Ky. This affects `.json()`, `.json(schema)`, and `responseType: 'json'`. Also decide whether a custom `parseJson` should be called with `''` (Ky calls it).
+            if (rawBody.length === 0) {
+                return '';
+            }
+            const text = cachedDecodedBody ?? response_decodeUint8Array(rawBody, encoding);
+            return parseJson(text);
+        }
+        if (responseType === 'buffer') {
+            return rawBody;
+        }
+    }
+    catch (error) {
+        // `ParseError` normalizes the message and keeps the thrown value as the cause.
+        throw new response_ParseError(error, response);
+    }
+    throw new response_ParseError({
+        message: `Unknown body type '${responseType}'`,
+        name: 'Error',
+    }, response);
+};
+
+;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/is-unix-socket-url.js
+function is_unix_socket_url_isUnixSocketUrl(url) {
+    return url.protocol === 'unix:' || url.hostname === 'unix';
+}
+/**
+Extract the socket path from a UNIX socket URL.
+
+@example
+```
+getUnixSocketPath(new URL('http://unix/foo:/path'));
+//=> '/foo'
+
+getUnixSocketPath(new URL('unix:/foo:/path'));
+//=> '/foo'
+
+getUnixSocketPath(new URL('http://example.com'));
+//=> undefined
+```
+*/
+function is_unix_socket_url_getUnixSocketPath(url) {
+    return is_unix_socket_url_isUnixSocketUrl(url) ? /^(?<socketPath>[^:]+):/v.exec(`${url.pathname}${url.search}`)?.groups?.socketPath : undefined;
+}
+
+;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/dns-cache.js
+
+
+
+
+const dns_cache_ttl = { ttl: true };
+const noResultErrorCodes = new Set(['ENODATA', 'ENOTFOUND', 'ENOENT']);
+const maximumCacheTtl = Math.floor(2_147_483_647 / 1000);
+const isPromiseLike = (value) => typeof value?.then === 'function';
+const now = () => Date.now();
+const hasUnexpired = (cache, key) => {
+    const expires = cache.get(key);
+    if (expires === undefined) {
+        return false;
+    }
+    if (expires <= now()) {
+        cache.delete(key);
+        return false;
+    }
+    return true;
+};
+const deleteExpiredMapEntries = (cache, time = now()) => {
+    for (const [key, expires] of cache) {
+        if (expires <= time) {
+            cache.delete(key);
+        }
+    }
+};
+// eslint-disable-next-line no-bitwise
+const hasFlag = (value, flag) => value !== undefined && (value & flag) === flag;
+const getConfiguredFamilies = () => {
+    const families = new Set();
+    for (const networkInterface of Object.values(external_node_os_namespaceObject.networkInterfaces())) {
+        for (const address of networkInterface ?? []) {
+            if (!address.internal) {
+                families.add(address.family === 'IPv6' ? 6 : 4);
+            }
+        }
+    }
+    return families;
+};
+const createNoResultError = (hostname) => {
+    const error = new Error(`DNS cache lookup ENOTFOUND ${hostname}`);
+    error.code = 'ENOTFOUND';
+    error.hostname = hostname;
+    return error;
+};
+// Caller mutations must not change an in-flight lookup or its callback shape.
+const normalizeLookupOptions = (options) => typeof options === 'number' ? { family: options } : { ...options };
+const normalizeResolverRecord = (record, family, maxTtl) => {
+    // A record without a usable TTL must expire immediately. A `NaN` expiry would never
+    // elapse, which caches the address forever.
+    const recordTtl = record.ttl;
+    const entryTtl = Number.isFinite(recordTtl) ? Math.min(recordTtl, maxTtl) : 0;
+    return {
+        address: record.address,
+        family,
+        expires: now() + (entryTtl * 1000),
+    };
+};
+const map4To6 = (entries) => entries.map(entry => {
+    if (entry.family === 6) {
+        return entry;
+    }
+    return {
+        ...entry,
+        address: `::ffff:${entry.address}`,
+        family: 6,
+    };
+});
+const familyFromOptions = (options) => {
+    if (options.family === 4 || options.family === 6) {
+        return options.family;
+    }
+    if (options.family === 'IPv4') {
+        return 4;
+    }
+    return options.family === 'IPv6' ? 6 : undefined;
+};
+const orderFromOptions = (options) => {
+    if (options.order !== undefined) {
+        return options.order;
+    }
+    if (options.verbatim !== undefined) {
+        return options.verbatim ? 'verbatim' : 'ipv4first';
+    }
+    return (0,external_node_dns_.getDefaultResultOrder)();
+};
+const familiesFromOptions = (options) => {
+    const family = familyFromOptions(options);
+    if (family === 6 && hasFlag(options.hints, external_node_dns_.V4MAPPED) && hasFlag(options.hints, external_node_dns_.ALL)) {
+        return [6, 4];
+    }
+    if (family !== undefined) {
+        return [family];
+    }
+    return orderFromOptions(options) === 'ipv6first' ? [6, 4] : [4, 6];
+};
+const filterFamiliesByAddrConfig = (families, options) => {
+    if (!hasFlag(options.hints, external_node_dns_.ADDRCONFIG)) {
+        return families;
+    }
+    const configuredFamilies = getConfiguredFamilies();
+    return families.filter(family => configuredFamilies.has(family));
+};
+const shouldQueryMappedIpv4 = (entries, options) => familyFromOptions(options) === 6
+    && hasFlag(options.hints, external_node_dns_.V4MAPPED)
+    && !hasFlag(options.hints, external_node_dns_.ALL)
+    && entries.every(entry => entry.family !== 6);
+const cacheKey = (hostname, family) => `${hostname}:${family}`;
+const lookupOptionsKey = (hostname, options) => `${hostname}:${familyFromOptions(options) ?? 0}:${options.hints ?? 0}:${orderFromOptions(options)}`;
+const shouldIgnoreResolveError = (error) => error.code !== undefined && noResultErrorCodes.has(error.code);
+const toLookupResult = ({ address, family }) => ({
+    address,
+    family,
+});
+class DnsCache {
+    lookup;
+    #cache;
+    #resolver;
+    #dnsLookupAsync;
+    #cacheExpirations = new Map();
+    #pending = new Map();
+    #pendingFallback = new Map();
+    #lookupOptionsToFallback = new Map();
+    #lookupOptionsWithoutFallback = new Map();
+    #maxTtl;
+    #fallbackDuration;
+    #errorTtl;
+    #minimumVersionByHostname = new Map();
+    #activeQueriesByHostname = new Map();
+    #minimumVersion = 0;
+    #clearVersion = 0;
+    constructor({ cache = new Map(), maxTtl = maximumCacheTtl, fallbackDuration = 3600, errorTtl = 0.15, resolver = new external_node_dns_.promises.Resolver(), lookup = external_node_dns_.lookup, } = {}) {
+        this.#cache = cache;
+        this.#resolver = resolver;
+        this.#maxTtl = Math.min(maxTtl, maximumCacheTtl);
+        this.#fallbackDuration = fallbackDuration;
+        this.#errorTtl = errorTtl;
+        this.#dnsLookupAsync = lookup === false ? undefined : (0,external_node_util_.promisify)(lookup);
+        this.lookup = this.#lookup.bind(this);
+    }
+    async lookupAsync(hostname, options) {
+        const normalizedOptions = normalizeLookupOptions(options);
+        const literalFamily = (0,external_node_net_.isIP)(hostname);
+        if (literalFamily !== 0) {
+            const entries = [{
+                    address: hostname,
+                    family: literalFamily,
+                }];
+            return normalizedOptions.all ? entries : entries[0];
+        }
+        let entries = await this.#query(hostname, normalizedOptions);
+        entries = this.#filterEntries(entries, normalizedOptions);
+        if (entries.length === 0) {
+            throw createNoResultError(hostname);
+        }
+        const lookupResults = entries.map(entry => toLookupResult(entry));
+        return normalizedOptions.all ? lookupResults : lookupResults[0];
+    }
+    clear(hostname) {
+        this.#clearVersion++;
+        if (hostname === undefined) {
+            this.#minimumVersion = this.#clearVersion;
+            this.#minimumVersionByHostname.clear();
+            for (const key of this.#cacheExpirations.keys()) {
+                this.#cache.delete(key);
+            }
+            this.#cacheExpirations.clear();
+            this.#pending.clear();
+            this.#pendingFallback.clear();
+            this.#lookupOptionsToFallback.clear();
+            this.#lookupOptionsWithoutFallback.clear();
+            return;
+        }
+        for (const family of [4, 6]) {
+            const key = cacheKey(hostname, family);
+            this.#deleteCacheEntry(key);
+            this.#pending.delete(key);
+        }
+        if (this.#activeQueriesByHostname.has(hostname)) {
+            this.#minimumVersionByHostname.set(hostname, this.#clearVersion);
+        }
+        for (const map of [this.#pendingFallback, this.#lookupOptionsToFallback, this.#lookupOptionsWithoutFallback]) {
+            for (const key of map.keys()) {
+                if (key.startsWith(`${hostname}:`)) {
+                    map.delete(key);
+                }
+            }
+        }
+    }
+    #lookup(hostname, options, callback) {
+        if (typeof options === 'function') {
+            callback = options;
+            options = {};
+        }
+        if (callback === undefined) {
+            throw new Error('Callback must be a function.');
+        }
+        const normalizedOptions = normalizeLookupOptions(options);
+        void this.#lookupAndCallback(hostname, normalizedOptions, callback);
+    }
+    async #lookupAndCallback(hostname, options, callback) {
+        let result;
+        try {
+            result = await this.lookupAsync(hostname, options);
+        }
+        catch (error) {
+            queueMicrotask(() => {
+                const callbackWithError = callback;
+                callbackWithError(error);
+            });
+            return;
+        }
+        queueMicrotask(() => {
+            if (options.all) {
+                callback(null, result);
+                return;
+            }
+            const entry = result;
+            callback(null, entry.address, entry.family);
+        });
+    }
+    async #query(hostname, options) {
+        this.#activeQueriesByHostname.set(hostname, (this.#activeQueriesByHostname.get(hostname) ?? 0) + 1);
+        try {
+            const lookupOptionKey = lookupOptionsKey(hostname, options);
+            if (hasUnexpired(this.#lookupOptionsToFallback, lookupOptionKey)) {
+                return await this.#fallbackLookupOnce(hostname, options, lookupOptionKey);
+            }
+            let families = filterFamiliesByAddrConfig(familiesFromOptions(options), options);
+            const clearVersion = this.#clearVersion;
+            let flattenedEntries = await this.#queryFamilies(hostname, families, clearVersion);
+            if (shouldQueryMappedIpv4(flattenedEntries, options) && !families.includes(4)) {
+                families = filterFamiliesByAddrConfig([4], options);
+                flattenedEntries = await this.#queryFamilies(hostname, families, clearVersion);
+            }
+            if (flattenedEntries.length > 0 || this.#dnsLookupAsync === undefined) {
+                return flattenedEntries;
+            }
+            if (hasUnexpired(this.#lookupOptionsWithoutFallback, lookupOptionKey)) {
+                return [];
+            }
+            const fallbackEntries = await this.#fallbackLookupOnce(hostname, options, lookupOptionKey);
+            if (!this.#isVersionCurrent(hostname, clearVersion)) {
+                return fallbackEntries;
+            }
+            this.#deleteExpiredFallbackState();
+            if (fallbackEntries.length > 0 && this.#fallbackDuration > 0) {
+                this.#lookupOptionsToFallback.set(lookupOptionKey, now() + (this.#fallbackDuration * 1000));
+            }
+            else if (fallbackEntries.length === 0 && this.#errorTtl > 0) {
+                this.#lookupOptionsWithoutFallback.set(lookupOptionKey, now() + (this.#errorTtl * 1000));
+            }
+            return fallbackEntries;
+        }
+        finally {
+            this.#finishQuery(hostname);
+        }
+    }
+    #finishQuery(hostname) {
+        const activeQueryCount = this.#activeQueriesByHostname.get(hostname);
+        if (activeQueryCount === undefined) {
+            return;
+        }
+        if (activeQueryCount > 1) {
+            this.#activeQueriesByHostname.set(hostname, activeQueryCount - 1);
+            return;
+        }
+        this.#activeQueriesByHostname.delete(hostname);
+        this.#minimumVersionByHostname.delete(hostname);
+    }
+    #deleteExpiredFallbackState() {
+        const time = now();
+        deleteExpiredMapEntries(this.#lookupOptionsToFallback, time);
+        deleteExpiredMapEntries(this.#lookupOptionsWithoutFallback, time);
+    }
+    async #queryFamilies(hostname, families, clearVersion) {
+        if (families.length === 1) {
+            return this.#queryFamily(hostname, families[0], clearVersion);
+        }
+        const results = await Promise.allSettled(families.map(family => this.#queryFamily(hostname, family, clearVersion)));
+        const entries = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+        if (entries.length > 0) {
+            return entries;
+        }
+        const rejected = results.find(result => result.status === 'rejected');
+        if (rejected !== undefined) {
+            if (rejected.reason instanceof Error) {
+                throw rejected.reason;
+            }
+            throw new Error(String(rejected.reason));
+        }
+        return [];
+    }
+    async #queryFamily(hostname, family, clearVersion) {
+        const key = cacheKey(hostname, family);
+        const cached = await this.#getCachedFamily(key, hostname);
+        if (cached !== undefined) {
+            return cached.entries;
+        }
+        if (!this.#isVersionCurrent(hostname, clearVersion)) {
+            return this.#resolveAndCache(hostname, family, clearVersion);
+        }
+        const pending = this.#pending.get(key);
+        if (pending !== undefined) {
+            return pending;
+        }
+        const promise = this.#resolveAndCache(hostname, family, clearVersion);
+        this.#pending.set(key, promise);
+        try {
+            return await promise;
+        }
+        finally {
+            if (this.#pending.get(key) === promise) {
+                this.#pending.delete(key);
+            }
+        }
+    }
+    async #getCachedFamily(key, hostname) {
+        let cached = this.#cache.get(key);
+        if (isPromiseLike(cached)) {
+            cached = await cached;
+        }
+        if (cached === undefined) {
+            return undefined;
+        }
+        if (!this.#isVersionCurrent(hostname, cached.clearVersion)) {
+            return undefined;
+        }
+        if (cached.expires <= now()) {
+            await this.#deleteExpiredCacheEntry(key, now());
+            return undefined;
+        }
+        return cached;
+    }
+    async #resolveAndCache(hostname, family, clearVersion) {
+        const entries = await this.#resolveFamily(hostname, family);
+        if (!this.#isVersionCurrent(hostname, clearVersion)) {
+            return entries;
+        }
+        let expires = this.#expiresFor(entries);
+        if (expires === undefined && entries.length === 0 && this.#errorTtl > 0) {
+            expires = now() + (this.#errorTtl * 1000);
+        }
+        if (expires !== undefined) {
+            await this.#setCachedFamily(cacheKey(hostname, family), hostname, { entries, expires }, clearVersion);
+        }
+        return entries;
+    }
+    async #setCachedFamily(key, hostname, cached, clearVersion) {
+        await this.#deleteExpiredCacheEntries();
+        if (!this.#isVersionCurrent(hostname, clearVersion)) {
+            return;
+        }
+        await this.#cache.set(key, {
+            ...cached,
+            clearVersion,
+        });
+        if (this.#isVersionCurrent(hostname, clearVersion)) {
+            this.#cacheExpirations.set(key, cached.expires);
+            return;
+        }
+        let current = this.#cache.get(key);
+        if (isPromiseLike(current)) {
+            current = await current;
+        }
+        if (current?.clearVersion === clearVersion && !this.#isVersionCurrent(hostname, current.clearVersion)) {
+            this.#deleteCacheEntry(key);
+        }
+    }
+    async #deleteExpiredCacheEntries() {
+        const time = now();
+        // The expiry index avoids reading every live entry from an asynchronous backend on each write.
+        await Promise.all([...this.#cacheExpirations].filter(([, expires]) => expires <= time).map(async ([key]) => this.#deleteExpiredCacheEntry(key, time)));
+    }
+    async #deleteExpiredCacheEntry(key, time) {
+        const indexedExpiration = this.#cacheExpirations.get(key);
+        let cached = this.#cache.get(key);
+        if (isPromiseLike(cached)) {
+            cached = await cached;
+        }
+        if (cached === undefined) {
+            // An older async read must not forget a refreshed entry that clear() still owns.
+            if (this.#cacheExpirations.get(key) === indexedExpiration) {
+                this.#cacheExpirations.delete(key);
+            }
+            return;
+        }
+        if (cached.expires > time) {
+            return;
+        }
+        let current = this.#cache.get(key);
+        if (isPromiseLike(current)) {
+            current = await current;
+        }
+        if (current?.clearVersion === cached.clearVersion && current.expires === cached.expires) {
+            this.#deleteCacheEntry(key);
+        }
+    }
+    #deleteCacheEntry(key) {
+        this.#cache.delete(key);
+        this.#cacheExpirations.delete(key);
+    }
+    #isVersionCurrent(hostname, clearVersion) {
+        const minimumVersion = this.#minimumVersionByHostname.get(hostname) ?? this.#minimumVersion;
+        return clearVersion >= minimumVersion;
+    }
+    async #resolveFamily(hostname, family) {
+        try {
+            const records = family === 4
+                ? await this.#resolver.resolve4(hostname, dns_cache_ttl)
+                : await this.#resolver.resolve6(hostname, dns_cache_ttl);
+            return records.map(record => normalizeResolverRecord(record, family, this.#maxTtl));
+        }
+        catch (error) {
+            if (shouldIgnoreResolveError(error)) {
+                return [];
+            }
+            throw error;
+        }
+    }
+    #expiresFor(entries) {
+        let expires = Infinity;
+        for (const entry of entries) {
+            if (entry.expires === undefined) {
+                continue;
+            }
+            expires = Math.min(expires, entry.expires);
+        }
+        return expires === Infinity ? undefined : expires;
+    }
+    #filterEntries(entries, options) {
+        if (hasFlag(options.hints, external_node_dns_.ADDRCONFIG)) {
+            const configuredFamilies = getConfiguredFamilies();
+            entries = entries.filter(entry => configuredFamilies.has(entry.family));
+        }
+        const family = familyFromOptions(options);
+        if (family === 6) {
+            const ipv6Entries = entries.filter(entry => entry.family === 6);
+            if (hasFlag(options.hints, external_node_dns_.V4MAPPED)) {
+                entries = hasFlag(options.hints, external_node_dns_.ALL) || ipv6Entries.length === 0
+                    ? map4To6(entries)
+                    : ipv6Entries;
+            }
+            else {
+                entries = ipv6Entries;
+            }
+        }
+        else if (family === 4) {
+            entries = entries.filter(entry => entry.family === 4);
+        }
+        return entries;
+    }
+    async #fallbackLookupOnce(hostname, options, key) {
+        const pending = this.#pendingFallback.get(key);
+        if (pending !== undefined) {
+            return pending;
+        }
+        const promise = this.#fallbackLookup(hostname, options);
+        this.#pendingFallback.set(key, promise);
+        try {
+            return await promise;
+        }
+        finally {
+            if (this.#pendingFallback.get(key) === promise) {
+                this.#pendingFallback.delete(key);
+            }
+        }
+    }
+    async #fallbackLookup(hostname, options) {
+        if (this.#dnsLookupAsync === undefined) {
+            return [];
+        }
+        let result;
+        try {
+            result = await this.#dnsLookupAsync(hostname, {
+                ...options,
+                all: true,
+            });
+        }
+        catch (error) {
+            if (shouldIgnoreResolveError(error)) {
+                return [];
+            }
+            throw error;
+        }
+        // Only `dns.lookup` honours `all`, so a custom lookup can resolve with a single address.
+        const entries = Array.isArray(result) ? result : [{ address: result, family: (0,external_node_net_.isIP)(result) }];
+        return entries.map(entry => toLookupResult(entry));
+    }
+}
+
+;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/http2-client.js
+/* eslint-disable @typescript-eslint/naming-convention, @typescript-eslint/no-restricted-types, @typescript-eslint/no-deprecated -- These come from Node's own type definitions, which the lint would otherwise reject here. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { HTTP2_HEADER_AUTHORITY, HTTP2_HEADER_METHOD, HTTP2_HEADER_PATH, HTTP2_HEADER_SCHEME, HTTP2_HEADER_STATUS, HTTP2_METHOD_CONNECT, NGHTTP2_CANCEL, NGHTTP2_NO_ERROR, } = external_node_http2_.constants;
+const maxProtocolCacheSize = 100;
+const protocolCache = new Map();
+const referenceIds = new WeakMap();
+let nextReferenceId = 0;
+const connectionSpecificHeaders = new Set([
+    'connection',
+    'http2-settings',
+    'keep-alive',
+    'proxy-connection',
+    'transfer-encoding',
+    'upgrade',
+]);
+const normalizeRequestHeaderName = (name) => name.toLowerCase() === 'host' ? HTTP2_HEADER_AUTHORITY : name.toLowerCase();
+const isPseudoHeader = (name) => name.startsWith(':');
+const isTrailersTeHeader = (value) => {
+    if (value === undefined) {
+        return true;
+    }
+    return Array.isArray(value) ? value.length === 1 && value[0].trim().toLowerCase() === 'trailers' : String(value).trim().toLowerCase() === 'trailers';
+};
+const isConnectionHeader = (lowercasedName) => lowercasedName === 'connection' || lowercasedName === 'proxy-connection';
+// HTTP/2 forbids connection-specific fields, the fields a `connection` header nominates, and any `te` value other than `trailers`.
+const isDroppedHeader = (lowercasedName, value, connectionHeaderNames) => connectionSpecificHeaders.has(lowercasedName)
+    || connectionHeaderNames.has(lowercasedName)
+    || (lowercasedName === 'te' && !isTrailersTeHeader(value));
+const setProtocolCache = (key, value) => {
+    if (!protocolCache.has(key) && protocolCache.size >= maxProtocolCacheSize) {
+        protocolCache.delete(protocolCache.keys().next().value);
+    }
+    protocolCache.set(key, value);
+};
+const getReferenceId = (value) => {
+    let referenceId = referenceIds.get(value);
+    if (referenceId === undefined) {
+        referenceId = nextReferenceId++;
+        referenceIds.set(value, referenceId);
+    }
+    return referenceId;
+};
+const http2_client_isPlainObject = (value) => {
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+};
+const serializeSessionOption = (value) => {
+    if (value === undefined) {
+        return ['undefined'];
+    }
+    if (value === null) {
+        return ['null'];
+    }
+    if (typeof value === 'function') {
+        return ['function', getReferenceId(value)];
+    }
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+        return [typeof value, value];
+    }
+    if (typeof value === 'bigint') {
+        return ['bigint', value.toString()];
+    }
+    if (typeof value === 'symbol') {
+        return ['symbol', value.description];
+    }
+    if (Array.isArray(value)) {
+        return ['array', value.map(item => serializeSessionOption(item))];
+    }
+    if (typeof value === 'object') {
+        if (ArrayBuffer.isView(value)) {
+            return ['bytes', external_node_buffer_.Buffer.from(value.buffer, value.byteOffset, value.byteLength).toString('base64')];
+        }
+        return http2_client_isPlainObject(value) ? ['object', Object.entries(value).toSorted(([left], [right]) => left.localeCompare(right)).map(([key, item]) => [key, serializeSessionOption(item)])] : ['object-reference', getReferenceId(value)];
+    }
+    return [typeof value];
+};
+const serializeSessionOptions = (values) => JSON.stringify(values.map(value => serializeSessionOption(value)));
+const getTlsSessionOptions = (options) => [
+    options.ca,
+    options.cert,
+    options.key,
+    options.pfx,
+    options.rejectUnauthorized,
+    options.servername,
+    options.localAddress,
+    options.socketPath,
+    options.lookup,
+    options.family,
+    options.minVersion,
+    options.maxVersion,
+    options.ciphers,
+    options.honorCipherOrder,
+    options.checkServerIdentity,
+    options.passphrase,
+    options.sigalgs,
+    options.sessionTimeout,
+    options.dhparam,
+    options.ecdhCurve,
+    options.crl,
+    options.secureOptions,
+    options.secureContext,
+    options.secureProtocol,
+];
+const destroyReuseSocket = (options) => {
+    options._reuseSocket?.destroy();
+    delete options._reuseSocket;
+    delete options._reuseSocketShouldPool;
+};
+const onceConnected = (socket, listener) => {
+    if (socket.connecting) {
+        socket.once('connect', listener);
+    }
+    else {
+        listener();
+    }
+};
+const canPoolSession = (options) => options._reuseSocket === undefined || options._reuseSocketShouldPool === true;
+const rejectQueueEntry = (entry, error) => {
+    delete entry.options._cancelSessionSetup;
+    destroyReuseSocket(entry.options);
+    entry.reject(error);
+};
+const getServerNameFromHost = (options) => {
+    const host = Object.entries(options.headers ?? {}).findLast(([name]) => name.toLowerCase() === 'host')?.[1];
+    if (!host) {
+        return;
+    }
+    if (typeof host !== 'string') {
+        throw new TypeError('The `host` header must be a string');
+    }
+    let servername;
+    if (host.startsWith('[')) {
+        const end = host.indexOf(']');
+        servername = end === -1 ? host : host.slice(1, end);
+    }
+    else {
+        servername = host.split(':', 1)[0];
+    }
+    return external_node_net_.isIP(servername) === 0 ? servername : '';
+};
+const normalizeInput = (input, options, callback) => {
+    if (typeof input === 'string') {
+        input = new URL(input);
+    }
+    let normalizedOptions = input instanceof URL ? (0,external_node_url_.urlToHttpOptions)(input) : { ...input };
+    if (typeof options === 'function') {
+        callback = options;
+    }
+    else {
+        normalizedOptions = {
+            ...normalizedOptions,
+            ...options,
+        };
+    }
+    if (normalizedOptions.protocol !== 'http:') {
+        // Match HTTPS Host-derived SNI before both protocol and pooled-session identities are built.
+        normalizedOptions.servername ??= getServerNameFromHost(normalizedOptions);
+    }
+    return { options: normalizedOptions, callback };
+};
+const stripIpv6Brackets = (hostname) => hostname.startsWith('[') && hostname.endsWith(']') ? hostname.slice(1, -1) : hostname;
+const getAuthority = (options) => {
+    const protocol = options.protocol ?? 'https:';
+    const defaultPort = protocol === 'https:' ? 443 : 80;
+    if (options.hostname === undefined && options.host !== undefined) {
+        try {
+            const authority = new URL(`${protocol}//${options.host}`);
+            const port = options.port ?? authority.port;
+            authority.port = String(port === '' ? defaultPort : port);
+            return authority;
+        }
+        catch {
+            // Fall back to hostname normalization for values like bare IPv6 addresses.
+        }
+    }
+    const port = options.port ?? defaultPort;
+    const normalizedHostname = stripIpv6Brackets(options.hostname ?? options.host ?? 'localhost');
+    const formattedHostname = external_node_net_.isIP(normalizedHostname) === 6 ? `[${normalizedHostname}]` : normalizedHostname;
+    const authority = new URL(`${protocol}//${formattedHostname}`);
+    authority.port = String(port);
+    return authority;
+};
+const getAuthorityPort = (authority) => {
+    if (authority.port !== '') {
+        return Number(authority.port);
+    }
+    return authority.protocol === 'https:' ? 443 : 80;
+};
+const hasCustomHttpsAgent = (agent) => typeof agent === 'object'
+    && 'https' in agent
+    && agent.https !== undefined
+    && agent.https !== false;
+const getProtocolCacheKey = (options) => {
+    const authority = getAuthority(options);
+    const protocols = options.ALPNProtocols ?? ['h2', 'http/1.1'];
+    return serializeSessionOptions([
+        authority.host,
+        protocols,
+        ...getTlsSessionOptions(options),
+    ]);
+};
+const resolveProtocol = async (options, sourceOptions) => {
+    const cacheKey = getProtocolCacheKey(options);
+    const cachedProtocol = options.createConnection ? undefined : protocolCache.get(cacheKey);
+    if (cachedProtocol !== undefined) {
+        return { alpnProtocol: cachedProtocol };
+    }
+    const authority = getAuthority(options);
+    const { path: _path, agent: _agent, h2session: _h2session, _reuseSocket, _reuseSocketShouldPool, _alpnSocket, _socketTimeout, _timeoutPhase: timeoutPhase, timeout, createConnection, checkServerIdentity, 
+    // The socket outlives this request when the session is pooled, so the signal must
+    // not be handed to the TLS connect. Aborting during setup is handled below.
+    signal: _signal, ...connectionOptions } = options;
+    const port = getAuthorityPort(authority);
+    const hostname = stripIpv6Brackets(authority.hostname);
+    const servername = options.servername ?? (external_node_net_.isIP(hostname) === 0 ? hostname : undefined);
+    const tlsOptions = {
+        ...connectionOptions,
+        // TLS uses `path` for the Unix socket, while the HTTP `path` is the request target.
+        path: options.socketPath,
+        ALPNProtocols: options.ALPNProtocols ?? ['h2', 'http/1.1'],
+        host: hostname,
+        port,
+        servername,
+        ...(checkServerIdentity && { checkServerIdentity: checkServerIdentity }),
+    };
+    const socket = createConnection
+        ? createConnection(tlsOptions, () => { })
+        : external_node_tls_.connect(port, hostname, tlsOptions);
+    options._alpnSocket = socket;
+    sourceOptions._alpnSocket = socket;
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        let timeoutId;
+        let removeAbortListener;
+        let socketTimeoutApplied = false;
+        const cleanup = () => {
+            clearTimeout(timeoutId);
+            removeAbortListener?.();
+            socket.off('secureConnect', onSecureConnect);
+            socket.off('error', rejectOnce);
+            socket.off('close', onClose);
+            socket.off('connect', applySocketTimeout);
+            socket.off('timeout', onSocketTimeout);
+            if (socketTimeoutApplied) {
+                socket.setTimeout(0);
+            }
+            delete options._alpnSocket;
+            delete sourceOptions._alpnSocket;
+        };
+        const rejectOnce = (error) => {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            cleanup();
+            socket.destroy();
+            reject(error);
+        };
+        const onSecureConnect = () => {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            cleanup();
+            const alpnProtocol = socket.alpnProtocol ?? false;
+            if (!options.createConnection) {
+                setProtocolCache(cacheKey, alpnProtocol);
+            }
+            resolve({ alpnProtocol, socket });
+        };
+        const onTimeout = () => {
+            rejectOnce(new core_timed_out_TimeoutError(Number(timeout), timeoutPhase ?? 'request'));
+        };
+        const onSocketTimeout = () => {
+            rejectOnce(new core_timed_out_TimeoutError(_socketTimeout, 'socket'));
+        };
+        const applySocketTimeout = () => {
+            // A delay Node.js cannot arm means no socket timeout.
+            if (!isArmableTimerDelay(_socketTimeout)) {
+                return;
+            }
+            socketTimeoutApplied = true;
+            socket.setTimeout(_socketTimeout);
+            socket.once('timeout', onSocketTimeout);
+        };
+        const onClose = () => {
+            const error = new Error('The HTTP/2 ALPN socket closed before negotiation completed');
+            error.code = 'ECONNRESET';
+            rejectOnce(error);
+        };
+        const onAbort = () => {
+            const error = new Error('This operation was aborted.');
+            error.name = 'AbortError';
+            error.code = 'ERR_ABORTED';
+            rejectOnce(error);
+        };
+        if (options.signal?.aborted) {
+            onAbort();
+            return;
+        }
+        socket.once('secureConnect', onSecureConnect);
+        socket.once('error', rejectOnce);
+        socket.once('close', onClose);
+        if (_socketTimeout !== undefined) {
+            onceConnected(socket, applySocketTimeout);
+        }
+        if (options.signal) {
+            options.signal.addEventListener('abort', onAbort, { once: true });
+            removeAbortListener = () => {
+                options.signal?.removeEventListener('abort', onAbort);
+            };
+        }
+        if (timeout !== undefined) {
+            timeoutId = setTimeout(onTimeout, timeout);
+            timeoutId.unref();
+        }
+        // A custom factory can return a TLS socket whose handshake has already completed.
+        if (!socket.connecting && !Reflect.get(socket, 'secureConnecting')) {
+            onSecureConnect();
+        }
+    });
+};
+const toRawHeaders = (headers) => {
+    const rawHeaders = [];
+    for (const [key, value] of Object.entries(headers)) {
+        if (key.startsWith(':') || value === undefined) {
+            continue;
+        }
+        if (Array.isArray(value)) {
+            for (const item of value) {
+                rawHeaders.push(key, item);
+            }
+        }
+        else {
+            rawHeaders.push(key, value);
+        }
+    }
+    return rawHeaders;
+};
+const filterRawHeaders = (rawHeaders) => {
+    const filteredHeaders = [];
+    for (let index = 0; index < rawHeaders.length; index += 2) {
+        const key = rawHeaders[index];
+        if (key.startsWith(':')) {
+            continue;
+        }
+        filteredHeaders.push(key, rawHeaders[index + 1]);
+    }
+    return filteredHeaders;
+};
+// Header names are data, including `__proto__`, so define own properties instead of assigning them.
+const filterHeaders = (headers) => Object.fromEntries(Object.entries(headers).filter(([key, value]) => !key.startsWith(':') && value !== undefined));
+const toDistinctHeaders = (rawHeaders) => {
+    const headers = Object.create(null);
+    for (let index = 0; index < rawHeaders.length; index += 2) {
+        const name = rawHeaders[index].toLowerCase();
+        // Preserve individual field values, including commas within a single value.
+        (headers[name] ??= []).push(rawHeaders[index + 1]);
+    }
+    return headers;
+};
+const createSocketProxy = (stream) => new Proxy(stream.session.socket, {
+    get(target, property, receiver) {
+        if (property === 'destroy') {
+            return stream.destroy.bind(stream);
+        }
+        if (property === 'destroyed') {
+            return stream.destroyed;
+        }
+        return property === 'setTimeout' ? stream.setTimeout.bind(stream) : Reflect.get(target, property, receiver);
+    },
+});
+class Http2IncomingMessage extends external_node_stream_.Readable {
+    stream;
+    req;
+    constructor(stream, request_, highWaterMark) {
+        super({
+            autoDestroy: true,
+            emitClose: false,
+            highWaterMark,
+        });
+        this.stream = stream;
+        this.req = request_;
+        this.socket = request_.socket;
+    }
+    aborted = false;
+    httpVersion = '2.0';
+    httpVersionMajor = 2;
+    httpVersionMinor = 0;
+    complete = false;
+    rawHeaders = [];
+    rawTrailers = [];
+    headers = {};
+    headersDistinct = {};
+    trailers = {};
+    trailersDistinct = {};
+    statusCode;
+    statusMessage;
+    socket;
+    url = '';
+    method;
+    upgrade = false;
+    receivedSize = 0;
+    get isCompleteAfterNoErrorReset() {
+        // The reset pushes its own EOF only after the `aborted` event, so a response that already
+        // completed received END_STREAM first.
+        if (this.complete || isResponseBodyless(this.req.method, this.statusCode ?? 0)) {
+            return true;
+        }
+        const contentLength = this.headers['content-length'];
+        if (typeof contentLength !== 'string' || !/^\d+$/v.test(contentLength)) {
+            return false;
+        }
+        const expectedSize = Number(contentLength);
+        return Number.isSafeInteger(expectedSize) && expectedSize === this.receivedSize + this.stream.readableLength;
+    }
+    get connection() {
+        return this.socket;
+    }
+    set connection(value) {
+        this.socket = value;
+    }
+    setTimeout(ms, callback) {
+        if (callback) {
+            this.once('timeout', callback);
+        }
+        this.req.setTimeout(ms);
+        return this;
+    }
+    _destroy(error, callback) {
+        if (!this.readableEnded && !this.aborted) {
+            this.aborted = true;
+            // A destroy error settles the request itself. Without one, only `aborted` does, because
+            // the stream `close` handler skips a response that is already aborted.
+            if (!error) {
+                this.emit('aborted');
+            }
+        }
+        // Normal response EOF only completes the readable half; the request can still be uploading.
+        if (error !== null || !this.readableEnded) {
+            this.stream.destroy(error ?? undefined);
+        }
+        callback(error);
+    }
+    _read() {
+        this.stream.resume();
+    }
+    _dump() {
+        this.removeAllListeners('data');
+        this.resume();
+    }
+}
+class Http2Agent extends external_node_events_.EventEmitter {
+    timeout;
+    maxSessions;
+    maxEmptySessions;
+    sessions = new Map();
+    pendingSessions = new Set();
+    pendingSessionEntries = new Map();
+    queue = [];
+    ownedSessions = new Set();
+    emptySessions = new Set();
+    settings = {
+        enablePush: false,
+        initialWindowSize: 1024 * 1024 * 32,
+    };
+    constructor({ timeout = 0, maxSessions = Infinity, maxEmptySessions = 10 } = {}) {
+        super();
+        this.timeout = timeout;
+        this.maxSessions = maxSessions;
+        this.maxEmptySessions = maxEmptySessions;
+    }
+    get protocol() {
+        return 'https:';
+    }
+    get emptySessionCount() {
+        return this.emptySessions.size;
+    }
+    get sessionCount() {
+        return this.ownedSessions.size;
+    }
+    async request(origin, options, headers, streamOptions) {
+        const { session, reusedSocket } = await this.getSessionWithMetadata(origin, options, true);
+        return {
+            stream: session.request(headers, streamOptions),
+            reusedSocket,
+        };
+    }
+    async getSession(origin, options = {}) {
+        const { session } = await this.getSessionWithMetadata(origin, options);
+        return session;
+    }
+    async getSessionWithMetadata(origin, options = {}, reserveStream = false) {
+        const normalizedOrigin = typeof origin === 'string' ? new URL(origin) : origin;
+        const session = this.claimAvailableSession(this.normalizeOptions(normalizedOrigin, options), options, reserveStream);
+        if (session) {
+            return {
+                session,
+                reusedSocket: true,
+            };
+        }
+        return new Promise((resolve, reject) => {
+            const entry = {
+                origin: normalizedOrigin,
+                options,
+                reserveStream,
+                resolve,
+                reject,
+            };
+            options._cancelSessionSetup = () => {
+                const index = this.queue.indexOf(entry);
+                if (index !== -1) {
+                    this.queue.splice(index, 1);
+                    rejectQueueEntry(entry, new Error('HTTP/2 session setup canceled'));
+                }
+            };
+            this.queue.push(entry);
+            this.processQueue();
+        });
+    }
+    normalizeOptions(origin, options = {}) {
+        return serializeSessionOptions([
+            origin.origin,
+            ...getTlsSessionOptions(options),
+        ]);
+    }
+    closeEmptySessions(maxCount = Infinity) {
+        let closedCount = 0;
+        for (const sessions of this.sessions.values()) {
+            for (const session of sessions) {
+                if ((session.currentStreamCount ?? 0) !== 0) {
+                    continue;
+                }
+                closedCount++;
+                session.close();
+                if (closedCount >= maxCount) {
+                    return closedCount;
+                }
+            }
+        }
+        return closedCount;
+    }
+    destroy(reason) {
+        for (const session of this.ownedSessions) {
+            session.destroy(reason);
+        }
+        this.sessions.clear();
+        this.pendingSessionEntries.clear();
+        while (this.queue.length > 0) {
+            rejectQueueEntry(this.queue.shift(), reason ?? new Error('Agent has been destroyed'));
+        }
+    }
+    // Takes an available pooled session for the request, and drops the socket it would otherwise have reused.
+    claimAvailableSession(key, options, reserveStream) {
+        const session = canPoolSession(options) ? this.getAvailableSession(key) : undefined;
+        if (session) {
+            if (reserveStream) {
+                this.reserveStream(session);
+            }
+            destroyReuseSocket(options);
+        }
+        return session;
+    }
+    getAvailableSession(key) {
+        const sessions = this.sessions.get(key);
+        if (!sessions) {
+            return;
+        }
+        return sessions.find(session => !session.destroyed
+            && !session.closed
+            && (session.currentStreamCount ?? 0) < (session.remoteSettings.maxConcurrentStreams ?? 100));
+    }
+    processQueue() {
+        let index = 0;
+        while (index < this.queue.length) {
+            const entry = this.queue[index];
+            const key = this.normalizeOptions(entry.origin, entry.options);
+            const session = this.claimAvailableSession(key, entry.options, entry.reserveStream);
+            if (session) {
+                this.queue.splice(index, 1);
+                delete entry.options._cancelSessionSetup;
+                entry.resolve({
+                    session,
+                    reusedSocket: true,
+                });
+                continue;
+            }
+            const canUsePooledSession = canPoolSession(entry.options);
+            if (canUsePooledSession && this.pendingSessionEntries.has(key)) {
+                index++;
+                continue;
+            }
+            if (this.sessionCount >= this.maxSessions) {
+                this.closeEmptySessions(this.sessionCount - this.maxSessions + 1);
+                if (this.sessionCount >= this.maxSessions) {
+                    index++;
+                    continue;
+                }
+            }
+            this.queue.splice(index, 1);
+            if (canUsePooledSession) {
+                this.pendingSessionEntries.set(key, entry);
+            }
+            this.createSession(entry, key);
+        }
+    }
+    // `isCapacityReservation` is false when the capacity was not reserved ahead of time, so
+    // the stream is only counted. Reserving again would strand the reservation.
+    reserveStream(session, isCapacityReservation = true) {
+        session.ref();
+        this.emptySessions.delete(session);
+        session.currentStreamCount = (session.currentStreamCount ?? 0) + 1;
+        if (isCapacityReservation) {
+            session.reservedStreamCount = (session.reservedStreamCount ?? 0) + 1;
+        }
+    }
+    releaseStream(session, shouldPoolSession) {
+        session.currentStreamCount = session.currentStreamCount - 1;
+        if (session.currentStreamCount === 0) {
+            if (!shouldPoolSession) {
+                session.close();
+                this.processQueue();
+                return;
+            }
+            this.emptySessions.add(session);
+            session.unref();
+            if (this.emptySessionCount > this.maxEmptySessions || session.closed) {
+                session.close();
+                return;
+            }
+        }
+        this.processQueue();
+    }
+    createSession(entry, key) {
+        const { path: _path, agent: _agent, h2session: _h2session, _reuseSocketShouldPool, _socketTimeout, _timeoutPhase: timeoutPhase, timeout: setupTimeout, 
+        // The session is pooled, so a per-request signal must not tear it down for the
+        // requests that follow. Got aborts its own request instead.
+        signal: _signal, ...sessionOptions } = entry.options;
+        const options = {
+            ...sessionOptions,
+            path: entry.options.socketPath,
+            settings: entry.options.settings ?? this.settings,
+            ALPNProtocols: ['h2'],
+        };
+        const reuseSocket = options._reuseSocket;
+        const shouldPoolSession = canPoolSession(entry.options);
+        if (reuseSocket) {
+            options.createConnection = () => reuseSocket;
+            delete options._reuseSocket;
+        }
+        let session;
+        try {
+            session = external_node_http2_.connect(entry.origin, options);
+        }
+        catch (error) {
+            if (this.pendingSessionEntries.get(key) === entry) {
+                this.pendingSessionEntries.delete(key);
+            }
+            rejectQueueEntry(entry, error);
+            this.processQueue();
+            return;
+        }
+        this.ownedSessions.add(session);
+        // The session now owns the negotiated socket, including while stream creation is still pending.
+        delete entry.options._reuseSocket;
+        delete entry.options._reuseSocketShouldPool;
+        this.pendingSessions.add(session);
+        session.currentStreamCount = 0;
+        session.reservedStreamCount = 0;
+        let sessionSetupTimeout;
+        let socketTimeoutApplied = false;
+        const sessionSocket = session.socket;
+        const removeSessionSocketListener = sessionSocket.removeListener.bind(sessionSocket);
+        const clearSocketTimeout = () => {
+            removeSessionSocketListener('connect', applySocketTimeout);
+            if (!socketTimeoutApplied) {
+                return;
+            }
+            socketTimeoutApplied = false;
+            session.off('timeout', onSocketTimeout);
+            if (!session.closed && !session.destroyed) {
+                session.setTimeout(this.timeout);
+            }
+        };
+        const clearSessionSetup = () => {
+            if (!this.pendingSessions.delete(session)) {
+                return false;
+            }
+            clearTimeout(sessionSetupTimeout);
+            clearSocketTimeout();
+            if (this.pendingSessionEntries.get(key) === entry) {
+                this.pendingSessionEntries.delete(key);
+            }
+            delete entry.options._cancelSessionSetup;
+            return true;
+        };
+        const rejectSessionSetup = (error) => {
+            if (!clearSessionSetup()) {
+                return;
+            }
+            entry.reject(error);
+            queueMicrotask(() => {
+                session.destroy(error);
+            });
+        };
+        const onSocketTimeout = () => {
+            rejectSessionSetup(new core_timed_out_TimeoutError(_socketTimeout, 'socket'));
+        };
+        const applySocketTimeout = () => {
+            // A delay Node.js cannot arm means no socket timeout.
+            if (!isArmableTimerDelay(_socketTimeout)) {
+                return;
+            }
+            socketTimeoutApplied = true;
+            session.setTimeout(_socketTimeout, onSocketTimeout);
+        };
+        if (this.timeout > 0) {
+            session.setTimeout(this.timeout, () => {
+                session.destroy();
+            });
+        }
+        if (_socketTimeout !== undefined) {
+            onceConnected(sessionSocket, applySocketTimeout);
+        }
+        if (setupTimeout !== undefined) {
+            sessionSetupTimeout = setTimeout(() => {
+                rejectSessionSetup(new core_timed_out_TimeoutError(setupTimeout, timeoutPhase ?? 'request'));
+            }, setupTimeout);
+            sessionSetupTimeout.unref();
+        }
+        const removeSession = () => {
+            this.emptySessions.delete(session);
+            const sessions = this.sessions.get(key);
+            if (sessions) {
+                const index = sessions.indexOf(session);
+                if (index !== -1) {
+                    sessions.splice(index, 1);
+                }
+                if (sessions.length === 0) {
+                    this.sessions.delete(key);
+                }
+            }
+        };
+        session.once('remoteSettings', () => {
+            if (!clearSessionSetup()) {
+                return;
+            }
+            if (shouldPoolSession) {
+                const sessions = this.sessions.get(key) ?? [];
+                sessions.push(session);
+                this.sessions.set(key, sessions);
+            }
+            this.emit('session', session);
+            if (entry.reserveStream) {
+                this.reserveStream(session);
+            }
+            entry.resolve({
+                session,
+                reusedSocket: false,
+            });
+        });
+        // Updated stream limits can make room for queued requests without an active stream closing.
+        session.on('remoteSettings', () => {
+            this.processQueue();
+        });
+        session.once('error', error => {
+            if (clearSessionSetup()) {
+                entry.reject(error);
+            }
+            removeSession();
+        });
+        session.once('goaway', () => {
+            session.close();
+        });
+        session.once('close', () => {
+            this.ownedSessions.delete(session);
+            if (clearSessionSetup()) {
+                entry.reject(new Error('The HTTP/2 session closed before settings were received'));
+            }
+            removeSession();
+            this.processQueue();
+        });
+        entry.options._cancelSessionSetup = () => {
+            if (!clearSessionSetup()) {
+                return;
+            }
+            entry.reject(new Error('HTTP/2 session setup canceled'));
+            session.destroy();
+        };
+        const request = session.request.bind(session);
+        session.request = (headers, streamOptions) => {
+            const hasReservedStream = (session.reservedStreamCount ?? 0) > 0;
+            if (hasReservedStream) {
+                session.reservedStreamCount = session.reservedStreamCount - 1;
+            }
+            else {
+                this.reserveStream(session, false);
+            }
+            let stream;
+            try {
+                stream = request(headers, streamOptions);
+            }
+            catch (error) {
+                this.releaseStream(session, shouldPoolSession);
+                throw error;
+            }
+            stream.once('close', () => {
+                this.releaseStream(session, shouldPoolSession);
+            });
+            return stream;
+        };
+    }
+}
+class Http2ClientRequest extends external_node_stream_.Writable {
+    constructor(input, options, callback) {
+        super({
+            autoDestroy: false,
+            emitClose: false,
+        });
+        const normalized = normalizeInput(input, options, callback);
+        this.options = normalized.options;
+        this.method = (this.options.method ?? 'GET').toUpperCase();
+        this.path = this.method === HTTP2_METHOD_CONNECT ? this.options.path ?? '' : this.options.path ?? '/';
+        this.protocol = this.options.protocol ?? 'https:';
+        this.headers = Object.create(null);
+        if (this.protocol !== 'https:' && !this.options.h2session) {
+            throw new Error(`Protocol "${this.protocol}" not supported. Expected "https:"`);
+        }
+        const headers = this.options.headers;
+        if (headers) {
+            for (const [key, value] of Object.entries(headers)) {
+                this.setHeader(key, value);
+            }
+        }
+        if (this.options.auth && !this.hasHeader('authorization')) {
+            this.setHeader('authorization', `Basic ${external_node_buffer_.Buffer.from(this.options.auth).toString('base64')}`);
+        }
+        if (normalized.callback) {
+            this.once('response', normalized.callback);
+        }
+        const authority = getAuthority(this.options);
+        this.origin = authority;
+        this.host = stripIpv6Brackets(authority.hostname);
+        if (!this.hasHeader(HTTP2_HEADER_AUTHORITY)) {
+            this.headers[HTTP2_HEADER_AUTHORITY] = this.method === HTTP2_METHOD_CONNECT ? this.path : authority.host;
+        }
+        this.headers[HTTP2_HEADER_METHOD] = this.method;
+        if (this.method !== HTTP2_METHOD_CONNECT) {
+            this.headers[HTTP2_HEADER_SCHEME] = this.protocol.slice(0, -1);
+            this.headers[HTTP2_HEADER_PATH] = this.path;
+        }
+    }
+    agent;
+    aborted = false;
+    reusedSocket = false;
+    res;
+    socket;
+    method;
+    path;
+    protocol;
+    host;
+    headersSent = false;
+    maxHeadersCount;
+    options;
+    headers;
+    origin;
+    stream;
+    pendingJobs = [];
+    connectionHeaderTokens = new Map();
+    trailers;
+    get connectionHeaderNames() {
+        return new Set([...this.connectionHeaderTokens.values()].flat());
+    }
+    get isGotHttp2Request() {
+        return true;
+    }
+    get connection() {
+        return this.socket;
+    }
+    set connection(value) {
+        this.socket = value;
+    }
+    _write(chunk, encoding, callback) {
+        this.runWithStream({
+            run: () => {
+                this.stream.write(chunk, encoding, callback);
+            },
+            cancel: callback,
+        });
+        void this.flushHeaders();
+    }
+    _final(callback) {
+        this.runWithStream({
+            run: () => {
+                if (this.trailers) {
+                    this.stream.once('wantTrailers', () => {
+                        try {
+                            this.stream.sendTrailers(this.trailers);
+                        }
+                        catch (error) {
+                            this.destroy(error);
+                        }
+                    });
+                }
+                this.stream.end(callback);
+            },
+            cancel: callback,
+        });
+        void this.flushHeaders();
+    }
+    _destroy(error, callback) {
+        if (this.res && typeof this.res._dump === 'function') {
+            this.res._dump();
+        }
+        if (this.stream) {
+            this.stream.close(NGHTTP2_CANCEL);
+        }
+        else {
+            this.options._cancelSessionSetup?.();
+            destroyReuseSocket(this.options);
+            this.cancelPendingJobs(error ?? new Error('The HTTP/2 request was destroyed before a stream was created'));
+        }
+        callback(error);
+        if (!this.stream) {
+            // Node.js emits the `error` event on the next tick after the destroy callback, so `close` must be queued after it to keep the `http.ClientRequest` event order.
+            external_node_process_namespaceObject.nextTick(() => {
+                this.emit('close');
+            });
+        }
+    }
+    abort() {
+        if (this.res?.complete && this.writableFinished) {
+            return;
+        }
+        if (!this.aborted) {
+            queueMicrotask(() => {
+                this.emit('abort');
+            });
+        }
+        this.aborted = true;
+        this.destroy();
+    }
+    async flushHeaders() {
+        if (this.headersSent || this.destroyed) {
+            return;
+        }
+        this.headersSent = true;
+        const streamOptions = {
+            endStream: false,
+            waitForTrailers: this.trailers !== undefined,
+        };
+        try {
+            if (this.options.h2session) {
+                this.reusedSocket = true;
+                this.onStream(this.options.h2session.request(this.headers, streamOptions));
+                return;
+            }
+            this.agent = this.options.agent === false ? new Http2Agent({ maxEmptySessions: 0 }) : this.options.agent ?? globalAgent;
+            const { stream, reusedSocket } = await this.agent.request(this.origin, this.options, this.headers, streamOptions);
+            this.reusedSocket = reusedSocket;
+            this.onStream(stream);
+        }
+        catch (error) {
+            this.destroy(error);
+        }
+    }
+    addTrailers(headers) {
+        if (this.headersSent) {
+            throw new Error('Cannot add trailers after the HTTP/2 stream has been created');
+        }
+        const trailers = Object.create(null);
+        const connectionHeaderNames = new Set();
+        for (const [name, value] of Object.entries(headers)) {
+            (0,external_node_http_.validateHeaderName)(name);
+            (0,external_node_http_.validateHeaderValue)(name, value);
+            const lowercasedName = name.toLowerCase();
+            if (isConnectionHeader(lowercasedName)) {
+                for (const token of getConnectionHeaderTokens(value)) {
+                    connectionHeaderNames.add(token);
+                    Reflect.deleteProperty(trailers, token);
+                }
+                continue;
+            }
+            if (isDroppedHeader(lowercasedName, value, connectionHeaderNames)) {
+                continue;
+            }
+            trailers[lowercasedName] = lowercasedName === 'te' ? 'trailers' : value;
+        }
+        this.trailers = trailers;
+    }
+    setHeader(name, value) {
+        if (this.headersSent) {
+            throw new Error('Cannot set headers after they are sent to the client');
+        }
+        (0,external_node_http_.validateHeaderName)(name);
+        (0,external_node_http_.validateHeaderValue)(name, value);
+        const lowercasedName = name.toLowerCase();
+        if (isConnectionHeader(lowercasedName)) {
+            const tokens = getConnectionHeaderTokens(value);
+            this.connectionHeaderTokens.set(lowercasedName, tokens);
+            for (const token of tokens) {
+                Reflect.deleteProperty(this.headers, normalizeRequestHeaderName(token));
+            }
+            return this;
+        }
+        if (isDroppedHeader(lowercasedName, value, this.connectionHeaderNames)) {
+            return this;
+        }
+        // Node's HTTP/2 API requires the canonical spelling of this case-insensitive token.
+        this.headers[normalizeRequestHeaderName(name)] = lowercasedName === 'te' ? 'trailers' : value;
+        return this;
+    }
+    setHeaders(headers) {
+        if (this.headersSent) {
+            throw new Error('Cannot set headers after they are sent to the client');
+        }
+        if (!(headers instanceof Headers) && !(headers instanceof Map)) {
+            throw new TypeError('Headers must be a Headers instance or a Map');
+        }
+        for (const [name, value] of headers) {
+            // Fetch Headers can contain multiple Set-Cookie fields, including commas within individual values.
+            const headerValue = headers instanceof Headers && name === 'set-cookie' ? headers.getSetCookie() : value;
+            this.setHeader(name, typeof headerValue === 'string' || typeof headerValue === 'number' ? headerValue : [...headerValue]);
+        }
+        return this;
+    }
+    appendHeader(name, value) {
+        const current = isConnectionHeader(name.toLowerCase()) ? this.connectionHeaderTokens.get(name.toLowerCase()) : this.getHeader(name);
+        if (current === undefined) {
+            return this.setHeader(name, typeof value === 'string' ? value : [...value]);
+        }
+        const values = Array.isArray(current) ? current : [String(current)];
+        return this.setHeader(name, [...values, ...(typeof value === 'string' ? [value] : value)]);
+    }
+    getHeader(name) {
+        return this.headers[normalizeRequestHeaderName(name)];
+    }
+    getHeaders() {
+        // HTTP/2 pseudo-headers are not header fields, so they stay out of the public view.
+        return Object.fromEntries(Object.entries(this.headers).filter(([name]) => !isPseudoHeader(name)));
+    }
+    getHeaderNames() {
+        return Object.keys(this.getHeaders());
+    }
+    getRawHeaderNames() {
+        // HTTP/2 field names are lower-case on the wire, so their raw and normalized spellings match.
+        return this.getHeaderNames();
+    }
+    hasHeader(name) {
+        return this.getHeader(name) !== undefined;
+    }
+    removeHeader(name) {
+        if (this.headersSent) {
+            throw new Error('Cannot remove headers after they are sent to the client');
+        }
+        // Each connection header owns its nominations, so removing one preserves the other.
+        this.connectionHeaderTokens.delete(name.toLowerCase());
+        Reflect.deleteProperty(this.headers, normalizeRequestHeaderName(name));
+    }
+    setNoDelay() { }
+    setSocketKeepAlive() { }
+    setTimeout(ms, callback) {
+        if (callback) {
+            this.once('timeout', callback);
+        }
+        this.runWithStream({
+            run: () => {
+                this.stream.setTimeout(ms);
+            },
+        });
+        return this;
+    }
+    // Runs the job now when the stream exists, or once `onStream` receives it.
+    runWithStream(job) {
+        if (this.stream) {
+            job.run();
+        }
+        else {
+            this.pendingJobs.push(job);
+        }
+    }
+    cancelPendingJobs(error) {
+        const jobs = this.pendingJobs;
+        this.pendingJobs = [];
+        for (const job of jobs) {
+            job.cancel?.(error);
+        }
+    }
+    onStream(stream) {
+        this.stream = stream;
+        this.socket = createSocketProxy(stream);
+        if (this.destroyed) {
+            stream.destroy();
+            return;
+        }
+        stream.once('error', error => {
+            if (this.destroyed) {
+                return;
+            }
+            this.destroy(error);
+        });
+        stream.on('timeout', () => {
+            this.emit('timeout');
+            this.res?.emit('timeout');
+        });
+        stream.once('aborted', () => {
+            // A NO_ERROR reset can come with or without END_STREAM, so only preserve responses that already completed, or whose completeness can be verified from their semantics or Content-Length.
+            if (this.res && stream.rstCode === NGHTTP2_NO_ERROR && this.res.isCompleteAfterNoErrorReset) {
+                return;
+            }
+            if (this.res) {
+                this.res.complete = false;
+                this.res.aborted = true;
+                this.res.emit('aborted');
+                this.res.destroy();
+            }
+            else {
+                this.destroy(new Error('The server aborted the HTTP/2 stream'));
+            }
+        });
+        stream.once('response', (headers, _flags, rawHeaders) => {
+            const response = new Http2IncomingMessage(stream, this, stream.readableHighWaterMark);
+            const incomingResponse = response;
+            response.statusCode = Number(headers[HTTP2_HEADER_STATUS]);
+            response.headers = filterHeaders(headers);
+            response.rawHeaders = rawHeaders ? filterRawHeaders(rawHeaders) : toRawHeaders(headers);
+            response.headersDistinct = toDistinctHeaders(response.rawHeaders);
+            response.url = `${this.origin.origin}${this.path}`;
+            this.res = incomingResponse;
+            stream.on('data', chunk => {
+                response.receivedSize += chunk.length;
+                if (!response.push(chunk)) {
+                    stream.pause();
+                }
+            });
+            stream.once('end', () => {
+                // A reset also ends the stream. An EOF that comes with an error code, including the
+                // `CANCEL` of a request teardown, cut the body short, and an aborted response stays
+                // aborted.
+                if (!response.aborted && (stream.rstCode ?? NGHTTP2_NO_ERROR) === NGHTTP2_NO_ERROR) {
+                    response.complete = true;
+                    response.push(null);
+                }
+            });
+            if (!this.emit('response', incomingResponse)) {
+                response._dump();
+            }
+        });
+        stream.on('headers', (headers, _flags, rawHeaders) => {
+            this.emit('information', {
+                statusCode: Number(headers[HTTP2_HEADER_STATUS]),
+                statusMessage: '',
+                httpVersion: '2.0',
+                httpVersionMajor: 2,
+                httpVersionMinor: 0,
+                headers: filterHeaders(headers),
+                rawHeaders: rawHeaders ? filterRawHeaders(rawHeaders) : toRawHeaders(headers),
+            });
+        });
+        stream.on('continue', () => {
+            this.emit('continue');
+        });
+        stream.once('trailers', (trailers, _flags, rawTrailers) => {
+            if (!this.res) {
+                return;
+            }
+            this.res.trailers = trailers;
+            this.res.rawTrailers = Array.isArray(rawTrailers) ? rawTrailers : toRawHeaders(trailers);
+            this.res.trailersDistinct = toDistinctHeaders(this.res.rawTrailers);
+        });
+        stream.once('close', () => {
+            const response = this.res;
+            if (response) {
+                // A stream error queues the request error, so abort and close its response after it.
+                external_node_process_namespaceObject.nextTick(() => {
+                    if (this.aborted || (!response.aborted && !response.complete && !response.readableEnded)) {
+                        // `abort()` and a self-initiated `destroy()` cancel the stream without an
+                        // `aborted` event, so complete the response the way a premature close would.
+                        // A peer reset already completed it through the stream's `aborted` event, and
+                        // a stream error propagates through the request error but must still close its response.
+                        response.aborted = true;
+                        response.emit('aborted');
+                        response.destroy();
+                    }
+                    const finish = () => {
+                        response.emit('close');
+                        this.destroy();
+                        this.emit('close');
+                    };
+                    if (response.readable) {
+                        response.once('end', finish);
+                    }
+                    else {
+                        finish();
+                    }
+                });
+                return;
+            }
+            if (!this.destroyed) {
+                this.destroy(new Error('The HTTP/2 stream has been early terminated'));
+                queueMicrotask(() => {
+                    this.emit('close');
+                });
+                return;
+            }
+            this.destroy();
+            this.emit('close');
+        });
+        for (const job of this.pendingJobs) {
+            job.run();
+        }
+        this.pendingJobs = [];
+        this.emit('socket', this.socket);
+    }
+}
+const globalAgent = new Http2Agent();
+const http2_client_request = (input, options, callback) => new Http2ClientRequest(input, options, callback);
+const getSourceOptions = (input, options) => {
+    if (typeof input === 'object' && !(input instanceof URL)) {
+        return input;
+    }
+    return typeof options === 'object' ? options : {};
+};
+const requestHttps = (options, callback) => {
+    options.ALPNProtocols = ['http/1.1'];
+    delete options.timeout;
+    delete options._socketTimeout;
+    delete options._timeoutPhase;
+    return external_node_https_namespaceObject.request(options, callback);
+};
+const requestHttp1 = (options, agent, callback) => {
+    if (typeof agent === 'object' && 'https' in agent) {
+        options.agent = agent.https;
+    }
+    if (options.headers) {
+        const headers = { ...options.headers };
+        Reflect.deleteProperty(headers, HTTP2_HEADER_METHOD);
+        Reflect.deleteProperty(headers, HTTP2_HEADER_SCHEME);
+        Reflect.deleteProperty(headers, HTTP2_HEADER_PATH);
+        // The test is on the value rather than on the presence of the key, so an `Object.hasOwn`
+        // rewrite would forward an empty `:authority` as a host.
+        // eslint-disable-next-line unicorn/no-computed-property-existence-check
+        if (headers[HTTP2_HEADER_AUTHORITY] && !headers.host) {
+            headers.host = headers[HTTP2_HEADER_AUTHORITY];
+        }
+        Reflect.deleteProperty(headers, HTTP2_HEADER_AUTHORITY);
+        options.headers = headers;
+    }
+    return requestHttps(options, callback);
+};
+const requestHttp2 = (options, agent, socket, callback) => {
+    options.agent = typeof agent === 'object' && 'http2' in agent ? agent.http2 : agent;
+    if (socket) {
+        options._reuseSocket = socket;
+        options._reuseSocketShouldPool = options.createConnection === undefined;
+    }
+    try {
+        return http2_client_request(options, callback);
+    }
+    catch (error) {
+        destroyReuseSocket(options);
+        throw error;
+    }
+};
+const auto = async (input, options, callback) => {
+    const sourceOptions = getSourceOptions(input, options);
+    const normalized = normalizeInput(input, options, callback);
+    options = normalized.options;
+    callback = normalized.callback;
+    options.ALPNProtocols ??= ['h2', 'http/1.1'];
+    options.protocol ??= 'https:';
+    if (options.h2session) {
+        return http2_client_request(options, callback);
+    }
+    if (options.protocol !== 'https:') {
+        options.agent = options.agent?.http;
+        return external_node_http_.request(options, callback);
+    }
+    const agent = options.agent;
+    if (hasCustomHttpsAgent(agent) && options.createConnection === undefined) {
+        options.agent = agent.https;
+        return requestHttps(options, callback);
+    }
+    const { alpnProtocol, socket } = await resolveProtocol(options, sourceOptions);
+    if (alpnProtocol === 'h2') {
+        return requestHttp2(options, agent, socket, callback);
+    }
+    socket?.destroy();
+    return requestHttp1(options, agent, callback);
+};
+const http2Client = {
+    Agent: Http2Agent,
+    auto,
+    globalAgent,
+    request: http2_client_request,
+};
+/* harmony default export */ const http2_client = (http2Client);
+
+;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/options.js
 
 
 // DO NOT use destructuring for `https.request` and `http.request` as it's not compatible with `nock`.
@@ -178772,7 +179735,17 @@ function parse_link_header_parseLinkHeader(link) {
 
 
 
-const [options_major, options_minor] = external_node_process_namespaceObject.versions.node.split('.').map(Number);
+
+
+
+
+const isAgentObject = (agent) => distribution.object(agent) && ('http' in agent || 'https' in agent || 'http2' in agent);
+const getNativeAgent = (url, agent) => {
+    if (!isAgentObject(agent)) {
+        return agent;
+    }
+    return url.protocol === 'https:' ? agent.https : agent.http;
+};
 /**
 Generic helper that wraps any assertion function to add context to error messages.
 */
@@ -178793,8 +179766,15 @@ When assertion fails, it includes the option name in the error message.
 */
 function core_options_assertAny(optionName, validators, value) {
     options_wrapAssertionWithContext(optionName, () => {
-        distribution_assert.any(validators, value);
+        assert.any(validators, value);
     });
+}
+// A count. `Infinity` stays a valid "never" value.
+function assertCount(optionName, value) {
+    if (value === Infinity) {
+        return;
+    }
+    core_options_assertAny(optionName, [distribution.nonNegativeInteger], value);
 }
 /**
 Helper function that wraps assert.plainObject() to provide better error messages.
@@ -178802,24 +179782,216 @@ When assertion fails, it includes the option name in the error message.
 */
 function core_options_assertPlainObject(optionName, value) {
     options_wrapAssertionWithContext(optionName, () => {
-        distribution_assert.plainObject(value);
+        assert.plainObject(value);
     });
 }
+function options_isSameOrigin(previousUrl, nextUrl) {
+    return previousUrl.origin === nextUrl.origin
+        && is_unix_socket_url_getUnixSocketPath(previousUrl) === is_unix_socket_url_getUnixSocketPath(nextUrl);
+}
+const options_crossOriginStripHeaders = ['host', 'cookie', 'cookie2', 'authorization', 'proxy-authorization'];
+const options_bodyHeaderNames = ['content-length', 'content-encoding', 'content-language', 'content-location', 'content-type', 'transfer-encoding', 'digest', 'content-digest', 'repr-digest', 'last-modified'];
+function options_usesUnixSocket(url) {
+    return url.protocol === 'unix:' || is_unix_socket_url_getUnixSocketPath(url) !== undefined;
+}
+// Requests and prefix comparisons must use the same HTTP representation of Unix aliases.
+function normalizeUnixSocketUrl(url) {
+    if (url.protocol === 'unix:') {
+        url.href = `http://unix${url.pathname}${url.search}${url.hash}`;
+    }
+}
+function options_hasCredentialInUrl(url, credential) {
+    if (url instanceof URL) {
+        return url[credential] !== '';
+    }
+    if (!distribution.string(url)) {
+        return false;
+    }
+    try {
+        // A credential-free base supports network-path references without inheriting credentials.
+        return new URL(url, 'http://localhost')[credential] !== '';
+    }
+    catch {
+        return false;
+    }
+}
+const options_hasExplicitCredentialInUrlChange = (changedState, url, credential) => (changedState.options.has(credential)
+    || ((changedState.options.has('url') || changedState.options.has('prefixUrl')) && url?.[credential] !== ''));
+const hasBodyOptionChanged = (changedState) => changedState.options.has('body') || changedState.options.has('json') || changedState.options.has('form');
+// The URL parser leaves malformed percent-escapes untouched, so decoding must not throw.
+function safeDecode(value) {
+    try {
+        return decodeURIComponent(value);
+    }
+    catch {
+        return value;
+    }
+}
+const options_hasProtocolSlashes = (value) => /^[a-z][\d+\-.a-z]*:\/\//iv.test(value);
+const options_hasHttpProtocolWithoutSlashes = (value) => /^https?:(?!\/\/)/iv.test(value);
+const options_hasUnixProtocolWithoutSlashes = (value) => /^unix:/iv.test(value);
+const core_options_isAbsoluteUrl = (url) => distribution.urlInstance(url) || (distribution.string(url) && (options_hasProtocolSlashes(url) || url.startsWith('//')));
+const options_isSlashOrBackslash = (character) => character === '/' || character === '\\';
+const options_startsWithSchemeRelativeSeparators = (value) => value.length > 1 && options_isSlashOrBackslash(value[0]) && options_isSlashOrBackslash(value[1]);
+const options_stripLeadingC0ControlOrSpace = (value) => {
+    let index = 0;
+    while (index < value.length && value.codePointAt(index) <= 0x20) {
+        index++;
+    }
+    return value.slice(index);
+};
+const options_removeAsciiTabOrNewline = (value) => {
+    let result = '';
+    for (const character of value) {
+        const codePoint = character.codePointAt(0);
+        if (codePoint !== 0x09 && codePoint !== 0x0A && codePoint !== 0x0D) {
+            result += character;
+        }
+    }
+    return result;
+};
+const options_assertRelativeUrlIfNeeded = (options, url) => {
+    if (!options.prefixUrl || options.allowAbsoluteUrls) {
+        return;
+    }
+    const normalizedUrl = distribution.string(url) ? options_stripLeadingC0ControlOrSpace(options_removeAsciiTabOrNewline(url)) : url;
+    const isDisallowed = core_options_isAbsoluteUrl(normalizedUrl)
+        || (distribution.string(normalizedUrl) && (options_hasHttpProtocolWithoutSlashes(normalizedUrl)
+            || options_startsWithSchemeRelativeSeparators(normalizedUrl)
+            || (options.enableUnixSockets && options_hasUnixProtocolWithoutSlashes(normalizedUrl))));
+    if (isDisallowed) {
+        throw new Error('The `url` option must be relative when `allowAbsoluteUrls` is false and `prefixUrl` is set');
+    }
+};
+const options_assertUrlHasSameOriginAsPrefixUrlIfNeeded = (options, url) => {
+    if (!options.prefixUrl || options.allowAbsoluteUrls) {
+        return;
+    }
+    let prefixUrl;
+    try {
+        prefixUrl = new URL(options.prefixUrl);
+    }
+    catch {
+        return;
+    }
+    normalizeUnixSocketUrl(prefixUrl);
+    if (options_isSameOrigin(prefixUrl, url)) {
+        return;
+    }
+    throw new Error('The `url` option must stay on the same origin as `prefixUrl` when `allowAbsoluteUrls` is false');
+};
+const options_getUrlPrefixBoundary = (options) => ({
+    url: options.url instanceof URL ? new URL(options.url) : undefined,
+    prefixUrl: options.prefixUrl,
+    allowAbsoluteUrls: options.allowAbsoluteUrls,
+});
+const options_hasUrlOrPrefixUrlBoundaryChanged = (options, currentUrl, previous) => (currentUrl.href !== previous.url?.href
+    || options.prefixUrl !== previous.prefixUrl
+    || options.allowAbsoluteUrls !== previous.allowAbsoluteUrls);
+function options_applyUrlOverride(options, url, { username, password, baseUrl } = {}) {
+    options_assertRelativeUrlIfNeeded(options, url);
+    if (distribution.string(url) && options.url) {
+        const resolvedUrl = new URL(url, baseUrl ?? options.url);
+        url = resolvedUrl.href;
+    }
+    if (options.allowAbsoluteUrls) {
+        options.prefixUrl = '';
+        options.url = url;
+    }
+    else {
+        const { allowAbsoluteUrls } = options;
+        try {
+            options.allowAbsoluteUrls = true;
+            options.url = url;
+        }
+        finally {
+            options.allowAbsoluteUrls = allowAbsoluteUrls;
+        }
+    }
+    if (username !== undefined) {
+        options.username = username;
+    }
+    if (password !== undefined) {
+        options.password = password;
+    }
+    return options.url;
+}
+function options_assertValidHeaderName(name) {
+    if (name.startsWith(':')) {
+        throw new TypeError(`HTTP/2 pseudo-headers are not supported in \`options.headers\`: ${name}`);
+    }
+    // Assigning it would re-prototype the live headers object instead of adding a header.
+    if (name === '__proto__') {
+        throw new TypeError('The `__proto__` header name is not supported in `options.headers`');
+    }
+}
+/**
+Safely assign own properties from source to target, skipping `__proto__` to prevent prototype pollution from JSON.parse'd input.
+*/
+function options_safeObjectAssign(target, source) {
+    for (const [key, value] of Object.entries(source)) {
+        if (key === '__proto__') {
+            continue;
+        }
+        Reflect.set(target, key, value);
+    }
+}
+// `__proto__` is skipped like in `safeObjectAssign`, which never assigns it.
+function assertKnownKeys(value, knownOptions, createError) {
+    for (const key of Object.keys(value)) {
+        if (key === '__proto__') {
+            continue;
+        }
+        if (!Object.hasOwn(knownOptions, key)) {
+            throw createError(key);
+        }
+    }
+}
+const options_isToughCookieJar = (cookieJar) => cookieJar.setCookie.length === 4 && cookieJar.getCookieString.length === 0;
 function options_validateSearchParameters(searchParameters) {
-    // eslint-disable-next-line guard-for-in
-    for (const key in searchParameters) {
-        const value = searchParameters[key];
-        core_options_assertAny(`searchParams.${key}`, [is_distribution.string, is_distribution.number, is_distribution.boolean, is_distribution.null, is_distribution.undefined], value);
+    for (const [key, value] of Object.entries(searchParameters)) {
+        if (key === '__proto__') {
+            continue;
+        }
+        core_options_assertAny(`searchParams.${key}`, [distribution.string, distribution.number, distribution.boolean, distribution.null, distribution.undefined], value);
     }
 }
 const options_globalCache = new Map();
+const dnsCacheLookups = new WeakMap();
+const adaptedDnsLookups = new WeakMap();
 let options_globalDnsCache;
 const options_getGlobalDnsCache = () => {
-    if (options_globalDnsCache) {
-        return options_globalDnsCache;
-    }
-    options_globalDnsCache = new CacheableLookup();
+    options_globalDnsCache ??= new DnsCache();
     return options_globalDnsCache;
+};
+// Node asks a lookup for every address when it selects a family itself, so a lookup written
+// against the documented single-result shape has to be adapted.
+const getAdaptedLookup = (lookup) => {
+    let adapted = adaptedDnsLookups.get(lookup);
+    if (!adapted) {
+        adapted = (hostname, options, callback) => {
+            lookup(hostname, options, (error, address, family) => {
+                if (error) {
+                    callback(error, address, family);
+                    return;
+                }
+                callback(null, options.all && !Array.isArray(address) ? [{ address, family: family }] : address, family);
+            });
+        };
+        adaptedDnsLookups.set(lookup, adapted);
+    }
+    return adapted;
+};
+const getDnsCacheLookup = (cache) => {
+    let lookup = dnsCacheLookups.get(cache);
+    if (!lookup) {
+        // Preserve the cache receiver and stable lookup identity for HTTP/2 session reuse.
+        lookup = getAdaptedLookup((hostname, options, callback) => {
+            cache.lookup(hostname, options, callback);
+        });
+        dnsCacheLookups.set(cache, lookup);
+    }
+    return lookup;
 };
 // Detects and wraps QuickLRU v7+ instances to make them compatible with the StorageAdapter interface
 const options_wrapQuickLruIfNeeded = (value) => {
@@ -178896,11 +180068,13 @@ const options_defaultInternals = {
     maxRedirects: 10,
     cache: undefined,
     throwHttpErrors: true,
-    username: '',
-    password: '',
+    // Missing pending credentials preserve URL userinfo; empty strings explicitly clear it.
+    username: undefined,
+    password: undefined,
     http2: false,
     allowGetBody: false,
-    copyPipedHeaders: true,
+    allowAbsoluteUrls: true,
+    copyPipedHeaders: false,
     headers: {
         'user-agent': 'got (https://github.com/sindresorhus/got)',
     },
@@ -178917,6 +180091,7 @@ const options_defaultInternals = {
             'DELETE',
             'OPTIONS',
             'TRACE',
+            'QUERY',
         ],
         statusCodes: [
             408,
@@ -178942,10 +180117,9 @@ const options_defaultInternals = {
         ],
         maxRetryAfter: undefined,
         calculateDelay: ({ computedValue }) => computedValue,
-        backoffLimit: Number.POSITIVE_INFINITY,
+        backoffLimit: Infinity,
         noise: 100,
-        // TODO: Change default to `true` in the next major version to fix https://github.com/sindresorhus/got/issues/2243
-        enforceRetryRules: false,
+        enforceRetryRules: true,
     },
     localAddress: undefined,
     method: 'GET',
@@ -178987,7 +180161,10 @@ const options_defaultInternals = {
             if (response.request.options.responseType === 'json') {
                 return response.body;
             }
-            return JSON.parse(response.body);
+            const body = response.request.options.responseType === 'buffer'
+                ? response_decodeUint8Array(response.body, response.request.options.encoding)
+                : response.body;
+            return response.request.options.parseJson(body);
         },
         paginate({ response }) {
             const rawLinkHeader = response.headers.link;
@@ -178995,17 +180172,28 @@ const options_defaultInternals = {
                 return false;
             }
             const parsed = parse_link_header_parseLinkHeader(rawLinkHeader);
-            const next = parsed.find(entry => entry.parameters.rel === 'next' || entry.parameters.rel === '"next"');
+            // The `rel` parameter is a space-separated list of relation types compared case-insensitively. See https://www.rfc-editor.org/rfc/rfc8288#section-3.3
+            // Ignore links with an anchor instead of changing their context (RFC 8288, section 3.2).
+            const next = parsed.find(entry => {
+                if (Object.hasOwn(entry.parameters, 'anchor')) {
+                    return false;
+                }
+                let relation = entry.parameters.rel;
+                if (relation?.startsWith('"') && relation.endsWith('"')) {
+                    relation = relation.slice(1, -1).replaceAll(/\\(?<character>.)/gv, '$<character>');
+                }
+                return relation?.toLowerCase().split(/\s+/v).includes('next');
+            });
             if (next) {
                 return {
-                    url: new URL(next.reference, response.url),
+                    url: next.reference,
                 };
             }
             return false;
         },
         filter: () => true,
         shouldContinue: () => true,
-        countLimit: Number.POSITIVE_INFINITY,
+        countLimit: Infinity,
         backoff: 0,
         requestLimit: 10_000,
         stackAllItems: false,
@@ -179014,17 +180202,28 @@ const options_defaultInternals = {
     maxHeaderSize: undefined,
     signal: undefined,
     enableUnixSockets: false,
-    strictContentLength: false,
+    strictContentLength: true,
 };
+const cloneHeaderValue = (value) => {
+    if (Array.isArray(value)) {
+        return [...value];
+    }
+    return typeof value === 'number' ? String(value) : value;
+};
+// `__proto__` is skipped so a `JSON.parse`d headers object cannot become a request header.
+const cloneHeaders = (headers) => Object.fromEntries(Object.entries(headers).filter(([name]) => name !== '__proto__').map(([name, value]) => [name, cloneHeaderValue(value)]));
+// TLS option lists and key/PFX descriptors must not be shared between requests.
+const cloneHttps = (https) => Object.fromEntries(Object.entries(https).map(([key, value]) => [key, Array.isArray(value) ? value.map(item => distribution.plainObject(item) ? { ...item } : item) : value]));
 const options_cloneInternals = (internals) => {
     const { hooks, retry } = internals;
     const result = {
         ...internals,
+        url: internals.url ? new URL(internals.url) : undefined,
         context: { ...internals.context },
         cacheOptions: { ...internals.cacheOptions },
-        https: { ...internals.https },
+        https: cloneHttps(internals.https),
         agent: { ...internals.agent },
-        headers: { ...internals.headers },
+        headers: cloneHeaders(internals.headers),
         retry: {
             ...retry,
             errorCodes: [...retry.errorCodes],
@@ -179032,104 +180231,119 @@ const options_cloneInternals = (internals) => {
             statusCodes: [...retry.statusCodes],
         },
         timeout: { ...internals.timeout },
-        hooks: {
-            init: [...hooks.init],
-            beforeRequest: [...hooks.beforeRequest],
-            beforeError: [...hooks.beforeError],
-            beforeRedirect: [...hooks.beforeRedirect],
-            beforeRetry: [...hooks.beforeRetry],
-            beforeCache: [...hooks.beforeCache],
-            afterResponse: [...hooks.afterResponse],
-        },
+        hooks: Object.fromEntries(Object.entries(hooks).map(([event, handlers]) => [event, [...handlers]])),
         searchParams: internals.searchParams ? new URLSearchParams(internals.searchParams) : undefined,
         pagination: { ...internals.pagination },
     };
     return result;
 };
-const options_cloneRaw = (raw) => {
-    const { hooks, retry } = raw;
+const cloneRawOptions = (raw) => {
+    // Capture getters once so nested cloning uses one coherent options snapshot.
     const result = { ...raw };
-    if (is_distribution.object(raw.context)) {
-        result.context = { ...raw.context };
-    }
-    if (is_distribution.object(raw.cacheOptions)) {
-        result.cacheOptions = { ...raw.cacheOptions };
-    }
-    if (is_distribution.object(raw.https)) {
-        result.https = { ...raw.https };
-    }
-    if (is_distribution.object(raw.cacheOptions)) {
-        result.cacheOptions = { ...result.cacheOptions };
-    }
-    if (is_distribution.object(raw.agent)) {
-        result.agent = { ...raw.agent };
-    }
-    if (is_distribution.object(raw.headers)) {
-        result.headers = { ...raw.headers };
-    }
-    if (is_distribution.object(retry)) {
-        result.retry = { ...retry };
-        if (is_distribution.array(retry.errorCodes)) {
-            result.retry.errorCodes = [...retry.errorCodes];
+    // Nested option groups and separately inspected follow-up controls also support non-enumerable own properties.
+    for (const key of ['https', 'context', 'cacheOptions', 'agent', 'timeout', 'pagination', 'headers', 'retry', 'hooks', 'searchParams', 'url', 'preserveHooks']) {
+        if (Object.hasOwn(result, key) || !Object.hasOwn(raw, key)) {
+            continue;
         }
-        if (is_distribution.array(retry.methods)) {
-            result.retry.methods = [...retry.methods];
-        }
-        if (is_distribution.array(retry.statusCodes)) {
-            result.retry.statusCodes = [...retry.statusCodes];
+        const value = raw[key];
+        if (key === 'url' || key === 'preserveHooks' || distribution.object(value) || (key === 'searchParams' && value)) {
+            Reflect.set(result, key, value);
         }
     }
-    if (is_distribution.object(raw.timeout)) {
-        result.timeout = { ...raw.timeout };
+    // The result is a copy that is meant to be filled in, so assigning onto it is the point.
+    if (Object.hasOwn(result, 'https') && distribution.object(result.https)) {
+        result.https = cloneHttps(result.https);
     }
-    if (is_distribution.object(hooks)) {
-        result.hooks = {
-            ...hooks,
-        };
-        if (is_distribution.array(hooks.init)) {
-            result.hooks.init = [...hooks.init];
-        }
-        if (is_distribution.array(hooks.beforeRequest)) {
-            result.hooks.beforeRequest = [...hooks.beforeRequest];
-        }
-        if (is_distribution.array(hooks.beforeError)) {
-            result.hooks.beforeError = [...hooks.beforeError];
-        }
-        if (is_distribution.array(hooks.beforeRedirect)) {
-            result.hooks.beforeRedirect = [...hooks.beforeRedirect];
-        }
-        if (is_distribution.array(hooks.beforeRetry)) {
-            result.hooks.beforeRetry = [...hooks.beforeRetry];
-        }
-        if (is_distribution.array(hooks.beforeCache)) {
-            result.hooks.beforeCache = [...hooks.beforeCache];
-        }
-        if (is_distribution.array(hooks.afterResponse)) {
-            result.hooks.afterResponse = [...hooks.afterResponse];
+    for (const key of ['context', 'cacheOptions', 'agent', 'timeout', 'pagination']) {
+        if (Object.hasOwn(result, key) && distribution.object(result[key])) {
+            result[key] = { ...result[key] };
         }
     }
-    if (raw.searchParams) {
-        if (is_distribution.string(raw.searchParams)) {
-            result.searchParams = raw.searchParams;
-        }
-        else if (raw.searchParams instanceof URLSearchParams) {
-            result.searchParams = new URLSearchParams(raw.searchParams);
-        }
-        else if (is_distribution.object(raw.searchParams)) {
-            result.searchParams = { ...raw.searchParams };
+    if (Object.hasOwn(result, 'headers') && distribution.object(result.headers)) {
+        result.headers = cloneHeaders(result.headers);
+    }
+    if (Object.hasOwn(result, 'retry') && distribution.object(result.retry)) {
+        const sourceRetry = result.retry;
+        const retry = { ...sourceRetry };
+        result.retry = retry;
+        for (const key of ['errorCodes', 'methods', 'statusCodes']) {
+            const value = Object.hasOwn(retry, key) ? retry[key] : sourceRetry[key];
+            if (distribution.array(value)) {
+                Reflect.set(retry, key, [...value]);
+            }
         }
     }
-    if (is_distribution.object(raw.pagination)) {
-        result.pagination = { ...raw.pagination };
+    if (Object.hasOwn(result, 'hooks') && distribution.object(result.hooks)) {
+        const sourceHooks = result.hooks;
+        const hooks = { ...sourceHooks };
+        result.hooks = hooks;
+        for (const event of Object.keys(options_defaultInternals.hooks)) {
+            const handlers = Object.hasOwn(hooks, event) ? hooks[event] : sourceHooks[event];
+            if (distribution.array(handlers)) {
+                // Reflect.set retains the hook-name correlation that a union index cannot express.
+                Reflect.set(hooks, event, [...handlers]);
+            }
+        }
+    }
+    const { searchParams } = result;
+    if (Object.hasOwn(result, 'searchParams') && searchParams) {
+        if (distribution.string(searchParams)) {
+            result.searchParams = searchParams;
+        }
+        else if (searchParams instanceof URLSearchParams) {
+            result.searchParams = new URLSearchParams(searchParams);
+        }
+        else {
+            // A `URL`, `Map` or `Set` is an object without enumerable own keys, so it has to be
+            // rejected before the spread turns it into an empty object.
+            core_options_assertPlainObject('searchParams', searchParams);
+            result.searchParams = { ...searchParams };
+        }
     }
     return result;
 };
-const options_getHttp2TimeoutOption = (internals) => {
-    const delays = [internals.timeout.socket, internals.timeout.connect, internals.timeout.lookup, internals.timeout.request, internals.timeout.secureConnect].filter(delay => typeof delay === 'number');
-    if (delays.length > 0) {
-        return Math.min(...delays);
+// The HTTP/2 client uses one timer for these phases, so the smallest value decides both when
+// it fires and which phase the resulting error reports. Delays Node.js cannot arm mean no
+// constraint and are excluded instead of winning the minimum.
+const getHttp2Timeout = (internals, url) => {
+    const hostname = url.hostname.startsWith('[') ? url.hostname.slice(1, -1) : url.hostname;
+    // IP literals and UNIX sockets have no DNS lookup phase.
+    const lookupTimeout = options_usesUnixSocket(url) || (0,external_node_net_.isIP)(hostname) !== 0 ? undefined : internals.timeout.lookup;
+    const delays = [
+        ['lookup', lookupTimeout],
+        ['connect', internals.timeout.connect],
+        ['secureConnect', internals.timeout.secureConnect],
+        ['request', internals.timeout.request],
+    ].filter((entry) => typeof entry[1] === 'number' && isArmableTimerDelay(entry[1]));
+    if (delays.length === 0) {
+        return undefined;
     }
-    return undefined;
+    let lowest = delays[0];
+    for (const entry of delays) {
+        if (entry[1] < lowest[1]) {
+            lowest = entry;
+        }
+    }
+    return { timeout: lowest[1], phase: lowest[0] };
+};
+const usesHttp2Alpn = (internals, url) => {
+    const usesCustomHttpsAgent = internals.agent.https !== undefined
+        && internals.agent.https !== false
+        && internals.createConnection === undefined;
+    return internals.http2
+        && url.protocol === 'https:'
+        && !internals.h2session
+        && !usesCustomHttpsAgent;
+};
+const options_trackReplacedHeaderMutations = (trackedStateMutations, previousHeaders, nextHeaders) => {
+    if (!trackedStateMutations) {
+        return;
+    }
+    for (const header of new Set([...Object.keys(previousHeaders), ...Object.keys(nextHeaders)])) {
+        if (previousHeaders[header] !== nextHeaders[header]) {
+            trackedStateMutations.headers.add(header);
+        }
+    }
 };
 const options_init = (options, withOptions, self) => {
     const initHooks = options.hooks?.init;
@@ -179139,20 +180353,39 @@ const options_init = (options, withOptions, self) => {
         }
     }
 };
+// Keys never merged: got.extend() internals, url (passed as first arg), control flags, security
+const options_nonMergeableKeys = new Set(['mutableDefaults', 'handlers', 'url', 'preserveHooks', 'isStream', '__proto__']);
+// Options where an explicit `undefined` resets the inherited value instead of keeping it.
+const resettableByUndefined = new Set(['searchParams', 'cookieJar']);
+// Whether the options supply a body, JSON, or form payload explicitly.
+const hasExplicitBodyOption = (options) => (Object.hasOwn(options, 'body') && options.body !== undefined)
+    || (Object.hasOwn(options, 'json') && options.json !== undefined)
+    || (Object.hasOwn(options, 'form') && options.form !== undefined);
 class options_Options {
-    _unixOptions;
-    _internals;
-    _merging = false;
-    _init;
+    #internals;
+    #headersProxy;
+    #merging = false;
+    #init;
+    #explicitHeaders;
+    #trackedStateMutations;
     constructor(input, options, defaults) {
-        core_options_assertAny('input', [is_distribution.string, is_distribution.urlInstance, is_distribution.object, is_distribution.undefined], input);
-        core_options_assertAny('options', [is_distribution.object, is_distribution.undefined], options);
-        core_options_assertAny('defaults', [is_distribution.object, is_distribution.undefined], defaults);
+        core_options_assertAny('input', [distribution.string, distribution.urlInstance, distribution.object, distribution.undefined], input);
+        core_options_assertAny('options', [distribution.object, distribution.undefined], options);
+        core_options_assertAny('defaults', [distribution.object, distribution.undefined], defaults);
         if (input instanceof options_Options || options instanceof options_Options) {
             throw new TypeError('The defaults must be passed as the third argument');
         }
-        this._internals = options_cloneInternals(defaults?._internals ?? defaults ?? options_defaultInternals);
-        this._init = [...(defaults?._init ?? [])];
+        if (defaults) {
+            this.#internals = options_cloneInternals(defaults.#internals);
+            this.#init = [...defaults.#init];
+            this.#explicitHeaders = new Set(defaults.#explicitHeaders);
+        }
+        else {
+            this.#internals = options_cloneInternals(options_defaultInternals);
+            this.#init = [];
+            this.#explicitHeaders = new Set();
+        }
+        this.#headersProxy = this.#createHeadersProxy();
         // This rule allows `finally` to be considered more important.
         // Meaning no matter the error thrown in the `try` block,
         // if `finally` throws then the `finally` error will be thrown.
@@ -179161,9 +180394,14 @@ class options_Options {
         // would get merged. Instead we set the `searchParams` first, then
         // `url.searchParams` is overwritten as expected.
         //
-        /* eslint-disable no-unsafe-finally */
+        /* eslint-disable no-unsafe-finally -- `finally` is used intentionally here to ensure `url` is always set last, overwriting any merged searchParams */
         try {
-            if (is_distribution.plainObject(input)) {
+            if (distribution.plainObject(input)) {
+                // The plain object carries the url, so one in the second argument would be
+                // silently ignored, the same conflict the string input reports.
+                if (options?.url !== undefined) {
+                    throw new TypeError('The `url` option is mutually exclusive with the `input` argument');
+                }
                 try {
                     this.merge(input);
                     this.merge(options);
@@ -179192,8 +180430,9 @@ class options_Options {
             }
         }
         catch (error) {
-            error.options = this;
-            throw error;
+            const optionsError = errors_normalizeError(error);
+            optionsError.options = this;
+            throw optionsError;
         }
         /* eslint-enable no-unsafe-finally */
     }
@@ -179201,44 +180440,35 @@ class options_Options {
         if (!options) {
             return;
         }
+        // Reject before init hooks or mutation tracking can change an immutable target.
+        if (Object.isFrozen(this.#internals)) {
+            throw new TypeError('Cannot merge options into a frozen instance');
+        }
         if (options instanceof options_Options) {
-            // Create a copy of the _init array to avoid infinite loop
+            // Create a copy of the #init array to avoid infinite loop
             // when merging an Options instance with itself
-            const initArray = [...options._init];
+            const initArray = [...options.#init];
             for (const init of initArray) {
                 this.merge(init);
             }
             return;
         }
-        options = options_cloneRaw(options);
+        options = cloneRawOptions(options);
         options_init(this, options, this);
         options_init(options, options, this);
-        this._merging = true;
-        // Always merge `isStream` first
-        if ('isStream' in options) {
-            this.isStream = options.isStream;
-        }
+        this.#merging = true;
         try {
             let push = false;
-            for (const key in options) {
-                // `got.extend()` options
-                if (key === 'mutableDefaults' || key === 'handlers') {
+            for (const key of Object.keys(options)) {
+                if (options_nonMergeableKeys.has(key)) {
                     continue;
                 }
-                // Never merge `url`
-                if (key === 'url') {
-                    continue;
-                }
-                // Never merge `preserveHooks` - it's a control flag, not a persistent option
-                if (key === 'preserveHooks') {
-                    continue;
-                }
-                if (!(key in this)) {
+                if (!optionNames.has(key)) {
                     throw new Error(`Unexpected option: ${key}`);
                 }
                 // @ts-expect-error Type 'unknown' is not assignable to type 'never'.
                 const value = options[key];
-                if (value === undefined) {
+                if (value === undefined && !resettableByUndefined.has(key)) {
                     continue;
                 }
                 // @ts-expect-error Type 'unknown' is not assignable to type 'never'.
@@ -179246,30 +180476,49 @@ class options_Options {
                 push = true;
             }
             if (push) {
-                this._init.push(options);
+                this.#init.push(options);
             }
         }
         finally {
-            this._merging = false;
+            this.#merging = false;
         }
     }
     /**
     Custom request function.
-    The main purpose of this is to [support HTTP2 using a wrapper](https://github.com/szmarczak/http2-wrapper).
 
-    @default http.request | https.request
+    Returning `undefined` (or resolving to `undefined`) will fall back to Got's native request implementation.
+
+    An asynchronous function that returns a `ClientRequest` must resolve before its `response` event. If the function waits for a response, return the `IncomingMessage` instead and do not also invoke the supplied response callback. Responses returned directly bypass Got's cache storage.
+
+    @default Got's built-in HTTP/1.1 or HTTP/2 request implementation
+
+    @example
+    ```
+    import https from 'node:https';
+    import {once} from 'node:events';
+    import got from 'got';
+
+    await got('https://example.com', {
+        async request(url, options) {
+            const request = https.get(url, options);
+            const [response] = await once(request, 'response');
+            return response;
+        }
+    });
+    ```
     */
     get request() {
-        return this._internals.request;
+        return this.#internals.request;
     }
     set request(value) {
-        core_options_assertAny('request', [is_distribution.function, is_distribution.undefined], value);
-        this._internals.request = value;
+        core_options_assertAny('request', [distribution.function, distribution.undefined], value);
+        this.#internals.request = value;
     }
     /**
-    An object representing `http`, `https` and `http2` keys for [`http.Agent`](https://nodejs.org/api/http.html#http_class_http_agent), [`https.Agent`](https://nodejs.org/api/https.html#https_class_https_agent) and [`http2wrapper.Agent`](https://github.com/szmarczak/http2-wrapper#new-http2agentoptions) instance.
+    An object representing `http`, `https` and `http2` keys for [`http.Agent`](https://nodejs.org/api/http.html#http_class_http_agent), [`https.Agent`](https://nodejs.org/api/https.html#https_class_https_agent), and Got's internal HTTP/2 session pool.
     This is necessary because a request to one protocol might redirect to another.
     In such a scenario, Got will switch over to the right protocol agent for you.
+    When `http2` is enabled, a custom `agent.https` instance makes Got use the native HTTP/1.1 request path because Got's built-in HTTP/2 session pool does not support custom HTTPS agents.
 
     If a key is not present, it will default to a global agent.
 
@@ -179289,47 +180538,49 @@ class options_Options {
     ```
     */
     get agent() {
-        return this._internals.agent;
+        return this.#internals.agent;
     }
     set agent(value) {
         core_options_assertPlainObject('agent', value);
-        // eslint-disable-next-line guard-for-in
-        for (const key in value) {
-            if (!(key in this._internals.agent)) {
+        for (const key of Object.keys(value)) {
+            if (key === '__proto__') {
+                continue;
+            }
+            if (!Object.hasOwn(options_defaultInternals.agent, key)) {
                 throw new TypeError(`Unexpected agent option: ${key}`);
             }
-            // @ts-expect-error - No idea why `value[key]` doesn't work here.
-            core_options_assertAny(`agent.${key}`, [is_distribution.object, is_distribution.undefined, (v) => v === false], value[key]);
+            const validators = key === 'http2'
+                ? [distribution.undefined, (v) => v === false]
+                : [distribution.object, distribution.undefined, (v) => v === false];
+            core_options_assertAny(`agent.${key}`, validators, value[key]);
         }
-        if (this._merging) {
-            Object.assign(this._internals.agent, value);
-        }
-        else {
-            this._internals.agent = { ...value };
-        }
+        this.#mergeOrReplace('agent', value);
     }
     get h2session() {
-        return this._internals.h2session;
+        return this.#internals.h2session;
     }
     set h2session(value) {
-        this._internals.h2session = value;
+        core_options_assertAny('h2session', [distribution.object, distribution.undefined], value);
+        this.#internals.h2session = value;
     }
     /**
     Decompress the response automatically.
 
     This will set the `accept-encoding` header to `gzip, deflate, br` unless you set it yourself.
 
-    If this is disabled, a compressed response is returned as a `Buffer`.
+    If this is disabled, a compressed response is returned as a `Uint8Array`.
     This may be useful if you want to handle decompression yourself or stream the raw compressed data.
+
+    When decoding, `identity` and empty list elements are ignored. Unsupported codings are not decoded; a list with more than five codings throws a `RequestError` to prevent resource exhaustion. The error's `response` has no `body` or `rawBody`.
 
     @default true
     */
     get decompress() {
-        return this._internals.decompress;
+        return this.#internals.decompress;
     }
     set decompress(value) {
-        distribution_assert.boolean(value);
-        this._internals.decompress = value;
+        assert.boolean(value);
+        this.#internals.decompress = value;
     }
     /**
     Milliseconds to wait for the server to end the response before aborting the request with `got.TimeoutError` error (a.k.a. `request` property).
@@ -179349,31 +180600,29 @@ class options_Options {
     get timeout() {
         // We always return `Delays` here.
         // It has to be `Delays | number`, otherwise TypeScript will error because the getter and the setter have incompatible types.
-        return this._internals.timeout;
+        return this.#internals.timeout;
     }
     set timeout(value) {
         core_options_assertPlainObject('timeout', value);
-        // eslint-disable-next-line guard-for-in
-        for (const key in value) {
-            if (!(key in this._internals.timeout)) {
+        for (const key of Object.keys(value)) {
+            if (key === '__proto__') {
+                continue;
+            }
+            if (!Object.hasOwn(options_defaultInternals.timeout, key)) {
                 throw new Error(`Unexpected timeout option: ${key}`);
             }
-            // @ts-expect-error - No idea why `value[key]` doesn't work here.
-            core_options_assertAny(`timeout.${key}`, [is_distribution.number, is_distribution.undefined], value[key]);
+            core_options_assertAny(`timeout.${key}`, [distribution.number, distribution.undefined], value[key]);
         }
-        if (this._merging) {
-            Object.assign(this._internals.timeout, value);
-        }
-        else {
-            this._internals.timeout = { ...value };
-        }
+        this.#mergeOrReplace('timeout', value);
     }
     /**
-    When specified, `prefixUrl` will be prepended to `url`.
-    The prefix can be any valid URL, either relative or absolute.
+    When specified, `prefixUrl` will be prepended to relative string `url` input.
+    The prefix must be an absolute URL, since Got has no base to resolve it against. It must not contain a query string or a fragment.
     A trailing slash `/` is optional - one will be added automatically.
 
-    __Note__: `prefixUrl` will be ignored if the `url` argument is a URL instance.
+    __Note__: Absolute string URLs and URL instances bypass `prefixUrl` by default. Other instance defaults, including headers, still apply. For untrusted URLs, set `allowAbsoluteUrls` to `false`.
+
+    __Note__: Got cannot know which custom headers are sensitive. If you use headers like `x-api-key`, only pass trusted URLs or use `allowAbsoluteUrls: false`.
 
     __Note__: Leading slashes in `input` are disallowed when using this option to enforce consistency and avoid confusion.
     For example, when the prefix URL is `https://example.com/foo` and the input is `/bar`, there's ambiguity whether the resulting URL would become `https://example.com/foo/bar` or `https://example.com/bar`.
@@ -179408,25 +180657,69 @@ class options_Options {
     ```
     */
     get prefixUrl() {
-        // We always return `string` here.
-        // It has to be `string | URL`, otherwise TypeScript will error because the getter and the setter have incompatible types.
-        return this._internals.prefixUrl;
+        // The stored prefix is always a string.
+        // The setter accepts URL inputs and normalizes them before storage.
+        return this.#internals.prefixUrl;
     }
     set prefixUrl(value) {
-        core_options_assertAny('prefixUrl', [is_distribution.string, is_distribution.urlInstance], value);
+        core_options_assertAny('prefixUrl', [distribution.string, distribution.urlInstance], value);
+        if (Object.isFrozen(this.#internals)) {
+            throw new TypeError('Cannot assign to read only option `prefixUrl`');
+        }
         if (value === '') {
-            this._internals.prefixUrl = '';
+            this.#internals.prefixUrl = '';
             return;
         }
         value = value.toString();
+        const normalizedValue = options_stripLeadingC0ControlOrSpace(options_removeAsciiTabOrNewline(value));
+        if (options_hasProtocolSlashes(normalizedValue) || options_hasUnixProtocolWithoutSlashes(normalizedValue)) {
+            // The prefix is concatenated with the path, so a query or a fragment would swallow it.
+            // A scheme-relative prefix has no base to parse against and fails at request time.
+            const prefix = new URL(value);
+            // The search and hash getters omit bare delimiters, but those still swallow the path.
+            if (prefix.href.includes('?') || prefix.href.includes('#')) {
+                throw new TypeError('The `prefixUrl` option must not contain a query string or a fragment');
+            }
+        }
         if (!value.endsWith('/')) {
             value += '/';
         }
-        if (this._internals.prefixUrl && this._internals.url) {
-            const { href } = this._internals.url;
-            this._internals.url.href = value + href.slice(this._internals.prefixUrl.length);
+        if (this.#internals.prefixUrl && this.#internals.url) {
+            const { url } = this.#internals;
+            const previousUrl = new URL(url);
+            const { username, password } = url;
+            const urlWithoutCredentials = new URL(url);
+            urlWithoutCredentials.username = '';
+            urlWithoutCredentials.password = '';
+            let prefixUrlWithoutCredentials = this.#internals.prefixUrl;
+            let hasNewPrefixCredentials = false;
+            if (core_options_isAbsoluteUrl(normalizedValue) || options_hasUnixProtocolWithoutSlashes(normalizedValue)) {
+                const nextPrefixUrl = new URL(value);
+                hasNewPrefixCredentials = nextPrefixUrl.username !== '' || nextPrefixUrl.password !== '';
+            }
+            const normalizedPrefixUrl = options_stripLeadingC0ControlOrSpace(options_removeAsciiTabOrNewline(prefixUrlWithoutCredentials));
+            if (core_options_isAbsoluteUrl(normalizedPrefixUrl) || options_hasUnixProtocolWithoutSlashes(normalizedPrefixUrl)) {
+                const prefixUrl = new URL(this.#internals.prefixUrl);
+                normalizeUnixSocketUrl(prefixUrl);
+                prefixUrl.username = '';
+                prefixUrl.password = '';
+                prefixUrlWithoutCredentials = prefixUrl.href;
+            }
+            if (!urlWithoutCredentials.href.startsWith(prefixUrlWithoutCredentials)) {
+                throw new Error('The `url` option must include the `prefixUrl` option');
+            }
+            url.href = value + urlWithoutCredentials.href.slice(prefixUrlWithoutCredentials.length);
+            normalizeUnixSocketUrl(url);
+            const isSameOriginUrl = options_isSameOrigin(previousUrl, url);
+            if (username && !url.username && isSameOriginUrl && !hasNewPrefixCredentials) {
+                url.username = username;
+            }
+            if (password && !url.password && isSameOriginUrl && !hasNewPrefixCredentials) {
+                url.password = password;
+            }
         }
-        this._internals.prefixUrl = value;
+        this.#internals.prefixUrl = value;
+        this.#trackedStateMutations?.options.add('prefixUrl');
     }
     /**
     __Note #1__: The `body` option cannot be used with the `json` or `form` option.
@@ -179437,7 +180730,7 @@ class options_Options {
 
     __Note #4__: This option is not enumerable and will not be merged with the instance defaults.
 
-    The `content-length` header will be automatically set if `body` is a `string` / `Buffer` / typed array ([`Uint8Array`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array), etc.) / [`FormData`](https://developer.mozilla.org/en-US/docs/Web/API/FormData) / [`form-data` instance](https://github.com/form-data/form-data), and `content-length` and `transfer-encoding` are not manually set in `options.headers`.
+    The `content-length` header will be automatically set if `body` is a `string` or an `ArrayBufferView` (including `Uint8Array`, other typed arrays, and `DataView`), and `content-length` and `transfer-encoding` are not manually set in `options.headers`.
 
     Since Got 12, the `content-length` is not automatically set when `body` is a `fs.createReadStream`.
 
@@ -179459,18 +180752,19 @@ class options_Options {
     ```
     */
     get body() {
-        return this._internals.body;
+        return this.#internals.body;
     }
     set body(value) {
-        core_options_assertAny('body', [is_distribution.string, is_distribution.buffer, is_distribution.nodeStream, is_distribution.generator, is_distribution.asyncGenerator, is_distribution.iterable, is_distribution.asyncIterable, lib_isFormData, is_distribution.typedArray, is_distribution.undefined], value);
-        if (is_distribution.nodeStream(value)) {
-            distribution_assert.truthy(value.readable);
+        core_options_assertAny('body', [distribution.string, distribution.buffer, distribution.nodeStream, distribution.generator, distribution.asyncGenerator, distribution.iterable, distribution.asyncIterable, ArrayBuffer.isView, distribution.undefined], value);
+        if (distribution.nodeStream(value)) {
+            assert.truthy(value.readable);
         }
         if (value !== undefined) {
-            distribution_assert.undefined(this._internals.form);
-            distribution_assert.undefined(this._internals.json);
+            assert.undefined(this.#internals.form);
+            assert.undefined(this.#internals.json);
         }
-        this._internals.body = value;
+        this.#internals.body = value;
+        this.#trackedStateMutations?.options.add('body');
     }
     /**
     The form body is converted to a query string using [`(new URLSearchParams(object)).toString()`](https://nodejs.org/api/url.html#url_constructor_new_urlsearchparams_obj).
@@ -179482,15 +180776,16 @@ class options_Options {
     __Note #2__: This option is not enumerable and will not be merged with the instance defaults.
     */
     get form() {
-        return this._internals.form;
+        return this.#internals.form;
     }
     set form(value) {
-        core_options_assertAny('form', [is_distribution.plainObject, is_distribution.undefined], value);
+        core_options_assertAny('form', [distribution.plainObject, distribution.undefined], value);
         if (value !== undefined) {
-            distribution_assert.undefined(this._internals.body);
-            distribution_assert.undefined(this._internals.json);
+            assert.undefined(this.#internals.body);
+            assert.undefined(this.#internals.json);
         }
-        this._internals.form = value;
+        this.#internals.form = value;
+        this.#trackedStateMutations?.options.add('form');
     }
     /**
     JSON request body. If the `content-type` header is not set, it will be set to `application/json`.
@@ -179502,17 +180797,20 @@ class options_Options {
     __Note #2__: This option is not enumerable and will not be merged with the instance defaults.
     */
     get json() {
-        return this._internals.json;
+        return this.#internals.json;
     }
     set json(value) {
         if (value !== undefined) {
-            distribution_assert.undefined(this._internals.body);
-            distribution_assert.undefined(this._internals.form);
+            assert.undefined(this.#internals.body);
+            assert.undefined(this.#internals.form);
         }
-        this._internals.json = value;
+        this.#internals.json = value;
+        this.#trackedStateMutations?.options.add('json');
     }
     /**
-    The URL to request, as a string, a [`https.request` options object](https://nodejs.org/api/https.html#https_https_request_options_callback), or a [WHATWG `URL`](https://nodejs.org/api/url.html#url_class_url).
+    The URL to request, as a string or a [WHATWG `URL`](https://nodejs.org/api/url.html#url_class_url).
+
+    Pass it as the first argument to `got(url, options)`. Setting `url` inside an options object is not supported.
 
     Properties from `options` will override properties in the parsed `url`.
 
@@ -179530,63 +180828,59 @@ class options_Options {
     ```
     */
     get url() {
-        return this._internals.url;
+        const { url } = this.#internals;
+        // A frozen instance must not expose a writable URL internal slot.
+        return url !== undefined && Object.isFrozen(this.#internals) ? new URL(url) : url;
     }
     set url(value) {
-        core_options_assertAny('url', [is_distribution.string, is_distribution.urlInstance, is_distribution.undefined], value);
+        core_options_assertAny('url', [distribution.string, distribution.urlInstance, distribution.undefined], value);
         if (value === undefined) {
-            this._internals.url = undefined;
+            this.#internals.url = undefined;
+            this.#trackedStateMutations?.options.add('url');
             return;
         }
-        if (is_distribution.string(value) && value.startsWith('/')) {
+        if (distribution.string(value) && value.startsWith('/')) {
             throw new Error('`url` must not start with a slash');
         }
-        // Detect if URL is already absolute (has a protocol/scheme)
         const valueString = value.toString();
-        const isAbsolute = is_distribution.urlInstance(value) || /^[a-z][a-z\d+.-]*:\/\//i.test(valueString);
+        const normalizedValue = distribution.string(value) ? options_stripLeadingC0ControlOrSpace(options_removeAsciiTabOrNewline(value)) : value;
+        if (distribution.string(normalizedValue)
+            && !this.prefixUrl
+            // The URL parser strips leading C0 control characters and spaces, so the guard has
+            // to see the normalized string or whitespace would smuggle a protocol past it.
+            && options_hasHttpProtocolWithoutSlashes(normalizedValue)) {
+            throw new Error('`url` protocol must be followed by `//`');
+        }
+        // Detect if URL is already absolute.
+        const isAbsolute = core_options_isAbsoluteUrl(normalizedValue);
+        options_assertRelativeUrlIfNeeded(this, value);
         // Only concatenate prefixUrl if the URL is relative
         const urlString = isAbsolute ? valueString : `${this.prefixUrl}${valueString}`;
         const url = new URL(urlString);
-        this._internals.url = url;
-        if (url.protocol === 'unix:') {
-            url.href = `http://unix${url.pathname}${url.search}`;
+        // Validate before storing, so a rejected url never stays on the instance.
+        if (options_usesUnixSocket(url) && !this.#internals.enableUnixSockets) {
+            throw new Error('Using UNIX domain sockets but option `enableUnixSockets` is not enabled');
         }
+        normalizeUnixSocketUrl(url);
         if (url.protocol !== 'http:' && url.protocol !== 'https:') {
             const error = new Error(`Unsupported protocol: ${url.protocol}`);
             error.code = 'ERR_UNSUPPORTED_PROTOCOL';
             throw error;
         }
-        if (this._internals.username) {
-            url.username = this._internals.username;
-            this._internals.username = '';
+        this.#internals.url = url;
+        this.#trackedStateMutations?.options.add('url');
+        if (this.#internals.username !== undefined) {
+            url.username = this.#internals.username;
+            this.#internals.username = undefined;
         }
-        if (this._internals.password) {
-            url.password = this._internals.password;
-            this._internals.password = '';
+        if (this.#internals.password !== undefined) {
+            url.password = this.#internals.password;
+            this.#internals.password = undefined;
         }
-        if (this._internals.searchParams) {
-            url.search = this._internals.searchParams.toString();
-            this._internals.searchParams = undefined;
+        if (this.#internals.searchParams) {
+            url.search = this.#internals.searchParams.toString();
+            this.#internals.searchParams = undefined;
         }
-        if (url.hostname === 'unix') {
-            if (!this._internals.enableUnixSockets) {
-                throw new Error('Using UNIX domain sockets but option `enableUnixSockets` is not enabled');
-            }
-            const matches = /(?<socketPath>.+?):(?<path>.+)/.exec(`${url.pathname}${url.search}`);
-            if (matches?.groups) {
-                const { socketPath, path } = matches.groups;
-                this._unixOptions = {
-                    socketPath,
-                    path,
-                    host: '',
-                };
-            }
-            else {
-                this._unixOptions = undefined;
-            }
-            return;
-        }
-        this._unixOptions = undefined;
     }
     /**
     Cookie support. You don't have to care about parsing or how to store them.
@@ -179594,28 +180888,26 @@ class options_Options {
     __Note__: If you provide this option, `options.headers.cookie` will be overridden.
     */
     get cookieJar() {
-        return this._internals.cookieJar;
+        return this.#internals.cookieJar;
     }
     set cookieJar(value) {
-        core_options_assertAny('cookieJar', [is_distribution.object, is_distribution.undefined], value);
+        core_options_assertAny('cookieJar', [distribution.object, distribution.undefined], value);
         if (value === undefined) {
-            this._internals.cookieJar = undefined;
+            this.#internals.cookieJar = undefined;
             return;
         }
-        let { setCookie, getCookieString } = value;
-        distribution_assert.function(setCookie);
-        distribution_assert.function(getCookieString);
+        const { setCookie, getCookieString } = value;
+        assert.function(setCookie);
+        assert.function(getCookieString);
         /* istanbul ignore next: Horrible `tough-cookie` v3 check */
-        if (setCookie.length === 4 && getCookieString.length === 0) {
-            setCookie = (0,external_node_util_.promisify)(setCookie.bind(value));
-            getCookieString = (0,external_node_util_.promisify)(getCookieString.bind(value));
-            this._internals.cookieJar = {
-                setCookie,
-                getCookieString: getCookieString,
+        if (options_isToughCookieJar(value)) {
+            this.#internals.cookieJar = {
+                setCookie: (0,external_node_util_.promisify)(value.setCookie.bind(value)),
+                getCookieString: (0,external_node_util_.promisify)(value.getCookieString.bind(value)),
             };
         }
         else {
-            this._internals.cookieJar = value;
+            this.#internals.cookieJar = value;
         }
     }
     /**
@@ -179637,11 +180929,11 @@ class options_Options {
     ```
     */
     get signal() {
-        return this._internals.signal;
+        return this.#internals.signal;
     }
     set signal(value) {
-        distribution_assert.object(value);
-        this._internals.signal = value;
+        core_options_assertAny('signal', [distribution.object, distribution.undefined], value);
+        this.#internals.signal = value;
     }
     /**
     Ignore invalid cookies instead of throwing an error.
@@ -179650,11 +180942,11 @@ class options_Options {
     @default false
     */
     get ignoreInvalidCookies() {
-        return this._internals.ignoreInvalidCookies;
+        return this.#internals.ignoreInvalidCookies;
     }
     set ignoreInvalidCookies(value) {
-        distribution_assert.boolean(value);
-        this._internals.ignoreInvalidCookies = value;
+        assert.boolean(value);
+        this.#internals.ignoreInvalidCookies = value;
     }
     /**
     Query string that will be added to the request URL.
@@ -179675,19 +180967,29 @@ class options_Options {
     ```
     */
     get searchParams() {
-        if (this._internals.url) {
-            return this._internals.url.searchParams;
+        if (Object.isFrozen(this.#internals)) {
+            // A frozen instance is read-only, so a copy is handed out. Writing to it is
+            // discarded instead of reaching the live parameters or the url they belong to.
+            const { url } = this.#internals;
+            return new URLSearchParams(url ? url.searchParams : this.#internals.searchParams);
         }
-        if (this._internals.searchParams === undefined) {
-            this._internals.searchParams = new URLSearchParams();
+        if (this.#internals.url) {
+            return this.#internals.url.searchParams;
         }
-        return this._internals.searchParams;
+        this.#internals.searchParams ??= new URLSearchParams();
+        return this.#internals.searchParams;
     }
     set searchParams(value) {
-        core_options_assertAny('searchParams', [is_distribution.string, is_distribution.object, is_distribution.undefined], value);
-        const url = this._internals.url;
+        core_options_assertAny('searchParams', [distribution.string, distribution.object, distribution.undefined], value);
+        // A frozen instance is read-only, and the url it holds is part of that state. Without
+        // this the assignment below would rewrite the query string of a frozen url instead of
+        // failing like every other frozen option does.
+        if (Object.isFrozen(this.#internals)) {
+            throw new TypeError('Cannot assign to read only option `searchParams`');
+        }
+        const { url } = this.#internals;
         if (value === undefined) {
-            this._internals.searchParams = undefined;
+            this.#internals.searchParams = undefined;
             if (url) {
                 url.search = '';
             }
@@ -179695,18 +180997,20 @@ class options_Options {
         }
         const searchParameters = this.searchParams;
         let updated;
-        if (is_distribution.string(value)) {
+        if (distribution.string(value) || value instanceof URLSearchParams) {
+            // A `URLSearchParams` is cloned so the caller-owned object is not stored by reference.
             updated = new URLSearchParams(value);
         }
-        else if (value instanceof URLSearchParams) {
-            updated = value;
-        }
         else {
+            // A `URL`, `Map` or `Set` is an object without enumerable own keys, which would
+            // silently erase the query string instead of being reported.
+            core_options_assertPlainObject('searchParams', value);
             options_validateSearchParameters(value);
             updated = new URLSearchParams();
-            // eslint-disable-next-line guard-for-in
-            for (const key in value) {
-                const entry = value[key];
+            for (const [key, entry] of Object.entries(value)) {
+                if (key === '__proto__') {
+                    continue;
+                }
                 if (entry === null) {
                     updated.append(key, '');
                 }
@@ -179718,7 +181022,7 @@ class options_Options {
                 }
             }
         }
-        if (this._merging) {
+        if (this.#merging) {
             // These keys will be replaced
             for (const key of updated.keys()) {
                 searchParameters.delete(key);
@@ -179728,48 +181032,51 @@ class options_Options {
             }
         }
         else if (url) {
-            url.search = searchParameters.toString();
+            // Overrides the query string in the URL.
+            url.search = updated.toString();
         }
         else {
-            this._internals.searchParams = searchParameters;
+            this.#internals.searchParams = updated;
         }
     }
-    get searchParameters() {
-        throw new Error('The `searchParameters` option does not exist. Use `searchParams` instead.');
-    }
-    set searchParameters(_value) {
-        throw new Error('The `searchParameters` option does not exist. Use `searchParams` instead.');
-    }
     get dnsLookup() {
-        return this._internals.dnsLookup;
+        return this.#internals.dnsLookup;
     }
     set dnsLookup(value) {
-        core_options_assertAny('dnsLookup', [is_distribution.function, is_distribution.undefined], value);
-        this._internals.dnsLookup = value;
+        core_options_assertAny('dnsLookup', [distribution.function, distribution.undefined], value);
+        this.#internals.dnsLookup = value;
     }
     /**
-    An instance of [`CacheableLookup`](https://github.com/szmarczak/cacheable-lookup) used for making DNS lookups.
+    A DNS cache instance used for making DNS lookups.
     Useful when making lots of requests to different *public* hostnames.
+    Set to `true` to use Got's shared DNS cache.
+    When using `got.extend()`, set to `false` to opt out of a DNS cache configured by the parent instance.
 
-    `CacheableLookup` uses `dns.resolver4(..)` and `dns.resolver6(...)` under the hood and fall backs to `dns.lookup(...)` when the first two fail, which may lead to additional delay.
+    Got's built-in DNS cache uses `dns.resolve4(…)` and `dns.resolve6(…)` under the hood and falls back to `dns.lookup(…)` when no DNS records are found, which may lead to additional delay.
+    Because it resolves A and AAAA records separately, it cannot preserve OS-specific `verbatim` address ordering from `dns.lookup(…)`.
+    If present, `clear(hostname?)` can be called by user code to clear cached entries.
 
     __Note__: This should stay disabled when making requests to internal hostnames such as `localhost`, `database.local` etc.
 
-    @default false
+    @default undefined
     */
     get dnsCache() {
-        return this._internals.dnsCache;
+        return this.#internals.dnsCache;
     }
     set dnsCache(value) {
-        core_options_assertAny('dnsCache', [is_distribution.object, is_distribution.boolean, is_distribution.undefined], value);
+        core_options_assertAny('dnsCache', [distribution.object, distribution.boolean, distribution.undefined], value);
         if (value === true) {
-            this._internals.dnsCache = options_getGlobalDnsCache();
+            this.#internals.dnsCache = options_getGlobalDnsCache();
         }
         else if (value === false) {
-            this._internals.dnsCache = undefined;
+            this.#internals.dnsCache = undefined;
         }
         else {
-            this._internals.dnsCache = value;
+            if (value !== undefined) {
+                core_options_assertAny('dnsCache.lookup', [distribution.function], value.lookup);
+                core_options_assertAny('dnsCache.clear', [distribution.function, distribution.undefined], value.clear);
+            }
+            this.#internals.dnsCache = value;
         }
     }
     /**
@@ -179804,76 +181111,65 @@ class options_Options {
     ```
     */
     get context() {
-        return this._internals.context;
+        return this.#internals.context;
     }
     set context(value) {
-        distribution_assert.object(value);
-        if (this._merging) {
-            Object.assign(this._internals.context, value);
-        }
-        else {
-            this._internals.context = { ...value };
-        }
+        assert.object(value);
+        this.#mergeOrReplace('context', value);
     }
     /**
     Hooks allow modifications during the request lifecycle.
     Hook functions may be async and are run serially.
     */
     get hooks() {
-        return this._internals.hooks;
+        return this.#internals.hooks;
     }
     set hooks(value) {
-        distribution_assert.object(value);
-        // eslint-disable-next-line guard-for-in
-        for (const knownHookEvent in value) {
-            if (!(knownHookEvent in this._internals.hooks)) {
+        assert.object(value);
+        for (const knownHookEvent of Object.keys(value)) {
+            if (knownHookEvent === '__proto__') {
+                continue;
+            }
+            if (!Object.hasOwn(this.#internals.hooks, knownHookEvent)) {
                 throw new Error(`Unexpected hook event: ${knownHookEvent}`);
             }
             const typedKnownHookEvent = knownHookEvent;
             const hooks = value[typedKnownHookEvent];
-            core_options_assertAny(`hooks.${knownHookEvent}`, [is_distribution.array, is_distribution.undefined], hooks);
-            if (hooks) {
-                for (const hook of hooks) {
-                    distribution_assert.function(hook);
-                }
+            core_options_assertAny(`hooks.${knownHookEvent}`, [distribution.array, distribution.undefined], hooks);
+            // An `undefined` value is ignored, matching every other option.
+            if (!hooks) {
+                continue;
             }
-            if (this._merging) {
-                if (hooks) {
-                    // @ts-expect-error FIXME
-                    this._internals.hooks[typedKnownHookEvent].push(...hooks);
-                }
+            for (const hook of hooks) {
+                assert.function(hook);
+            }
+            if (this.#merging) {
+                // @ts-expect-error Indexing by a widened `keyof Hooks` loses the correlation to `hooks`'s specific array type.
+                this.#internals.hooks[typedKnownHookEvent].push(...hooks);
             }
             else {
-                if (!hooks) {
-                    throw new Error(`Missing hook event: ${knownHookEvent}`);
-                }
-                // @ts-expect-error FIXME
-                this._internals.hooks[knownHookEvent] = [...hooks];
+                // @ts-expect-error Indexing by a widened `keyof Hooks` loses the correlation to `hooks`'s specific array type.
+                this.#internals.hooks[knownHookEvent] = [...hooks];
             }
         }
     }
     /**
     Whether redirect responses should be followed automatically.
 
-    Optionally, pass a function to dynamically decide based on the response object.
+    Optionally, pass a function to dynamically decide based on the response object. The function is only called for 3xx responses, and an unchanged function is evaluated only once per response.
 
     Note that if a `303` is sent by the server in response to any request type (`POST`, `DELETE`, etc.), Got will automatically request the resource pointed to in the location header via `GET`.
     This is in accordance with [the spec](https://tools.ietf.org/html/rfc7231#section-6.4.4). You can optionally turn on this behavior also for other redirect codes - see `methodRewriting`.
+    On cross-origin redirects, Got strips `host`, `cookie`, `cookie2`, `authorization`, and `proxy-authorization`. When a redirect rewrites the request to `GET`, Got also strips request body headers. Use `hooks.beforeRedirect` for app-specific sensitive headers.
 
     @default true
     */
     get followRedirect() {
-        return this._internals.followRedirect;
+        return this.#internals.followRedirect;
     }
     set followRedirect(value) {
-        core_options_assertAny('followRedirect', [is_distribution.boolean, is_distribution.function], value);
-        this._internals.followRedirect = value;
-    }
-    get followRedirects() {
-        throw new TypeError('The `followRedirects` option does not exist. Use `followRedirect` instead.');
-    }
-    set followRedirects(_value) {
-        throw new TypeError('The `followRedirects` option does not exist. Use `followRedirect` instead.');
+        core_options_assertAny('followRedirect', [distribution.boolean, distribution.function], value);
+        this.#internals.followRedirect = value;
     }
     /**
     If exceeded, the request will be aborted and a `MaxRedirectsError` will be thrown.
@@ -179881,30 +181177,30 @@ class options_Options {
     @default 10
     */
     get maxRedirects() {
-        return this._internals.maxRedirects;
+        return this.#internals.maxRedirects;
     }
     set maxRedirects(value) {
-        distribution_assert.number(value);
-        this._internals.maxRedirects = value;
+        assertCount('maxRedirects', value);
+        this.#internals.maxRedirects = value;
     }
     /**
     A cache adapter instance for storing cached response data.
 
-    @default false
+    @default undefined
     */
     get cache() {
-        return this._internals.cache;
+        return this.#internals.cache;
     }
     set cache(value) {
-        core_options_assertAny('cache', [is_distribution.object, is_distribution.string, is_distribution.boolean, is_distribution.undefined], value);
+        core_options_assertAny('cache', [distribution.object, distribution.string, distribution.boolean, distribution.undefined], value);
         if (value === true) {
-            this._internals.cache = options_globalCache;
+            this.#internals.cache = options_globalCache;
         }
         else if (value === false) {
-            this._internals.cache = undefined;
+            this.#internals.cache = undefined;
         }
         else {
-            this._internals.cache = options_wrapQuickLruIfNeeded(value);
+            this.#internals.cache = options_wrapQuickLruIfNeeded(value);
         }
     }
     /**
@@ -179916,52 +181212,32 @@ class options_Options {
     @default true
     */
     get throwHttpErrors() {
-        return this._internals.throwHttpErrors;
+        return this.#internals.throwHttpErrors;
     }
     set throwHttpErrors(value) {
-        distribution_assert.boolean(value);
-        this._internals.throwHttpErrors = value;
+        assert.boolean(value);
+        this.#internals.throwHttpErrors = value;
     }
     get username() {
-        const url = this._internals.url;
-        const value = url ? url.username : this._internals.username;
-        return decodeURIComponent(value);
+        return this.#getCredential('username');
     }
     set username(value) {
-        distribution_assert.string(value);
-        const url = this._internals.url;
-        const fixedValue = encodeURIComponent(value);
-        if (url) {
-            url.username = fixedValue;
-        }
-        else {
-            this._internals.username = fixedValue;
-        }
+        assert.string(value);
+        this.#setCredential('username', value);
     }
     get password() {
-        const url = this._internals.url;
-        const value = url ? url.password : this._internals.password;
-        return decodeURIComponent(value);
+        return this.#getCredential('password');
     }
     set password(value) {
-        distribution_assert.string(value);
-        const url = this._internals.url;
-        const fixedValue = encodeURIComponent(value);
-        if (url) {
-            url.password = fixedValue;
-        }
-        else {
-            this._internals.password = fixedValue;
-        }
+        assert.string(value);
+        this.#setCredential('password', value);
     }
     /**
-    If set to `true`, Got will additionally accept HTTP2 requests.
+    If set to `true`, Got will additionally accept HTTP/2 requests.
 
-    It will choose either HTTP/1.1 or HTTP/2 depending on the ALPN protocol.
+    It will choose either HTTP/1.1 or HTTP/2 depending on the ALPN protocol. When a custom `agent.https` instance is set, Got uses that native HTTPS agent directly and skips HTTP/2 negotiation.
 
-    __Note__: This option requires Node.js 15.10.0 or newer as HTTP/2 support on older Node.js versions is very buggy.
-
-    __Note__: Overriding `options.request` will disable HTTP2 support.
+    __Note__: If `options.request` returns a request or response, it controls the transport and Got's HTTP/2 client is bypassed. Return `undefined` to fall back to Got's built-in transport.
 
     @default false
 
@@ -179976,15 +181252,14 @@ class options_Options {
     ```
     */
     get http2() {
-        return this._internals.http2;
+        return this.#internals.http2;
     }
     set http2(value) {
-        distribution_assert.boolean(value);
-        this._internals.http2 = value;
+        assert.boolean(value);
+        this.#internals.http2 = value;
     }
     /**
     Set this to `true` to allow sending body for the `GET` method.
-    However, the [HTTP/2 specification](https://tools.ietf.org/html/rfc7540#section-8.1.3) says that `An HTTP GET request includes request header fields and no payload body`, therefore when using the HTTP/2 protocol this option will have no effect.
     This option is only meant to interact with non-compliant servers when you have no other choice.
 
     __Note__: The [RFC 7231](https://tools.ietf.org/html/rfc7231#section-4.3.1) doesn't specify any particular behavior for the GET method having a payload, therefore __it's considered an [anti-pattern](https://en.wikipedia.org/wiki/Anti-pattern)__.
@@ -179992,36 +181267,54 @@ class options_Options {
     @default false
     */
     get allowGetBody() {
-        return this._internals.allowGetBody;
+        return this.#internals.allowGetBody;
     }
     set allowGetBody(value) {
-        distribution_assert.boolean(value);
-        this._internals.allowGetBody = value;
+        assert.boolean(value);
+        this.#internals.allowGetBody = value;
+    }
+    /**
+    Allow absolute URLs to bypass `prefixUrl`.
+
+    When set to `false` with `prefixUrl`, passing an absolute `url` will throw. This also rejects scheme-relative URL strings like `//example.com/path` in retry and pagination URL overrides. Use this when untrusted URL input must stay on the same origin as the configured `prefixUrl`. This is not a path sandbox: relative paths like `../other` still follow standard URL resolution on the same origin. Set `prefixUrl` to an empty string for a request that intentionally needs an absolute URL.
+
+    __Note__: This guards the `url` you pass. It does not block cross-origin redirects issued by the server, though inherited sensitive headers are still stripped when a redirect changes origin.
+
+    __Note__: The check is defeated if the same hook or `pagination.paginate(…)` return also sets `prefixUrl` or `allowAbsoluteUrls`. Do not populate those options from untrusted data.
+
+    @default true
+    */
+    get allowAbsoluteUrls() {
+        return this.#internals.allowAbsoluteUrls;
+    }
+    set allowAbsoluteUrls(value) {
+        assert.boolean(value);
+        this.#internals.allowAbsoluteUrls = value;
     }
     /**
     Automatically copy headers from piped streams.
 
     When piping a request into a Got stream (e.g., `request.pipe(got.stream(url))`), this controls whether headers from the source stream are automatically merged into the Got request headers.
 
-    Note: Piped headers overwrite any explicitly set headers with the same name. To override this, either set `copyPipedHeaders` to `false` and manually copy safe headers, or use a `beforeRequest` hook to force specific header values after piping.
+    Note: Explicitly set headers take precedence over piped headers. Piped headers are only copied when a header is not already explicitly set.
 
-    Useful for proxy scenarios, but you may want to disable this to filter out headers like `Host`, `Connection`, `Authorization`, etc.
+    Useful for proxy scenarios when explicitly enabled. Got automatically omits `host`, `authorization`, `cookie`, `cookie2`, `set-cookie`, `set-cookie2`, hop-by-hop headers, and headers nominated by `Connection`/`Proxy-Connection`. Got cannot know which app-specific headers are sensitive. Leave `copyPipedHeaders` disabled and copy only safe headers manually, or explicitly omit those headers before piping. If you trust the upstream and want to forward credentials, pass them explicitly in `headers`.
 
-    @default true
+    @default false
 
     @example
     ```
     import got from 'got';
     import {pipeline} from 'node:stream/promises';
 
-    // Disable automatic header copying and manually copy only safe headers
+    // Opt in to automatic header copying for proxy scenarios
     server.get('/proxy', async (request, response) => {
         const gotStream = got.stream('https://example.com', {
-            copyPipedHeaders: false,
+            copyPipedHeaders: true,
+            // Explicit headers win over piped headers.
+            // Add credentials here only when the upstream is trusted.
             headers: {
-                'user-agent': request.headers['user-agent'],
-                'accept': request.headers['accept'],
-                // Explicitly NOT copying host, connection, authorization, etc.
+                host: 'example.com',
             }
         });
 
@@ -180032,63 +181325,275 @@ class options_Options {
     @example
     ```
     import got from 'got';
+    import {pipeline} from 'node:stream/promises';
 
-    // Override piped headers using beforeRequest hook
-    const gotStream = got.stream('https://example.com', {
-        hooks: {
-            beforeRequest: [
-                options => {
-                    // Force specific header values after piping
-                    options.headers.host = 'example.com';
-                    delete options.headers.authorization;
-                }
-            ]
-        }
+    // Keep it disabled and manually copy only safe headers
+    server.get('/proxy', async (request, response) => {
+        const gotStream = got.stream('https://example.com', {
+            headers: {
+                'user-agent': request.headers['user-agent'],
+                'accept': request.headers['accept'],
+                // Explicitly NOT copying host, connection, authorization, etc.
+            }
+        });
+
+        await pipeline(request, gotStream, response);
     });
     ```
     */
     get copyPipedHeaders() {
-        return this._internals.copyPipedHeaders;
+        return this.#internals.copyPipedHeaders;
     }
     set copyPipedHeaders(value) {
-        distribution_assert.boolean(value);
-        this._internals.copyPipedHeaders = value;
+        assert.boolean(value);
+        this.#internals.copyPipedHeaders = value;
+    }
+    isHeaderExplicitlySet(name) {
+        return this.#explicitHeaders.has(name.toLowerCase());
+    }
+    shouldCopyPipedHeader(name) {
+        return !this.isHeaderExplicitlySet(name);
+    }
+    setPipedHeader(name, value) {
+        options_assertValidHeaderName(name);
+        this.#internals.headers[name.toLowerCase()] = value;
+    }
+    getInternalHeaders() {
+        return this.#internals.headers;
+    }
+    setInternalHeader(name, value) {
+        if (value === undefined) {
+            this.deleteInternalHeader(name);
+            return;
+        }
+        options_assertValidHeaderName(name);
+        this.#internals.headers[name.toLowerCase()] = value;
+    }
+    /**
+    Store a generated header without retaining the explicit intent of an undefined input placeholder.
+    */
+    setGeneratedHeader(name, value) {
+        this.setInternalHeader(name, value);
+        this.#explicitHeaders.delete(name.toLowerCase());
+    }
+    deleteInternalHeader(name) {
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+        delete this.#internals.headers[name.toLowerCase()];
+    }
+    async trackStateMutations(operation) {
+        const changedState = { options: new Set(), headers: new Set() };
+        this.#trackedStateMutations = changedState;
+        try {
+            return await operation(changedState);
+        }
+        finally {
+            this.#trackedStateMutations = undefined;
+        }
+    }
+    clearBody() {
+        this.body = undefined;
+        this.json = undefined;
+        this.form = undefined;
+        for (const header of options_bodyHeaderNames) {
+            this.deleteInternalHeader(header);
+        }
+    }
+    clearUnchangedCookieHeader(previousState, changedState) {
+        if (previousState?.hadCookieJar
+            && this.cookieJar === undefined
+            && !this.isHeaderExplicitlySet('cookie')
+            && !changedState?.headers.has('cookie')
+            && (0,external_node_util_.isDeepStrictEqual)(this.headers.cookie, previousState.headers.cookie)) {
+            this.deleteInternalHeader('cookie');
+        }
+    }
+    restoreCookieHeader(previousState, headers) {
+        if (!previousState || Object.keys(headers ?? {}).some(name => name.toLowerCase() === 'cookie')) {
+            return;
+        }
+        if (previousState.cookieWasExplicitlySet) {
+            this.headers.cookie = previousState.headers.cookie;
+            return;
+        }
+        delete this.headers.cookie;
+        if (previousState.headers.cookie !== undefined) {
+            this.setInternalHeader('cookie', previousState.headers.cookie);
+        }
+    }
+    syncCookieHeaderAfterMerge(previousState, headers) {
+        this.restoreCookieHeader(previousState, headers);
+        this.clearUnchangedCookieHeader(previousState);
+    }
+    /**
+    Apply cookie and origin rules after mutating the current request's options. Returns whether the origin changed, so callers can apply their own prefix policy.
+    */
+    applyNextRequestMutations(previousBoundary, previousState, changedState) {
+        this.clearUnchangedCookieHeader(previousState, changedState);
+        const previousUrl = previousBoundary.url;
+        const nextUrl = this.url;
+        if (!previousUrl || !previousState || !(nextUrl instanceof URL)) {
+            return false;
+        }
+        if (options_hasUrlOrPrefixUrlBoundaryChanged(this, nextUrl, previousBoundary)) {
+            options_assertUrlHasSameOriginAsPrefixUrlIfNeeded(this, nextUrl);
+        }
+        if (options_isSameOrigin(previousUrl, nextUrl)) {
+            return false;
+        }
+        this.stripUnchangedCrossOriginState(previousState, changedState);
+        return true;
+    }
+    /**
+    Reset headers derived from an earlier payload before the next request serializes its replacement.
+    */
+    resetUnchangedBodyHeaders(changedState) {
+        if (!changedState.headers.has('content-length')) {
+            this.deleteInternalHeader('content-length');
+        }
+        if (!this.isHeaderExplicitlySet('content-type') && (this.json !== undefined || this.form !== undefined || this.body instanceof FormData)) {
+            this.deleteInternalHeader('content-type');
+        }
+    }
+    stripUnchangedCrossOriginState(previousState, changedState, { clearBody = true } = {}) {
+        const headers = this.getInternalHeaders();
+        const { url } = this.#internals;
+        for (const header of options_crossOriginStripHeaders) {
+            if (!changedState.headers.has(header) && (0,external_node_util_.isDeepStrictEqual)(headers[header], previousState.headers[header])) {
+                this.deleteInternalHeader(header);
+            }
+        }
+        for (const credential of ['username', 'password']) {
+            // Editing a live URL field bypasses the option setters, so compare its current value with the snapshot too.
+            if (!options_hasExplicitCredentialInUrlChange(changedState, url, credential) && this[credential] === previousState[credential]) {
+                this[credential] = '';
+            }
+        }
+        if (clearBody && !hasBodyOptionChanged(changedState) && options_isBodyUnchanged(this, previousState)) {
+            this.clearBody();
+        }
+    }
+    /**
+    Strip sensitive headers and credentials when navigating to a different origin.
+    Headers and credentials explicitly provided in `userOptions` are preserved.
+    */
+    stripSensitiveHeaders(previousUrl, nextUrl, userOptions) {
+        if (options_isSameOrigin(previousUrl, nextUrl)) {
+            return;
+        }
+        const headers = node_modules_lowercase_keys_lowercaseKeys(userOptions.headers ?? {});
+        for (const header of options_crossOriginStripHeaders) {
+            if (headers[header] === undefined) {
+                this.deleteInternalHeader(header);
+            }
+        }
+        for (const credential of ['username', 'password']) {
+            const hasExplicitCredential = (Object.hasOwn(userOptions, credential) && userOptions[credential] !== undefined)
+                || options_hasCredentialInUrl(userOptions.url, credential)
+                || options_hasCredentialInUrl(userOptions.prefixUrl, credential)
+                || options_isCrossOriginCredentialChanged(previousUrl, nextUrl, credential);
+            if (!hasExplicitCredential && this[credential] !== '') {
+                this[credential] = '';
+            }
+        }
+    }
+    /**
+    Merge the options for a follow-up request into `this` and apply the cross-origin rules. This is shared by `afterResponse` retries (when the hook passes a new options object) and by pagination.
+
+    Returns the resolved `nextUrl` when `updatedOptions.url` was supplied, so callers can run their own checks on it, and whether the caller supplied an explicit body.
+    */
+    mergeNextRequestOptions(updatedOptions, { previousUrl, previousState, previousBoundary, baseUrl, }) {
+        if (updatedOptions instanceof options_Options) {
+            // A complete options snapshot owns its payload state, including an absent body.
+            updatedOptions = updatedOptions.toJSON();
+            this.clearBody();
+        }
+        const hasExplicitBody = hasExplicitBodyOption(updatedOptions);
+        const clearsCookieJar = Object.hasOwn(updatedOptions, 'cookieJar') && updatedOptions.cookieJar === undefined;
+        if (hasExplicitBody) {
+            const contentType = this.isHeaderExplicitlySet('content-type') ? this.headers['content-type'] : undefined;
+            this.clearBody();
+            this.setInternalHeader('content-type', contentType);
+        }
+        if (clearsCookieJar) {
+            this.cookieJar = undefined;
+        }
+        const { url, ...updatedOptionsWithoutUrl } = updatedOptions;
+        this.merge(updatedOptionsWithoutUrl);
+        this.syncCookieHeaderAfterMerge(previousState, updatedOptionsWithoutUrl.headers);
+        const currentUrl = this.url;
+        if (previousUrl
+            && currentUrl instanceof URL
+            && options_hasUrlOrPrefixUrlBoundaryChanged(this, currentUrl, previousBoundary)) {
+            options_assertUrlHasSameOriginAsPrefixUrlIfNeeded(this, currentUrl);
+        }
+        let nextUrl;
+        if (url !== undefined) {
+            nextUrl = options_applyUrlOverride(this, url, { ...updatedOptions, baseUrl });
+            // Explicit search parameters override the query string in the new URL.
+            if (updatedOptions.searchParams !== undefined) {
+                this.searchParams = updatedOptions.searchParams;
+            }
+        }
+        const finalUrl = this.url;
+        if (previousUrl
+            && finalUrl instanceof URL
+            && !options_isSameOrigin(previousUrl, finalUrl)) {
+            this.stripSensitiveHeaders(previousUrl, finalUrl, updatedOptions);
+            if (!hasExplicitBody) {
+                this.clearBody();
+            }
+        }
+        return { nextUrl, hasExplicitBody };
     }
     /**
     Request headers.
 
-    Existing headers will be overwritten. Headers set to `undefined` will be omitted.
+    Existing headers will be overwritten. Headers set to `undefined` will be omitted. Number values are stored and sent as strings.
 
-    @default {}
+    @default {'user-agent': 'got (https://github.com/sindresorhus/got)'}
     */
     get headers() {
-        return this._internals.headers;
+        return this.#headersProxy;
     }
     set headers(value) {
         core_options_assertPlainObject('headers', value);
-        if (this._merging) {
-            Object.assign(this._internals.headers, lowercase_keys_lowercaseKeys(value));
+        const normalizedHeaders = node_modules_lowercase_keys_lowercaseKeys(cloneHeaders(value));
+        for (const header of Object.keys(normalizedHeaders)) {
+            options_assertValidHeaderName(header);
+        }
+        if (this.#merging) {
+            options_safeObjectAssign(this.#internals.headers, normalizedHeaders);
         }
         else {
-            this._internals.headers = lowercase_keys_lowercaseKeys(value);
+            const previousHeaders = this.#internals.headers;
+            this.#internals.headers = normalizedHeaders;
+            this.#headersProxy = this.#createHeadersProxy();
+            this.#explicitHeaders.clear();
+            options_trackReplacedHeaderMutations(this.#trackedStateMutations, previousHeaders, normalizedHeaders);
+        }
+        for (const header of Object.keys(normalizedHeaders)) {
+            this.#explicitHeaders.add(header);
+            if (this.#merging) {
+                this.#trackedStateMutations?.headers.add(header);
+            }
         }
     }
     /**
     Specifies if the HTTP request method should be [rewritten as `GET`](https://tools.ietf.org/html/rfc7231#section-6.4) on redirects.
 
-    As the [specification](https://tools.ietf.org/html/rfc7231#section-6.4) prefers to rewrite the HTTP method only on `303` responses, this is Got's default behavior.
-    Setting `methodRewriting` to `true` will also rewrite `301` and `302` responses, as allowed by the spec. This is the behavior followed by `curl` and browsers.
+    As the [specification](https://tools.ietf.org/html/rfc7231#section-6.4) prefers to rewrite the HTTP method only on `303` responses, this is Got's default behavior. Cross-origin `301` and `302` redirects also rewrite `POST` requests to `GET` by default to avoid forwarding request bodies to another origin.
+    Setting `methodRewriting` to `true` will also rewrite same-origin `301` and `302` responses, as allowed by the spec. This is the behavior followed by `curl` and browsers.
 
     __Note__: Got never performs method rewriting on `307` and `308` responses, as this is [explicitly prohibited by the specification](https://www.rfc-editor.org/rfc/rfc7231#section-6.4.7).
 
     @default false
     */
     get methodRewriting() {
-        return this._internals.methodRewriting;
+        return this.#internals.methodRewriting;
     }
     set methodRewriting(value) {
-        distribution_assert.boolean(value);
-        this._internals.methodRewriting = value;
+        assert.boolean(value);
+        this.#internals.methodRewriting = value;
     }
     /**
     Indicates which DNS record family to use.
@@ -180101,13 +181606,13 @@ class options_Options {
     @default undefined
     */
     get dnsLookupIpVersion() {
-        return this._internals.dnsLookupIpVersion;
+        return this.#internals.dnsLookupIpVersion;
     }
     set dnsLookupIpVersion(value) {
         if (value !== undefined && value !== 4 && value !== 6) {
             throw new TypeError(`Invalid DNS lookup IP version: ${value}`);
         }
-        this._internals.dnsLookupIpVersion = value;
+        this.#internals.dnsLookupIpVersion = value;
     }
     /**
     A function used to parse JSON responses.
@@ -180115,21 +181620,22 @@ class options_Options {
     @example
     ```
     import got from 'got';
-    import Bourne from '@hapi/bourne';
+    import {parse} from '@hapi/bourne';
 
+    // Preventing prototype pollution by using Bourne
     const parsed = await got('https://example.com', {
-        parseJson: text => Bourne.parse(text)
+        parseJson: text => parse(text)
     }).json();
 
     console.log(parsed);
     ```
     */
     get parseJson() {
-        return this._internals.parseJson;
+        return this.#internals.parseJson;
     }
     set parseJson(value) {
-        distribution_assert.function(value);
-        this._internals.parseJson = value;
+        assert.function(value);
+        this.#internals.parseJson = value;
     }
     /**
     A function used to stringify the body of JSON requests.
@@ -180173,23 +181679,27 @@ class options_Options {
     ```
     */
     get stringifyJson() {
-        return this._internals.stringifyJson;
+        return this.#internals.stringifyJson;
     }
     set stringifyJson(value) {
-        distribution_assert.function(value);
-        this._internals.stringifyJson = value;
+        assert.function(value);
+        this.#internals.stringifyJson = value;
     }
     /**
     An object representing `limit`, `calculateDelay`, `methods`, `statusCodes`, `maxRetryAfter` and `errorCodes` fields for maximum retry count, retry handler, allowed methods, allowed status codes, maximum [`Retry-After`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After) time and allowed error codes.
 
-    Delays between retries counts with function `1000 * Math.pow(2, retry) + Math.random() * 100`, where `retry` is attempt number (starts from 1).
+    Undefined settings preserve inherited values, except `maxRetryAfter`, where `undefined` restores the request timeout fallback.
+
+    Delays between retries are calculated with `Math.max(1, Math.min((2 ** (attemptCount - 1)) * 1000, backoffLimit) + noise)`, where `attemptCount` starts at 1 and `noise` is the randomized retry noise. Setting both `backoffLimit` and `noise` to `0` requests an immediate retry; returning `0` from `calculateDelay` still aborts the retry.
 
     The `calculateDelay` property is a `function` that receives an object with `attemptCount`, `retryOptions`, `error` and `computedValue` properties for current retry count, the retry options, error and default computed value.
     The function must return a delay in milliseconds (or a Promise resolving with it) (`0` return value cancels retry).
 
-    The `enforceRetryRules` property is a `boolean` that, when set to `true`, enforces the `limit`, `methods`, `statusCodes`, and `errorCodes` options before calling `calculateDelay`. Your `calculateDelay` function is only invoked when a retry is allowed based on these criteria. When `false` (default), `calculateDelay` receives the computed value but can override all retry logic.
+    Delays above `2_147_483_647` milliseconds (Node.js's timer limit), including `Infinity`, abort the retry instead of triggering an immediate retry. This also applies to delays computed from `Retry-After`.
 
-    __Note:__ When `enforceRetryRules` is `false`, you must check `computedValue` in your `calculateDelay` function to respect the default retry logic. When `true`, the retry rules are enforced automatically.
+    The `enforceRetryRules` property is a `boolean` that, when set to `true` (default), enforces the `limit`, `methods`, `statusCodes`, and `errorCodes` options before calling `calculateDelay`. Your `calculateDelay` function is only invoked when a retry is allowed based on these criteria. When `false`, `calculateDelay` receives the computed value but can override all retry logic.
+
+    __Note:__ When `enforceRetryRules` is `false`, you must check `computedValue` in your `calculateDelay` function to respect retry rules. When `true` (default), the retry rules are enforced automatically.
 
     By default, it retries *only* on the specified methods, status codes, and on these network errors:
 
@@ -180206,33 +181716,43 @@ class options_Options {
     __Note__: If [`Retry-After`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After) header is greater than `maxRetryAfter`, it will cancel the request.
     */
     get retry() {
-        return this._internals.retry;
+        return this.#internals.retry;
     }
     set retry(value) {
         core_options_assertPlainObject('retry', value);
-        core_options_assertAny('retry.calculateDelay', [is_distribution.function, is_distribution.undefined], value.calculateDelay);
-        core_options_assertAny('retry.maxRetryAfter', [is_distribution.number, is_distribution.undefined], value.maxRetryAfter);
-        core_options_assertAny('retry.limit', [is_distribution.number, is_distribution.undefined], value.limit);
-        core_options_assertAny('retry.methods', [is_distribution.array, is_distribution.undefined], value.methods);
-        core_options_assertAny('retry.statusCodes', [is_distribution.array, is_distribution.undefined], value.statusCodes);
-        core_options_assertAny('retry.errorCodes', [is_distribution.array, is_distribution.undefined], value.errorCodes);
-        core_options_assertAny('retry.noise', [is_distribution.number, is_distribution.undefined], value.noise);
-        core_options_assertAny('retry.enforceRetryRules', [is_distribution.boolean, is_distribution.undefined], value.enforceRetryRules);
+        core_options_assertAny('retry.calculateDelay', [distribution.function, distribution.undefined], value.calculateDelay);
+        core_options_assertAny('retry.maxRetryAfter', [distribution.number, distribution.undefined], value.maxRetryAfter);
+        // `undefined` restores the inherited limit, so only a defined value is a count.
+        if (!distribution.undefined(value.limit)) {
+            assertCount('retry.limit', value.limit);
+        }
+        core_options_assertAny('retry.methods', [distribution.array, distribution.undefined], value.methods);
+        core_options_assertAny('retry.statusCodes', [distribution.array, distribution.undefined], value.statusCodes);
+        core_options_assertAny('retry.errorCodes', [distribution.array, distribution.undefined], value.errorCodes);
+        core_options_assertAny('retry.noise', [distribution.number, distribution.undefined], value.noise);
+        core_options_assertAny('retry.backoffLimit', [distribution.number, distribution.undefined], value.backoffLimit);
+        core_options_assertAny('retry.enforceRetryRules', [distribution.boolean, distribution.undefined], value.enforceRetryRules);
+        // The members are compared against a method name and a numeric status code, so a
+        // wrong type would silently disable the retry instead of being reported here.
+        for (const [key, predicate] of [['methods', distribution.string], ['statusCodes', distribution.number], ['errorCodes', distribution.string]]) {
+            for (const [index, member] of (value[key] ?? []).entries()) {
+                core_options_assertAny(`retry.${key}[${index}]`, [predicate], member);
+            }
+        }
         if (value.noise && Math.abs(value.noise) > 100) {
             throw new Error(`The maximum acceptable retry noise is +/- 100ms, got ${value.noise}`);
         }
-        for (const key in value) {
-            if (!(key in this._internals.retry)) {
-                throw new Error(`Unexpected retry option: ${key}`);
-            }
-        }
-        if (this._merging) {
-            Object.assign(this._internals.retry, value);
+        assertKnownKeys(value, this.#internals.retry, key => new Error(`Unexpected retry option: ${key}`));
+        // Keep the undefined reset for maxRetryAfter, which falls back to the request timeout.
+        const updatedRetry = Object.fromEntries(Object.entries(value).filter(([key, option]) => option !== undefined || key === 'maxRetryAfter'));
+        if (this.#merging) {
+            options_safeObjectAssign(this.#internals.retry, updatedRetry);
         }
         else {
-            this._internals.retry = { ...value };
+            // A partial object must not drop the other retry settings, as the normalization below and the retry logic require them.
+            this.#internals.retry = { ...this.#internals.retry, ...updatedRetry };
         }
-        const { retry } = this._internals;
+        const { retry } = this.#internals;
         retry.methods = [...new Set(retry.methods.map(method => method.toUpperCase()))];
         retry.statusCodes = [...new Set(retry.statusCodes)];
         retry.errorCodes = [...new Set(retry.errorCodes)];
@@ -180243,30 +181763,41 @@ class options_Options {
     The IP address used to send the request from.
     */
     get localAddress() {
-        return this._internals.localAddress;
+        return this.#internals.localAddress;
     }
     set localAddress(value) {
-        core_options_assertAny('localAddress', [is_distribution.string, is_distribution.undefined], value);
-        this._internals.localAddress = value;
+        core_options_assertAny('localAddress', [distribution.string, distribution.undefined], value);
+        this.#internals.localAddress = value;
     }
     /**
     The HTTP method used to make the request.
+    Custom methods such as `PROPFIND` are supported. Method names are normalized to uppercase.
 
     @default 'GET'
     */
     get method() {
-        return this._internals.method;
+        return this.#internals.method;
     }
     set method(value) {
-        distribution_assert.string(value);
-        this._internals.method = value.toUpperCase();
+        // An empty method would be sent as the default `GET`, hiding the mistake.
+        core_options_assertAny('method', [distribution.nonEmptyString], value);
+        this.#internals.method = value.toUpperCase();
+        // A hook that switches to a method without a body slot has to drop or replace the body.
+        this.#trackedStateMutations?.options.add('method');
     }
+    /**
+    The function used to retrieve a `net.Socket` instance when the `agent` option is not used.
+
+    For HTTP/1, either return the socket synchronously or call `callback(null, socket)` asynchronously. Call `callback(error)` if socket creation fails.
+
+    When `http2` is enabled for HTTPS, this function must synchronously return a `tls.TLSSocket`. Callback-based creation is not supported by HTTP/2 negotiation.
+    */
     get createConnection() {
-        return this._internals.createConnection;
+        return this.#internals.createConnection;
     }
     set createConnection(value) {
-        core_options_assertAny('createConnection', [is_distribution.function, is_distribution.undefined], value);
-        this._internals.createConnection = value;
+        core_options_assertAny('createConnection', [distribution.function, distribution.undefined], value);
+        this.#internals.createConnection = value;
     }
     /**
     From `http-cache-semantics`
@@ -180274,84 +181805,66 @@ class options_Options {
     @default {}
     */
     get cacheOptions() {
-        return this._internals.cacheOptions;
+        return this.#internals.cacheOptions;
     }
     set cacheOptions(value) {
         core_options_assertPlainObject('cacheOptions', value);
-        core_options_assertAny('cacheOptions.shared', [is_distribution.boolean, is_distribution.undefined], value.shared);
-        core_options_assertAny('cacheOptions.cacheHeuristic', [is_distribution.number, is_distribution.undefined], value.cacheHeuristic);
-        core_options_assertAny('cacheOptions.immutableMinTimeToLive', [is_distribution.number, is_distribution.undefined], value.immutableMinTimeToLive);
-        core_options_assertAny('cacheOptions.ignoreCargoCult', [is_distribution.boolean, is_distribution.undefined], value.ignoreCargoCult);
-        for (const key in value) {
-            if (!(key in this._internals.cacheOptions)) {
-                throw new Error(`Cache option \`${key}\` does not exist`);
-            }
-        }
-        if (this._merging) {
-            Object.assign(this._internals.cacheOptions, value);
-        }
-        else {
-            this._internals.cacheOptions = { ...value };
-        }
+        core_options_assertAny('cacheOptions.shared', [distribution.boolean, distribution.undefined], value.shared);
+        core_options_assertAny('cacheOptions.cacheHeuristic', [distribution.number, distribution.undefined], value.cacheHeuristic);
+        core_options_assertAny('cacheOptions.immutableMinTimeToLive', [distribution.number, distribution.undefined], value.immutableMinTimeToLive);
+        core_options_assertAny('cacheOptions.ignoreCargoCult', [distribution.boolean, distribution.undefined], value.ignoreCargoCult);
+        assertKnownKeys(value, options_defaultInternals.cacheOptions, key => new Error(`Cache option \`${key}\` does not exist`));
+        this.#mergeOrReplace('cacheOptions', value);
     }
     /**
     Options for the advanced HTTPS API.
     */
     get https() {
-        return this._internals.https;
+        return this.#internals.https;
     }
     set https(value) {
         core_options_assertPlainObject('https', value);
-        core_options_assertAny('https.rejectUnauthorized', [is_distribution.boolean, is_distribution.undefined], value.rejectUnauthorized);
-        core_options_assertAny('https.checkServerIdentity', [is_distribution.function, is_distribution.undefined], value.checkServerIdentity);
-        core_options_assertAny('https.serverName', [is_distribution.string, is_distribution.undefined], value.serverName);
-        core_options_assertAny('https.certificateAuthority', [is_distribution.string, is_distribution.object, is_distribution.array, is_distribution.undefined], value.certificateAuthority);
-        core_options_assertAny('https.key', [is_distribution.string, is_distribution.object, is_distribution.array, is_distribution.undefined], value.key);
-        core_options_assertAny('https.certificate', [is_distribution.string, is_distribution.object, is_distribution.array, is_distribution.undefined], value.certificate);
-        core_options_assertAny('https.passphrase', [is_distribution.string, is_distribution.undefined], value.passphrase);
-        core_options_assertAny('https.pfx', [is_distribution.string, is_distribution.buffer, is_distribution.array, is_distribution.undefined], value.pfx);
-        core_options_assertAny('https.alpnProtocols', [is_distribution.array, is_distribution.undefined], value.alpnProtocols);
-        core_options_assertAny('https.ciphers', [is_distribution.string, is_distribution.undefined], value.ciphers);
-        core_options_assertAny('https.dhparam', [is_distribution.string, is_distribution.buffer, is_distribution.undefined], value.dhparam);
-        core_options_assertAny('https.signatureAlgorithms', [is_distribution.string, is_distribution.undefined], value.signatureAlgorithms);
-        core_options_assertAny('https.minVersion', [is_distribution.string, is_distribution.undefined], value.minVersion);
-        core_options_assertAny('https.maxVersion', [is_distribution.string, is_distribution.undefined], value.maxVersion);
-        core_options_assertAny('https.honorCipherOrder', [is_distribution.boolean, is_distribution.undefined], value.honorCipherOrder);
-        core_options_assertAny('https.tlsSessionLifetime', [is_distribution.number, is_distribution.undefined], value.tlsSessionLifetime);
-        core_options_assertAny('https.ecdhCurve', [is_distribution.string, is_distribution.undefined], value.ecdhCurve);
-        core_options_assertAny('https.certificateRevocationLists', [is_distribution.string, is_distribution.buffer, is_distribution.array, is_distribution.undefined], value.certificateRevocationLists);
-        core_options_assertAny('https.secureOptions', [is_distribution.number, is_distribution.undefined], value.secureOptions);
-        for (const key in value) {
-            if (!(key in this._internals.https)) {
-                throw new Error(`HTTPS option \`${key}\` does not exist`);
-            }
-        }
-        if (this._merging) {
-            Object.assign(this._internals.https, value);
-        }
-        else {
-            this._internals.https = { ...value };
-        }
+        core_options_assertAny('https.rejectUnauthorized', [distribution.boolean, distribution.undefined], value.rejectUnauthorized);
+        core_options_assertAny('https.checkServerIdentity', [distribution.function, distribution.undefined], value.checkServerIdentity);
+        core_options_assertAny('https.serverName', [distribution.string, distribution.undefined], value.serverName);
+        core_options_assertAny('https.certificateAuthority', [distribution.string, distribution.object, distribution.array, distribution.undefined], value.certificateAuthority);
+        core_options_assertAny('https.key', [distribution.string, distribution.object, distribution.array, distribution.undefined], value.key);
+        core_options_assertAny('https.certificate', [distribution.string, distribution.object, distribution.array, distribution.undefined], value.certificate);
+        core_options_assertAny('https.passphrase', [distribution.string, distribution.undefined], value.passphrase);
+        core_options_assertAny('https.pfx', [distribution.string, distribution.uint8Array, distribution.array, distribution.undefined], value.pfx);
+        core_options_assertAny('https.alpnProtocols', [distribution.array, distribution.undefined], value.alpnProtocols);
+        core_options_assertAny('https.ciphers', [distribution.string, distribution.undefined], value.ciphers);
+        core_options_assertAny('https.dhparam', [distribution.string, distribution.buffer, distribution.undefined], value.dhparam);
+        core_options_assertAny('https.signatureAlgorithms', [distribution.string, distribution.undefined], value.signatureAlgorithms);
+        core_options_assertAny('https.minVersion', [distribution.string, distribution.undefined], value.minVersion);
+        core_options_assertAny('https.maxVersion', [distribution.string, distribution.undefined], value.maxVersion);
+        core_options_assertAny('https.honorCipherOrder', [distribution.boolean, distribution.undefined], value.honorCipherOrder);
+        core_options_assertAny('https.tlsSessionLifetime', [distribution.number, distribution.undefined], value.tlsSessionLifetime);
+        core_options_assertAny('https.ecdhCurve', [distribution.string, distribution.undefined], value.ecdhCurve);
+        core_options_assertAny('https.certificateRevocationLists', [distribution.string, distribution.buffer, distribution.array, distribution.undefined], value.certificateRevocationLists);
+        core_options_assertAny('https.secureOptions', [distribution.number, distribution.undefined], value.secureOptions);
+        assertKnownKeys(value, options_defaultInternals.https, key => new Error(`HTTPS option \`${key}\` does not exist`));
+        this.#mergeOrReplace('https', cloneHttps(value));
     }
     /**
     [Encoding](https://nodejs.org/api/buffer.html#buffer_buffers_and_character_encodings) to be used on `setEncoding` of the response data.
 
-    To get a [`Buffer`](https://nodejs.org/api/buffer.html), you need to set `responseType` to `buffer` instead.
+    To get a [`Uint8Array`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array), you need to set `responseType` to `buffer` instead.
     Don't set this option to `null`.
 
     __Note__: This doesn't affect streams! Instead, you need to do `got.stream(...).setEncoding(encoding)`.
 
-    @default 'utf-8'
+    @default undefined, which decodes the response as UTF-8
     */
     get encoding() {
-        return this._internals.encoding;
+        return this.#internals.encoding;
     }
     set encoding(value) {
         if (value === null) {
-            throw new TypeError('To get a Buffer, set `options.responseType` to `buffer` instead');
+            throw new TypeError('To get a Uint8Array, set `options.responseType` to `buffer` instead');
         }
-        core_options_assertAny('encoding', [is_distribution.string, is_distribution.undefined], value);
-        this._internals.encoding = value;
+        core_options_assertAny('encoding', [distribution.string, distribution.undefined], value);
+        this.#internals.encoding = value;
     }
     /**
     When set to `true` the promise will return the Response body instead of the Response object.
@@ -180359,24 +181872,25 @@ class options_Options {
     @default false
     */
     get resolveBodyOnly() {
-        return this._internals.resolveBodyOnly;
+        return this.#internals.resolveBodyOnly;
     }
     set resolveBodyOnly(value) {
-        distribution_assert.boolean(value);
-        this._internals.resolveBodyOnly = value;
+        assert.boolean(value);
+        this.#internals.resolveBodyOnly = value;
     }
     /**
     Returns a `Stream` instead of a `Promise`.
-    This is equivalent to calling `got.stream(url, options?)`.
+    Set internally by `got.stream()`.
 
     @default false
+    @internal
     */
     get isStream() {
-        return this._internals.isStream;
+        return this.#internals.isStream;
     }
     set isStream(value) {
-        distribution_assert.boolean(value);
-        this._internals.isStream = value;
+        assert.boolean(value);
+        this.#internals.isStream = value;
     }
     /**
     The parsing method.
@@ -180384,6 +181898,8 @@ class options_Options {
     The promise also has `.text()`, `.json()` and `.buffer()` methods which return another Got promise for the parsed body.
 
     It's like setting the options to `{responseType: 'json', resolveBodyOnly: true}` but without affecting the main Got promise.
+
+    `.json()` also accepts a [Standard Schema](https://standardschema.dev) validator, in which case the promise resolves with the output of the schema.
 
     __Note__: When using streams, this option is ignored.
 
@@ -180393,9 +181909,9 @@ class options_Options {
     const bufferPromise = responsePromise.buffer();
     const jsonPromise = responsePromise.json();
 
-    const [response, buffer, json] = Promise.all([responsePromise, bufferPromise, jsonPromise]);
+    const [response, buffer, json] = await Promise.all([responsePromise, bufferPromise, jsonPromise]);
     // `response` is an instance of Got Response
-    // `buffer` is an instance of Buffer
+    // `buffer` is an instance of Uint8Array
     // `json` is an object
     ```
 
@@ -180409,56 +181925,48 @@ class options_Options {
     ```
     */
     get responseType() {
-        return this._internals.responseType;
+        return this.#internals.responseType;
     }
     set responseType(value) {
-        if (value === undefined) {
-            this._internals.responseType = 'text';
-            return;
-        }
         if (value !== 'text' && value !== 'buffer' && value !== 'json') {
             throw new Error(`Invalid \`responseType\` option: ${value}`);
         }
-        this._internals.responseType = value;
+        this.#internals.responseType = value;
     }
     get pagination() {
-        return this._internals.pagination;
+        return this.#internals.pagination;
     }
     set pagination(value) {
-        distribution_assert.object(value);
-        if (this._merging) {
-            Object.assign(this._internals.pagination, value);
+        assert.object(value);
+        const updatedPagination = Object.fromEntries(Object.entries(value).filter(([, option]) => option !== undefined));
+        if (this.#merging) {
+            options_safeObjectAssign(this.#internals.pagination, updatedPagination);
         }
         else {
-            this._internals.pagination = value;
+            // A partial object must not drop the other pagination settings, as the pagination logic requires them.
+            this.#internals.pagination = { ...this.#internals.pagination, ...updatedPagination };
         }
     }
-    get auth() {
-        throw new Error('Parameter `auth` is deprecated. Use `username` / `password` instead.');
-    }
-    set auth(_value) {
-        throw new Error('Parameter `auth` is deprecated. Use `username` / `password` instead.');
-    }
     get setHost() {
-        return this._internals.setHost;
+        return this.#internals.setHost;
     }
     set setHost(value) {
-        distribution_assert.boolean(value);
-        this._internals.setHost = value;
+        assert.boolean(value);
+        this.#internals.setHost = value;
     }
     get maxHeaderSize() {
-        return this._internals.maxHeaderSize;
+        return this.#internals.maxHeaderSize;
     }
     set maxHeaderSize(value) {
-        core_options_assertAny('maxHeaderSize', [is_distribution.number, is_distribution.undefined], value);
-        this._internals.maxHeaderSize = value;
+        core_options_assertAny('maxHeaderSize', [distribution.number, distribution.undefined], value);
+        this.#internals.maxHeaderSize = value;
     }
     get enableUnixSockets() {
-        return this._internals.enableUnixSockets;
+        return this.#internals.enableUnixSockets;
     }
     set enableUnixSockets(value) {
-        distribution_assert.boolean(value);
-        this._internals.enableUnixSockets = value;
+        assert.boolean(value);
+        this.#internals.enableUnixSockets = value;
     }
     /**
     Throw an error if the server response's `content-length` header value doesn't match the number of bytes received.
@@ -180467,34 +181975,46 @@ class options_Options {
 
     __Note__: Responses without a `content-length` header are not validated.
     __Note__: When enabled and validation fails, a `ReadError` with code `ERR_HTTP_CONTENT_LENGTH_MISMATCH` will be thrown.
+    __Note__: Keep custom native responses in byte mode for exact validation. Calling `setEncoding()` on the native response can lose the original byte count when decoding malformed input.
 
-    @default false
+    @default true
     */
     get strictContentLength() {
-        return this._internals.strictContentLength;
+        return this.#internals.strictContentLength;
     }
     set strictContentLength(value) {
-        distribution_assert.boolean(value);
-        this._internals.strictContentLength = value;
+        assert.boolean(value);
+        this.#internals.strictContentLength = value;
     }
     // eslint-disable-next-line @typescript-eslint/naming-convention
     toJSON() {
-        return { ...this._internals };
+        // A copy of the nested state, so editing the result cannot change these options.
+        // Preserve pending credential absence; attached credentials already belong to the URL.
+        return {
+            ...options_cloneInternals(this.#internals),
+            username: this.#internals.username === undefined ? undefined : safeDecode(this.#internals.username),
+            password: this.#internals.password === undefined ? undefined : safeDecode(this.#internals.password),
+        };
     }
     [Symbol.for('nodejs.util.inspect.custom')](_depth, options) {
-        return (0,external_node_util_.inspect)(this._internals, options);
+        return (0,external_node_util_.inspect)(this.#internals, options);
     }
     createNativeRequestOptions() {
-        const internals = this._internals;
+        const internals = this.#internals;
         const url = internals.url;
+        const usesAlpn = usesHttp2Alpn(internals, url);
+        const socketTimeout = usesAlpn ? internals.timeout.socket : undefined;
+        const http2Timeout = usesAlpn ? getHttp2Timeout(internals, url) : undefined;
         let agent;
         if (url.protocol === 'https:') {
             if (internals.http2) {
-                // Ensure HTTP/2 agent is configured for connection reuse
-                // If no custom agent.http2 is provided, use the global agent for connection pooling
+                // Ensure HTTP/2 pooling is configured for connection reuse.
+                // If agent.http2 is unset, use the global agent for connection pooling.
+                // Keep every protocol slot after hook or handler replacement; HTTP/1 fallback uses the HTTPS slot to recognize the map.
                 agent = {
-                    ...internals.agent,
-                    http2: internals.agent.http2 ?? source.globalAgent,
+                    http: internals.agent.http,
+                    https: internals.agent.https,
+                    http2: internals.agent.http2 ?? http2_client.globalAgent,
                 };
             }
             else {
@@ -180506,15 +182026,29 @@ class options_Options {
         }
         const { https } = internals;
         let { pfx } = https;
-        if (is_distribution.array(pfx) && is_distribution.plainObject(pfx[0])) {
-            pfx = pfx.map(object => ({
-                buf: object.buffer,
-                passphrase: object.passphrase,
-            }));
+        if (distribution.array(pfx)) {
+            pfx = pfx.map(entry => distribution.plainObject(entry)
+                ? {
+                    buf: entry.buffer,
+                    passphrase: entry.passphrase,
+                }
+                : entry);
         }
-        return {
+        const unixSocketPath = is_unix_socket_url_getUnixSocketPath(url);
+        if (options_usesUnixSocket(url) && !internals.enableUnixSockets) {
+            throw new Error('Using UNIX domain sockets but option `enableUnixSockets` is not enabled');
+        }
+        let unixSocketGroups;
+        if (unixSocketPath !== undefined) {
+            unixSocketGroups = /^(?<socketPath>[^:]+):(?<path>.+)$/v.exec(`${url.pathname}${url.search}`)?.groups;
+        }
+        const unixOptions = unixSocketGroups
+            // The URL parser percent-encodes the path, but the socket path is a filesystem path.
+            ? { socketPath: safeDecode(unixSocketGroups.socketPath), path: unixSocketGroups.path, host: '' }
+            : undefined;
+        const nativeRequestOptions = {
             ...internals.cacheOptions,
-            ...this._unixOptions,
+            ...unixOptions,
             // HTTPS options
             // eslint-disable-next-line @typescript-eslint/naming-convention
             ALPNProtocols: https.alpnProtocols,
@@ -180522,7 +182056,7 @@ class options_Options {
             cert: https.certificate,
             key: https.key,
             passphrase: https.passphrase,
-            pfx: https.pfx,
+            pfx,
             rejectUnauthorized: https.rejectUnauthorized,
             checkServerIdentity: https.checkServerIdentity ?? external_node_tls_.checkServerIdentity,
             servername: https.serverName,
@@ -180537,143 +182071,262 @@ class options_Options {
             crl: https.certificateRevocationLists,
             secureOptions: https.secureOptions,
             // HTTP options
-            lookup: internals.dnsLookup ?? internals.dnsCache?.lookup,
+            lookup: internals.dnsLookup ? getAdaptedLookup(internals.dnsLookup) : (internals.dnsCache ? getDnsCacheLookup(internals.dnsCache) : undefined),
             family: internals.dnsLookupIpVersion,
             agent,
             setHost: internals.setHost,
             method: internals.method,
             maxHeaderSize: internals.maxHeaderSize,
             localAddress: internals.localAddress,
-            headers: internals.headers,
+            // A copy, so a caller editing the native options cannot change these options.
+            headers: cloneHeaders(internals.headers),
             createConnection: internals.createConnection,
-            timeout: internals.http2 ? options_getHttp2TimeoutOption(internals) : undefined,
+            signal: internals.http2 ? internals.signal : undefined,
+            timeout: http2Timeout?.timeout,
+            ...(http2Timeout !== undefined && { _timeoutPhase: http2Timeout.phase }),
+            ...(socketTimeout !== undefined && { _socketTimeout: socketTimeout }),
             // HTTP/2 options
             h2session: internals.h2session,
         };
+        return nativeRequestOptions;
     }
     getRequestFunction() {
-        const url = this._internals.url;
-        const { request } = this._internals;
-        if (!request && url) {
-            return this.getFallbackRequestFunction();
+        const { request: customRequest } = this.#internals;
+        if (!customRequest) {
+            return this.#getFallbackRequestFunction();
         }
-        return request;
-    }
-    getFallbackRequestFunction() {
-        const url = this._internals.url;
-        if (!url) {
-            return;
-        }
-        if (url.protocol === 'https:') {
-            if (this._internals.http2) {
-                if (options_major < 15 || (options_major === 15 && options_minor < 10)) {
-                    const error = new Error('To use the `http2` option, install Node.js 15.10.0 or above');
-                    error.code = 'EUNSUPPORTED';
-                    throw error;
+        const requestWithFallback = (url, options, callback) => {
+            const nativeAgent = getNativeAgent(url, options.agent);
+            const hasInternalSocketTimeout = Object.hasOwn(options, '_socketTimeout');
+            const hasInternalTimeoutPhase = Object.hasOwn(options, '_timeoutPhase');
+            const customRequestOptions = options.timeout !== undefined || hasInternalSocketTimeout || nativeAgent !== options.agent
+                ? {
+                    ...options,
+                    agent: nativeAgent,
+                    timeout: undefined,
                 }
-                return source.auto;
+                : options;
+            if (hasInternalSocketTimeout) {
+                Reflect.deleteProperty(customRequestOptions, '_socketTimeout');
             }
-            return external_node_https_namespaceObject.request;
-        }
-        return external_node_http_.request;
+            if (hasInternalTimeoutPhase) {
+                Reflect.deleteProperty(customRequestOptions, '_timeoutPhase');
+            }
+            const result = customRequest(url, customRequestOptions, callback);
+            if (distribution.promise(result)) {
+                return this.#resolveRequestWithFallback(result, {
+                    url,
+                    options,
+                    callback,
+                });
+            }
+            return result ?? this.#callFallbackRequest(url, options, callback);
+        };
+        return requestWithFallback;
     }
     freeze() {
-        const options = this._internals;
+        const options = this.#internals;
+        // Detach mutable URL values handed out before freezing their owner.
+        if (!Object.isFrozen(options)) {
+            options.url = options.url ? new URL(options.url) : undefined;
+            options.searchParams = options.searchParams ? new URLSearchParams(options.searchParams) : undefined;
+        }
         Object.freeze(options);
         Object.freeze(options.hooks);
-        Object.freeze(options.hooks.afterResponse);
-        Object.freeze(options.hooks.beforeError);
-        Object.freeze(options.hooks.beforeRedirect);
-        Object.freeze(options.hooks.beforeRequest);
-        Object.freeze(options.hooks.beforeRetry);
-        Object.freeze(options.hooks.init);
+        for (const handlers of Object.values(options.hooks)) {
+            Object.freeze(handlers);
+        }
         Object.freeze(options.https);
+        for (const value of Object.values(options.https)) {
+            if (!Array.isArray(value)) {
+                continue;
+            }
+            for (const item of value) {
+                if (distribution.plainObject(item)) {
+                    Object.freeze(item);
+                }
+            }
+            Object.freeze(value);
+        }
         Object.freeze(options.cacheOptions);
         Object.freeze(options.agent);
         Object.freeze(options.headers);
         Object.freeze(options.timeout);
+        Object.freeze(options.pagination);
         Object.freeze(options.retry);
         Object.freeze(options.retry.errorCodes);
         Object.freeze(options.retry.methods);
         Object.freeze(options.retry.statusCodes);
+        for (const value of Object.values(options.headers)) {
+            Object.freeze(value);
+        }
+    }
+    #getCredential(credential) {
+        const { url } = this.#internals;
+        const value = url ? url[credential] : (this.#internals[credential] ?? '');
+        return safeDecode(value);
+    }
+    #setCredential(credential, value) {
+        if (Object.isFrozen(this.#internals)) {
+            throw new TypeError(`Cannot assign to read only option \`${credential}\``);
+        }
+        const { url } = this.#internals;
+        const fixedValue = encodeURIComponent(value);
+        if (url) {
+            url[credential] = fixedValue;
+        }
+        else {
+            this.#internals[credential] = fixedValue;
+        }
+        this.#trackedStateMutations?.options.add(credential);
+    }
+    // Merging assigns into the existing object, while a direct assignment replaces it with a copy.
+    #mergeOrReplace(key, value) {
+        if (this.#merging) {
+            options_safeObjectAssign(this.#internals[key], value);
+        }
+        else {
+            this.#internals[key] = { ...value };
+        }
+    }
+    #createHeadersProxy() {
+        // Replaced proxies can still mutate their detached object, but only the current target owns header intent.
+        return new Proxy(this.#internals.headers, {
+            get(target, property, receiver) {
+                if (typeof property === 'string') {
+                    // Only own properties are headers, so an inherited `Object.prototype` member
+                    // must not read as one.
+                    if (Object.hasOwn(target, property)) {
+                        return Reflect.get(target, property, receiver);
+                    }
+                    const normalizedProperty = property.toLowerCase();
+                    return Object.hasOwn(target, normalizedProperty) ? Reflect.get(target, normalizedProperty, receiver) : undefined;
+                }
+                return Reflect.get(target, property, receiver);
+            },
+            set: (target, property, value) => {
+                if (typeof property === 'string') {
+                    const normalizedProperty = property.toLowerCase();
+                    options_assertValidHeaderName(normalizedProperty);
+                    const isSuccess = Reflect.set(target, normalizedProperty, typeof value === 'number' ? String(value) : value);
+                    if (isSuccess && target === this.#internals.headers) {
+                        this.#explicitHeaders.add(normalizedProperty);
+                        this.#trackedStateMutations?.headers.add(normalizedProperty);
+                    }
+                    return isSuccess;
+                }
+                return Reflect.set(target, property, value);
+            },
+            deleteProperty: (target, property) => {
+                if (typeof property === 'string') {
+                    const normalizedProperty = property.toLowerCase();
+                    const isSuccess = Reflect.deleteProperty(target, normalizedProperty);
+                    if (isSuccess && target === this.#internals.headers) {
+                        this.#explicitHeaders.delete(normalizedProperty);
+                        this.#trackedStateMutations?.headers.add(normalizedProperty);
+                    }
+                    return isSuccess;
+                }
+                return Reflect.deleteProperty(target, property);
+            },
+        });
+    }
+    #getFallbackRequestFunction() {
+        const { url } = this.#internals;
+        if (!url) {
+            return;
+        }
+        if (this.#internals.h2session) {
+            return http2_client.auto;
+        }
+        if (url.protocol === 'https:') {
+            return this.#internals.http2 ? http2_client.auto : external_node_https_namespaceObject.request;
+        }
+        return external_node_http_.request;
+    }
+    #callFallbackRequest(url, options, callback) {
+        const fallbackRequest = this.#getFallbackRequestFunction();
+        if (!fallbackRequest) {
+            throw new TypeError('The request function must return a value');
+        }
+        const fallbackResult = fallbackRequest(url, options, callback);
+        if (fallbackResult === undefined) {
+            throw new TypeError('The request function must return a value');
+        }
+        return distribution.promise(fallbackResult) ? this.#resolveFallbackRequestResult(fallbackResult) : fallbackResult;
+    }
+    async #resolveRequestWithFallback(requestResult, { url, options, callback }) {
+        const result = await requestResult;
+        return result ?? this.#callFallbackRequest(url, options, callback);
+    }
+    async #resolveFallbackRequestResult(fallbackResult) {
+        const resolvedFallbackResult = await fallbackResult;
+        if (resolvedFallbackResult === undefined) {
+            throw new TypeError('The request function must return a value');
+        }
+        return resolvedFallbackResult;
     }
 }
-
-;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/response.js
-
-const response_isResponseOk = (response) => {
-    const { statusCode } = response;
-    const { followRedirect } = response.request.options;
-    const shouldFollow = typeof followRedirect === 'function' ? followRedirect(response) : followRedirect;
-    const limitStatusCode = shouldFollow ? 299 : 399;
-    return (statusCode >= 200 && statusCode <= limitStatusCode) || statusCode === 304;
-};
 /**
-An error to be thrown when server response code is 2xx, and parsing body fails.
-Includes a `response` property.
+The option names are the accessor properties. Everything else on the prototype chain is a
+method or an `Object.prototype` member, neither of which is an option.
 */
-class response_ParseError extends errors_RequestError {
-    name = 'ParseError';
-    code = 'ERR_BODY_PARSE_FAILURE';
-    constructor(error, response) {
-        const { options } = response.request;
-        super(`${error.message} in "${options.url.toString()}"`, error, response.request);
+const optionDescriptors = Object.getOwnPropertyDescriptors(options_Options.prototype);
+const optionNames = new Set(Object.entries(optionDescriptors).filter(([, descriptor]) => descriptor.get !== undefined && descriptor.set !== undefined).map(([name]) => name));
+const options_snapshotCrossOriginState = (options) => ({
+    headers: cloneHeaders(options.getInternalHeaders()),
+    hadCookieJar: options.cookieJar !== undefined,
+    cookieWasExplicitlySet: options.isHeaderExplicitlySet('cookie'),
+    username: options.username,
+    password: options.password,
+    body: options.body,
+    json: options.json,
+    form: options.form,
+    bodySnapshot: options_cloneCrossOriginBodyValue(options.body),
+    jsonSnapshot: options_cloneCrossOriginBodyValue(options.json),
+    formSnapshot: options_cloneCrossOriginBodyValue(options.form),
+});
+const options_cloneCrossOriginBodyValue = (value) => {
+    if (value === undefined || value === null || typeof value !== 'object') {
+        return value;
     }
-}
-const response_parseBody = (response, responseType, parseJson, encoding) => {
-    const { rawBody } = response;
     try {
-        if (responseType === 'text') {
-            return rawBody.toString(encoding);
-        }
-        if (responseType === 'json') {
-            return rawBody.length === 0 ? '' : parseJson(rawBody.toString(encoding));
-        }
-        if (responseType === 'buffer') {
-            return rawBody;
-        }
+        // Snapshot the view's bytes, without retaining or copying its larger backing store.
+        // `structuredClone` normalizes nested Buffer and class prototypes, so comparisons use the same canonical representation.
+        return ArrayBuffer.isView(value) ? new Uint8Array(value.buffer, value.byteOffset, value.byteLength).slice() : structuredClone(value);
     }
-    catch (error) {
-        throw new response_ParseError(error, response);
+    catch {
+        return undefined;
     }
-    throw new response_ParseError({
-        message: `Unknown body type '${responseType}'`,
-        name: 'Error',
-    }, response);
 };
+const options_isUnchangedCrossOriginBodyValue = (currentValue, previousValue, previousSnapshot) => {
+    if (currentValue !== previousValue) {
+        return false;
+    }
+    if (currentValue === undefined || currentValue === null || typeof currentValue !== 'object' || previousSnapshot === undefined) {
+        return true;
+    }
+    try {
+        // Comparison is synchronous, so the current view can share its bytes while the saved snapshot remains owned.
+        const comparableValue = ArrayBuffer.isView(currentValue) ? new Uint8Array(currentValue.buffer, currentValue.byteOffset, currentValue.byteLength) : options_cloneCrossOriginBodyValue(currentValue);
+        return (0,external_node_util_.isDeepStrictEqual)(comparableValue, previousSnapshot);
+    }
+    catch {
+        // A detached view cannot match the bytes saved before the hook ran.
+        return false;
+    }
+};
+const options_isCrossOriginCredentialChanged = (previousUrl, nextUrl, credential) => (nextUrl[credential] !== '' && nextUrl[credential] !== previousUrl[credential]);
+const options_isBodyUnchanged = (options, previousState) => options_isUnchangedCrossOriginBodyValue(options.body, previousState.body, previousState.bodySnapshot)
+    && options_isUnchangedCrossOriginBodyValue(options.json, previousState.json, previousState.jsonSnapshot)
+    && options_isUnchangedCrossOriginBodyValue(options.form, previousState.form, previousState.formSnapshot);
 
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/is-client-request.js
 function is_client_request_isClientRequest(clientRequest) {
-    return clientRequest.writable && !clientRequest.writableEnded;
+    // The request remains a request after its upload has ended.
+    return typeof clientRequest.setHeader === 'function';
 }
 /* harmony default export */ const utils_is_client_request = (is_client_request_isClientRequest);
-
-;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/utils/is-unix-socket-url.js
-// eslint-disable-next-line @typescript-eslint/naming-convention
-function isUnixSocketURL(url) {
-    return url.protocol === 'unix:' || url.hostname === 'unix';
-}
-/**
-Extract the socket path from a UNIX socket URL.
-
-@example
-```
-getUnixSocketPath(new URL('http://unix/foo:/path'));
-//=> '/foo'
-
-getUnixSocketPath(new URL('unix:/foo:/path'));
-//=> '/foo'
-
-getUnixSocketPath(new URL('http://example.com'));
-//=> undefined
-```
-*/
-function is_unix_socket_url_getUnixSocketPath(url) {
-    if (!isUnixSocketURL(url)) {
-        return undefined;
-    }
-    return /(?<socketPath>.+?):(?<path>.+)/.exec(`${url.pathname}${url.search}`)?.groups?.socketPath;
-}
 
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/diagnostics-channel.js
 
@@ -180690,40 +182343,32 @@ const diagnostics_channel_channels = {
 function diagnostics_channel_generateRequestId() {
     return (0,external_node_crypto_.randomUUID)();
 }
-function diagnostics_channel_publishRequestCreate(message) {
-    if (diagnostics_channel_channels.requestCreate.hasSubscribers) {
-        diagnostics_channel_channels.requestCreate.publish(message);
+const diagnostics_channel_publishToChannel = (channel, message) => {
+    if (channel.hasSubscribers) {
+        // Synchronous factories avoid building payloads that nobody observes.
+        channel.publish(typeof message === 'function' ? message() : message);
     }
+};
+function diagnostics_channel_publishRequestCreate(message) {
+    diagnostics_channel_publishToChannel(diagnostics_channel_channels.requestCreate, message);
 }
 function diagnostics_channel_publishRequestStart(message) {
-    if (diagnostics_channel_channels.requestStart.hasSubscribers) {
-        diagnostics_channel_channels.requestStart.publish(message);
-    }
+    diagnostics_channel_publishToChannel(diagnostics_channel_channels.requestStart, message);
 }
 function diagnostics_channel_publishResponseStart(message) {
-    if (diagnostics_channel_channels.responseStart.hasSubscribers) {
-        diagnostics_channel_channels.responseStart.publish(message);
-    }
+    diagnostics_channel_publishToChannel(diagnostics_channel_channels.responseStart, message);
 }
 function diagnostics_channel_publishResponseEnd(message) {
-    if (diagnostics_channel_channels.responseEnd.hasSubscribers) {
-        diagnostics_channel_channels.responseEnd.publish(message);
-    }
+    diagnostics_channel_publishToChannel(diagnostics_channel_channels.responseEnd, message);
 }
 function diagnostics_channel_publishRetry(message) {
-    if (diagnostics_channel_channels.retry.hasSubscribers) {
-        diagnostics_channel_channels.retry.publish(message);
-    }
+    diagnostics_channel_publishToChannel(diagnostics_channel_channels.retry, message);
 }
 function diagnostics_channel_publishError(message) {
-    if (diagnostics_channel_channels.error.hasSubscribers) {
-        diagnostics_channel_channels.error.publish(message);
-    }
+    diagnostics_channel_publishToChannel(diagnostics_channel_channels.error, message);
 }
 function diagnostics_channel_publishRedirect(message) {
-    if (diagnostics_channel_channels.redirect.hasSubscribers) {
-        diagnostics_channel_channels.redirect.publish(message);
-    }
+    diagnostics_channel_publishToChannel(diagnostics_channel_channels.redirect, message);
 }
 
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/core/index.js
@@ -180750,13 +182395,45 @@ function diagnostics_channel_publishRedirect(message) {
 
 
 
-const core_supportsBrotli = is_distribution.string(external_node_process_namespaceObject.versions.brotli);
-const source_core_supportsZstd = is_distribution.string(external_node_process_namespaceObject.versions.zstd);
+
+
+
+
+
+const core_supportsBrotli = distribution.string(external_node_process_namespaceObject.versions.brotli);
+const source_core_supportsZstd = distribution.string(external_node_process_namespaceObject.versions.zstd);
 const core_methodsWithoutBody = new Set(['GET', 'HEAD']);
+const core_singleValueRequestHeaders = new Set([
+    'authorization',
+    'content-length',
+    'host',
+    'proxy-authorization',
+]);
 const core_cacheableStore = new weakable_map_WeakableMap();
-const core_redirectCodes = new Set([300, 301, 302, 303, 304, 307, 308]);
-// Track errors that have been processed by beforeError hooks to preserve custom error types
-const core_errorsProcessedByHooks = new WeakSet();
+const core_redirectCodes = new Set([301, 302, 303, 307, 308]);
+
+const core_transientWriteErrorCodes = new Set(['EPIPE', 'ECONNRESET']);
+// See https://www.rfc-editor.org/rfc/rfc9110#section-7.6.1
+const hopByHopHeaders = new Set([
+    'connection',
+    'keep-alive',
+    'proxy-authenticate',
+    'proxy-authorization',
+    'proxy-connection',
+    'te',
+    'trailer',
+    'transfer-encoding',
+    'upgrade',
+]);
+const core_omittedPipedHeaders = new Set([
+    ...hopByHopHeaders,
+    'host',
+    'authorization',
+    'cookie',
+    'cookie2',
+    'set-cookie',
+    'set-cookie2',
+]);
 const core_proxiedRequestEvents = [
     'socket',
     'connect',
@@ -180765,6 +182442,84 @@ const core_proxiedRequestEvents = [
     'upgrade',
 ];
 const source_core_noop = () => { };
+const isPipedServerResponse = (destination) => destination instanceof external_node_http_.ServerResponse
+    || destination instanceof external_node_http2_.Http2ServerResponse;
+const destroyRequestResult = (result) => {
+    if (!distribution.object(result) || !('destroy' in result) || !distribution.function(result.destroy)) {
+        return;
+    }
+    if ('once' in result && distribution.function(result.once)) {
+        result.once('error', source_core_noop);
+    }
+    result.destroy();
+};
+const createPreRequestErrorTimings = () => {
+    const now = Date.now();
+    return {
+        start: now,
+        error: now,
+        phases: {
+            total: 0,
+        },
+    };
+};
+const core_serializeNativeFormDataBody = (form) => {
+    const response = new globalThis.Response(form);
+    return {
+        body: response.body,
+        contentType: response.headers.get('content-type') ?? 'multipart/form-data',
+    };
+};
+const core_isTransientWriteError = (error) => {
+    const { code } = error;
+    return typeof code === 'string' && core_transientWriteErrorCodes.has(code);
+};
+/**
+Copies headers and their array values without changing names or values.
+*/
+const core_cloneHeaders = (headers) => Object.fromEntries(Object.entries(headers).map(([name, value]) => [name, Array.isArray(value) ? [...value] : value]));
+const core_getConnectionListedHeaders = (headers) => {
+    const connectionListedHeaders = new Set();
+    for (const [header, connectionHeader] of Object.entries(headers)) {
+        const normalizedHeader = header.toLowerCase();
+        if (normalizedHeader !== 'connection' && normalizedHeader !== 'proxy-connection') {
+            continue;
+        }
+        for (const token of getConnectionHeaderTokens(connectionHeader)) {
+            connectionListedHeaders.add(token);
+        }
+    }
+    return connectionListedHeaders;
+};
+const core_getSanitizedUrl = (options) => options?.url ? strip_url_auth_stripUrlAuth(options.url) : '';
+const methodCanHaveBody = (options) => !core_methodsWithoutBody.has(options.method) || (options.method === 'GET' && options.allowGetBody);
+const core_makeProgress = (transferred, total) => {
+    let percent = 0;
+    if (total === transferred) {
+        // Known-size complete transfers (including 0/0) should report 100% rather than 0%.
+        percent = 1;
+    }
+    else if (total) {
+        percent = transferred / total;
+    }
+    return { percent, transferred, total };
+};
+const parseContentLength = (value) => {
+    const length = Number(value);
+    return Number.isNaN(length) ? undefined : length;
+};
+const hasBodyOption = (options) => !distribution.undefined(options?.body) || !distribution.undefined(options?.json) || !distribution.undefined(options?.form);
+const isIterableBody = (body) => distribution.asyncIterable(body) || (distribution.iterable(body) && !distribution.string(body) && !isBuffer(body));
+const hasResponse = (request) => Boolean(request.res);
+const toRequestError = (thrown, request, response) => {
+    const normalizedError = errors_normalizeError(thrown);
+    return new errors_RequestError(normalizedError.message, thrown, request, response);
+};
+const createServerAbortedError = (request) => new errors_ReadError({
+    name: 'Error',
+    message: 'The server aborted pending request',
+    code: 'ECONNRESET',
+}, request);
 class core_Request extends external_node_stream_.Duplex {
     // @ts-expect-error - Ignoring for now.
     ['constructor'];
@@ -180773,40 +182528,79 @@ class core_Request extends external_node_stream_.Duplex {
     options;
     response;
     requestUrl;
-    redirectUrls = [];
+    redirectUrls;
     retryCount = 0;
     _stopReading = false;
-    _stopRetry = source_core_noop;
+    _stopRetry;
     _downloadedSize = 0;
     _uploadedSize = 0;
     _pipedServerResponses = new Set();
+    _preparePipedServerResponse;
     _request;
     _responseSize;
     _bodySize;
-    _unproxyEvents = source_core_noop;
-    _isFromCache;
+    _bodyErrorStream;
+    _nativeFormDataBody;
+    _bodySource;
+    _unproxyEvents;
     _triggerRead = false;
+    // We need this because `this._request` is undefined when using cache. An absent queue means initialization is no longer pending.
     _jobs = [];
-    _cancelTimeouts = source_core_noop;
-    _removeListeners = source_core_noop;
-    _nativeResponse;
+    _cancelTimeouts;
+    _abortListenerDisposer;
     _flushed = false;
+    _startedAt;
+    _requestTimeout;
+    _dispatchedBody;
     _aborted = false;
+    _retrying = false;
+    // Track the terminal error owned by this request so beforeError hooks can preserve custom error types.
+    _beforeErrorResult;
     _expectedContentLength;
     _compressedBytesCount;
-    _requestId = diagnostics_channel_generateRequestId();
-    // We need this because `this._request` if `undefined` when using cache
-    _requestInitialized = false;
-    constructor(url, options, defaults) {
+    _skipRequestEndInFinal = false;
+    _hasWrittenBody = false;
+    _hasWritableBody = false;
+    _discardBodyWrites = false;
+    _incrementalDecode;
+    _requestId;
+    _previousRedirectCount;
+    constructor(url, options, defaults, retrySource) {
         super({
             // Don't destroy immediately, as the error may be emitted on unsuccessful retry
             autoDestroy: false,
             // It needs to be zero because we're just proxying the data to another stream
             highWaterMark: 0,
         });
+        this._requestId = retrySource?._requestId ?? diagnostics_channel_generateRequestId();
+        this.redirectUrls = retrySource ? [...retrySource.redirectUrls] : [];
+        // History spans retries, while redirect limits and dispatch state belong to this attempt.
+        this._previousRedirectCount = this.redirectUrls.length;
+        // Observe the terminal error without consuming unhandled stream errors.
+        const onError = (error) => {
+            // The Promise API routes writable errors through retry and beforeError hooks first.
+            if (this._noPipe && !this.destroyed) {
+                return;
+            }
+            this.off(external_node_events_.errorMonitor, onError);
+            diagnostics_channel_publishError(() => ({
+                requestId: this._requestId,
+                url: core_getSanitizedUrl(this.options),
+                error,
+                timings: this.timings,
+            }));
+        };
+        this.on(external_node_events_.errorMonitor, onError);
         this.on('pipe', (source) => {
             if (this.options.copyPipedHeaders && source?.headers) {
-                Object.assign(this.options.headers, source.headers);
+                const connectionListedHeaders = core_getConnectionListedHeaders(source.headers);
+                for (const [header, value] of Object.entries(source.headers)) {
+                    const normalizedHeader = header.toLowerCase();
+                    if (core_omittedPipedHeaders.has(normalizedHeader) || connectionListedHeaders.has(normalizedHeader) || !this.options.shouldCopyPipedHeader(normalizedHeader)) {
+                        continue;
+                    }
+                    this.options.setPipedHeader(normalizedHeader, value);
+                }
             }
         });
         this.on('newListener', event => {
@@ -180816,19 +182610,24 @@ class core_Request extends external_node_stream_.Duplex {
         });
         try {
             this.options = new options_Options(url, options, defaults);
+            const previousFormDataBody = retrySource?._nativeFormDataBody;
+            // Multipart provenance belongs to the serialized body, not a replacement payload.
+            if (previousFormDataBody?.body === this.options.body) {
+                this._nativeFormDataBody = previousFormDataBody;
+            }
             if (!this.options.url) {
                 if (this.options.prefixUrl === '') {
                     throw new TypeError('Missing `url` property');
                 }
                 this.options.url = '';
             }
-            this.requestUrl = this.options.url;
+            this.requestUrl = new URL(retrySource?.requestUrl ?? this.options.url);
             // Publish request creation event
-            diagnostics_channel_publishRequestCreate({
+            diagnostics_channel_publishRequestCreate(() => ({
                 requestId: this._requestId,
-                url: this.options.url?.toString() ?? '',
+                url: core_getSanitizedUrl(this.options),
                 method: this.options.method,
-            });
+            }));
         }
         catch (error) {
             const { options } = error;
@@ -180845,7 +182644,8 @@ class core_Request extends external_node_stream_.Duplex {
                     }
                     else {
                         // Options is undefined, skip _beforeError and destroy directly
-                        const requestError = error instanceof errors_RequestError ? error : new errors_RequestError(error.message, error, this);
+                        const normalizedError = errors_normalizeError(error);
+                        const requestError = normalizedError instanceof errors_RequestError ? normalizedError : new errors_RequestError(normalizedError.message, error, this);
                         this.destroy(requestError);
                     }
                 });
@@ -180853,41 +182653,8 @@ class core_Request extends external_node_stream_.Duplex {
             return;
         }
         // Important! If you replace `body` in a handler with another stream, make sure it's readable first.
-        // The below is run only once.
-        const { body } = this.options;
-        if (is_distribution.nodeStream(body)) {
-            body.once('error', error => {
-                if (this._flushed) {
-                    this._beforeError(new errors_UploadError(error, this));
-                }
-                else {
-                    this.flush = async () => {
-                        this.flush = async () => { };
-                        this._beforeError(new errors_UploadError(error, this));
-                    };
-                }
-            });
-        }
-        if (this.options.signal) {
-            const abort = () => {
-                // See https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static#return_value
-                if (this.options.signal?.reason?.name === 'TimeoutError') {
-                    this.destroy(new errors_TimeoutError(this.options.signal.reason, this.timings, this));
-                }
-                else {
-                    this.destroy(new core_errors_AbortError(this));
-                }
-            };
-            if (this.options.signal.aborted) {
-                abort();
-            }
-            else {
-                this.options.signal.addEventListener('abort', abort);
-                this._removeListeners = () => {
-                    this.options.signal?.removeEventListener('abort', abort);
-                };
-            }
-        }
+        // Observe early errors, then transfer the subscription when handlers or hooks replace the body.
+        this._attachBodyErrorListener(this.options.body);
     }
     async flush() {
         if (this._flushed) {
@@ -180895,67 +182662,91 @@ class core_Request extends external_node_stream_.Duplex {
         }
         this._flushed = true;
         try {
+            this._attachAbortListener();
+            if (this.destroyed) {
+                return;
+            }
+            this._attachBodyErrorListener(this.options.body);
             await this._finalizeBody();
             if (this.destroyed) {
                 return;
             }
+            this._hasWritableBody = this._canWriteBody();
             await this._makeRequest();
             if (this.destroyed) {
                 this._request?.destroy();
                 return;
             }
             // Queued writes etc.
-            for (const job of this._jobs) {
-                job();
+            while (this._jobs?.length) {
+                this._jobs.shift().run();
             }
             // Prevent memory leak
-            this._jobs.length = 0;
-            this._requestInitialized = true;
+            this._jobs = undefined;
         }
         catch (error) {
             this._beforeError(error);
         }
     }
-    _beforeError(error) {
+    _beforeError(thrown) {
         if (this._stopReading) {
             return;
         }
+        let error = errors_normalizeError(thrown);
         const { response, options } = this;
-        const attemptCount = this.retryCount + (error.name === 'RetryError' ? 0 : 1);
+        const attemptCount = this.retryCount + 1;
         this._stopReading = true;
-        if (!(error instanceof errors_RequestError)) {
-            error = new errors_RequestError(error.message, error, this);
+        if (error instanceof core_timed_out_TimeoutError) {
+            error = this._createTimeoutError(error);
+        }
+        else if (!(error instanceof errors_RequestError)) {
+            error = new errors_RequestError(error.message, thrown, this);
         }
         const typedError = error;
         void (async () => {
             // Node.js parser is really weird.
             // It emits post-request Parse Errors on the same instance as previous request. WTF.
             // Therefore, we need to check if it has been destroyed as well.
-            //
-            // Furthermore, Node.js 16 `response.destroy()` doesn't immediately destroy the socket,
-            // but makes the response unreadable. So we additionally need to check `response.readable`.
             if (response?.readable && !response.rawBody && !this._request?.socket?.destroyed) {
-                // @types/node has incorrect typings. `setEncoding` accepts `null` as well.
-                response.setEncoding(this.readableEncoding);
-                const success = await this._setRawBody(response);
-                if (success) {
-                    response.body = response.rawBody.toString();
+                await this._setRawBody(response);
+            }
+            if (!this.destroyed && response?.rawBody && response.body === undefined) {
+                try {
+                    // `error.response` is typed with the request's `responseType`, so honour it here. The
+                    // body is assigned right below, so the cast is only visible while parsing.
+                    response.body = response_parseBody(response, options.responseType, options.parseJson, options.encoding);
                 }
+                catch {
+                    // Preserve the original request error when parsing its response body also fails.
+                    try {
+                        response.body = response_decodeUint8Array(response.rawBody, options.encoding);
+                    }
+                    catch { }
+                }
+            }
+            if (this.destroyed) {
+                return;
             }
             if (this.listenerCount('retry') !== 0) {
                 let backoff;
                 try {
                     let retryAfter;
                     if (response && 'retry-after' in response.headers) {
-                        retryAfter = Number(response.headers['retry-after']);
-                        if (Number.isNaN(retryAfter)) {
-                            retryAfter = Date.parse(response.headers['retry-after']) - Date.now();
-                            if (retryAfter <= 0) {
-                                retryAfter = 1;
-                            }
+                        const retryAfterHeader = response.headers['retry-after'];
+                        if (/^\d+$/v.test(retryAfterHeader)) {
+                            retryAfter = Number(retryAfterHeader) * 1000;
                         }
-                        else {
-                            retryAfter *= 1000;
+                        else if (Number.isNaN(Number(retryAfterHeader))) {
+                            // The asctime HTTP-date format has no timezone marker, but represents UTC (RFC 9110, section 5.6.7).
+                            const date = /^\w{3} \w{3} [\d ]\d \d{2}:\d{2}:\d{2} \d{4}$/v.test(retryAfterHeader) ? `${retryAfterHeader} GMT` : retryAfterHeader;
+                            retryAfter = Date.parse(date) - Date.now();
+                        }
+                        if (retryAfter === undefined || Number.isNaN(retryAfter)) {
+                            // Invalid `Retry-After` values must be ignored. See https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3
+                            retryAfter = undefined;
+                        }
+                        else if (retryAfter < 0) {
+                            retryAfter = 0;
                         }
                     }
                     const retryOptions = options.retry;
@@ -180964,12 +182755,12 @@ class core_Request extends external_node_stream_.Duplex {
                         retryOptions,
                         error: typedError,
                         retryAfter,
-                        computedValue: retryOptions.maxRetryAfter ?? options.timeout.request ?? Number.POSITIVE_INFINITY,
+                        computedValue: retryOptions.maxRetryAfter ?? options.timeout.request ?? Infinity,
                     });
                     // When enforceRetryRules is true, respect the retry rules (limit, methods, statusCodes, errorCodes)
                     // before calling the user's calculateDelay function. If computedValue is 0 (meaning retry is not allowed
                     // based on these rules), skip calling calculateDelay entirely.
-                    // When false (default), always call calculateDelay, allowing it to override retry decisions.
+                    // When false, always call calculateDelay, allowing it to override retry decisions.
                     if (retryOptions.enforceRetryRules && computedValue === 0) {
                         backoff = 0;
                     }
@@ -180984,10 +182775,17 @@ class core_Request extends external_node_stream_.Duplex {
                     }
                 }
                 catch (error_) {
-                    void this._error(new errors_RequestError(error_.message, error_, this));
+                    if (!this.destroyed) {
+                        void this._error(toRequestError(error_, this));
+                    }
                     return;
                 }
-                if (backoff) {
+                // A retry calculation can finish after cancellation has destroyed this request.
+                if (this.destroyed) {
+                    return;
+                }
+                // Node turns overflowing timer delays into 1 ms. Stop retrying instead of running before the requested delay.
+                if (backoff && backoff <= 2_147_483_647) {
                     await new Promise(resolve => {
                         const timeout = setTimeout(resolve, backoff);
                         this._stopRetry = () => {
@@ -181001,18 +182799,31 @@ class core_Request extends external_node_stream_.Duplex {
                     }
                     // Capture body BEFORE hooks run to detect reassignment
                     const bodyBeforeHooks = this.options.body;
+                    const boundaryBeforeRetryHooks = options_getUrlPrefixBoundary(this.options);
+                    const urlBeforeRetryHooks = this.options.hooks.beforeRetry.length > 0 ? boundaryBeforeRetryHooks.url : undefined;
+                    const stateBeforeRetryHooks = urlBeforeRetryHooks ? options_snapshotCrossOriginState(this.options) : undefined;
+                    let changedState;
                     try {
-                        for (const hook of this.options.hooks.beforeRetry) {
-                            // eslint-disable-next-line no-await-in-loop
-                            await hook(typedError, this.retryCount + 1);
+                        changedState = await this.options.trackStateMutations(async (changedState) => {
+                            for (const hook of this.options.hooks.beforeRetry) {
+                                // eslint-disable-next-line no-await-in-loop
+                                await hook(typedError, this.retryCount + 1);
+                                if (this.destroyed) {
+                                    break;
+                                }
+                            }
+                            return changedState;
+                        });
+                        // Cancellation during an async hook leaves this attempt without a retry.
+                        if (this.destroyed) {
+                            return;
                         }
+                        this.options.applyNextRequestMutations(boundaryBeforeRetryHooks, stateBeforeRetryHooks, changedState);
                     }
                     catch (error_) {
-                        void this._error(new errors_RequestError(error_.message, error_, this));
-                        return;
-                    }
-                    // Something forced us to abort the retry
-                    if (this.destroyed) {
+                        if (!this.destroyed) {
+                            void this._error(toRequestError(error_, this));
+                        }
                         return;
                     }
                     // Preserve stream body reassigned in beforeRetry hooks.
@@ -181028,46 +182839,87 @@ class core_Request extends external_node_stream_.Duplex {
                     // 2. If body was reassigned, we MUST destroy the OLD stream to prevent memory leaks
                     // 3. We must restore the body reference after destroy() for identity checks in promise wrapper
                     // 4. We cannot use the normal setter after destroy() because it validates stream readability
-                    if (bodyWasReassigned) {
-                        const oldBody = bodyBeforeHooks;
-                        // Temporarily clear body to prevent destroy() from destroying the new stream
-                        this.options.body = undefined;
-                        this.destroy();
-                        // Clean up the old stream resource if it's a stream and different from new body
-                        // (edge case: if old and new are same stream object, don't destroy it)
-                        if (is_distribution.nodeStream(oldBody) && oldBody !== bodyAfterHooks) {
-                            oldBody.destroy();
+                    /*
+                    The retry handoff destroys this request. A failure afterward leaves it without a next attempt, so this request still owns closing the piped destination and reporting the error.
+                    */
+                    try {
+                        if (hasBodyOptionChanged(changedState)) {
+                            this.options.resetUnchangedBodyHeaders(changedState);
                         }
-                        // Restore new body for promise wrapper's identity check
-                        // We bypass the setter because it validates stream.readable (which fails for destroyed request)
-                        // Type assertion is necessary here to access private _internals without exposing internal API
-                        if (is_distribution.nodeStream(bodyAfterHooks) && (bodyAfterHooks.readableEnded || bodyAfterHooks.destroyed)) {
-                            throw new TypeError('The reassigned stream body must be readable. Ensure you provide a fresh, readable stream in the beforeRetry hook.');
+                        this._retrying = true;
+                        if (bodyWasReassigned) {
+                            const oldBody = bodyBeforeHooks;
+                            // Temporarily clear body to prevent destroy() from destroying the new stream
+                            this.options.body = undefined;
+                            this.destroy();
+                            // `_destroy` already tore down the dispatched body, so only clean up a
+                            // different one here.
+                            if (oldBody !== bodyAfterHooks && oldBody !== this._dispatchedBody?.body) {
+                                this._destroyBody(oldBody);
+                            }
+                            // Restore new body for promise wrapper's identity check
+                            if (distribution.nodeStream(bodyAfterHooks) && (bodyAfterHooks.readableEnded || bodyAfterHooks.destroyed)) {
+                                throw new TypeError('The reassigned stream body must be readable. Ensure you provide a fresh, readable stream in the beforeRetry hook.');
+                            }
+                            this.options.body = bodyAfterHooks;
                         }
-                        this.options._internals.body = bodyAfterHooks;
-                    }
-                    else {
-                        // Body wasn't reassigned - use normal destroy flow which handles body cleanup
-                        this.destroy();
-                        // Note: We do NOT restore the body reference here. The stream was destroyed by _destroy()
-                        // and should not be accessed. The promise wrapper will see that body identity hasn't changed
-                        // and will detect it's a consumed stream, which is the correct behavior.
-                    }
-                    // Publish retry event
-                    diagnostics_channel_publishRetry({
-                        requestId: this._requestId,
-                        retryCount: this.retryCount + 1,
-                        error: typedError,
-                        delay: backoff,
-                    });
-                    this.emit('retry', this.retryCount + 1, error, (updatedOptions) => {
-                        const request = new core_Request(options.url, updatedOptions, options);
-                        request.retryCount = this.retryCount + 1;
-                        external_node_process_namespaceObject.nextTick(() => {
-                            void request.flush();
+                        else {
+                            // Body wasn't reassigned - use normal destroy flow which handles body cleanup
+                            this.destroy();
+                            // Note: We do NOT restore the body reference here. The stream was destroyed by _destroy()
+                            // and should not be accessed. The promise wrapper will see that body identity hasn't changed
+                            // and will detect it's a consumed stream, which is the correct behavior.
+                        }
+                        // Native FormData can be re-serialized, so replay it instead of failing with a consumed body.
+                        if (this._nativeFormDataBody !== undefined && this.options.body === this._nativeFormDataBody.body) {
+                            this._reserializeFormDataBody(this.options, changedState.headers.has('content-type'));
+                        }
+                        // Publish retry event
+                        diagnostics_channel_publishRetry(() => ({
+                            requestId: this._requestId,
+                            retryCount: this.retryCount + 1,
+                            error: typedError,
+                            delay: backoff,
+                        }));
+                        this.emit('retry', this.retryCount + 1, error, (updatedOptions) => {
+                            const request = new core_Request(undefined, undefined, options, this);
+                            request.retryCount = this.retryCount + 1;
+                            try {
+                                if (updatedOptions !== undefined) {
+                                    const nextOptions = updatedOptions instanceof options_Options ? updatedOptions : cloneRawOptions(updatedOptions);
+                                    const previousBoundary = options_getUrlPrefixBoundary(request.options);
+                                    request.options.mergeNextRequestOptions(nextOptions, {
+                                        previousUrl: previousBoundary.url,
+                                        previousState: options_snapshotCrossOriginState(request.options),
+                                        previousBoundary,
+                                    });
+                                }
+                            }
+                            catch (error) {
+                                // The next attempt owns any accepted replacement body, also when its update fails validation.
+                                external_node_process_namespaceObject.nextTick(() => {
+                                    request._beforeError(error);
+                                });
+                                return request;
+                            }
+                            finally {
+                                request._attachBodyErrorListener(request.options.body);
+                            }
+                            external_node_process_namespaceObject.nextTick(() => {
+                                void request.flush();
+                            });
+                            return request;
                         });
-                        return request;
-                    });
+                    }
+                    catch (error_) {
+                        // A failed retry handoff can leave a new body on an already destroyed request. Nothing dispatched it, so this rollback owns its cleanup. Before destruction, `_destroy` owns it instead.
+                        if (this.destroyed && this.options.body !== this._dispatchedBody?.body) {
+                            this._destroyBody(this.options.body);
+                        }
+                        this._closePipedServerResponses();
+                        void this._error(toRequestError(error_, this));
+                        return;
+                    }
                     return;
                 }
             }
@@ -181085,108 +182937,256 @@ class core_Request extends external_node_stream_.Duplex {
             }
             let data;
             while ((data = response.read()) !== null) {
-                this._downloadedSize += data.length; // eslint-disable-line @typescript-eslint/restrict-plus-operands
+                if (this._noPipe && typeof data === 'string') {
+                    data = external_node_buffer_.Buffer.from(data, response.readableEncoding ?? undefined);
+                }
+                this._downloadedSize += typeof data === 'string' ? external_node_buffer_.Buffer.byteLength(data, response.readableEncoding ?? undefined) : byteLength(data);
+                if (this._incrementalDecode) {
+                    try {
+                        const decodedChunk = typeof data === 'string' ? data : this._incrementalDecode.decoder.decode(data, { stream: true });
+                        if (decodedChunk.length > 0) {
+                            this._incrementalDecode.chunks.push(decodedChunk);
+                        }
+                    }
+                    catch {
+                        this._incrementalDecode = undefined;
+                    }
+                }
                 const progress = this.downloadProgress;
                 if (progress.percent < 1) {
-                    this.emit('downloadProgress', progress);
+                    this._emitProgress('downloadProgress', progress);
                 }
-                this.push(data);
+                if (this._stopReading || !this.push(data) || this._stopReading) {
+                    return;
+                }
             }
         }
     }
+    // Fail at the call site: a write buffered by `cork()` must be refused before entering the writable queue.
+    write(chunk, encoding, callback) {
+        if (this.isReadonly) {
+            const error = new TypeError('The stream is read-only: the request body is provided by the `body`, `json` or `form` option.');
+            this.destroy(error);
+            // Like a write to a destroyed stream, the refused write still reports to its callback.
+            const writeCallback = typeof encoding === 'function' ? encoding : callback;
+            if (writeCallback) {
+                external_node_process_namespaceObject.nextTick(writeCallback, error);
+            }
+            return false;
+        }
+        return super.write(chunk, encoding, callback);
+    }
     _write(chunk, encoding, callback) {
         const write = () => {
+            if (this._discardBodyWrites) {
+                callback();
+                return;
+            }
+            // The `body`, `json` or `form` option owns the request body, so a user write would land
+            // past the framed `content-length` and corrupt the request.
+            if (this.isReadonly) {
+                callback(new TypeError('The stream is read-only: the request body is provided by the `body`, `json` or `form` option.'));
+                return;
+            }
+            this._hasWrittenBody = true;
             this._writeRequest(chunk, encoding, callback);
         };
-        if (this._requestInitialized) {
-            write();
+        if (this._jobs) {
+            this._jobs.push({ run: write, cancel: callback });
         }
         else {
-            this._jobs.push(write);
+            write();
         }
     }
     _final(callback) {
         const endRequest = () => {
-            // We need to check if `this._request` is present,
-            // because it isn't when we use cache.
-            if (!this._request || this._request.destroyed) {
+            if (this._discardBodyWrites) {
+                this._hasWritableBody = false;
                 callback();
                 return;
             }
-            this._request.end((error) => {
+            if (this._skipRequestEndInFinal) {
+                this._skipRequestEndInFinal = false;
+                callback();
+                return;
+            }
+            const request = this._request;
+            // We need to check if `this._request` is present,
+            // because it isn't when we use cache.
+            if (!request || request.destroyed) {
+                this._hasWritableBody = false;
+                callback();
+                return;
+            }
+            const onEnd = (error) => {
                 // The request has been destroyed before `_final` finished.
                 // See https://github.com/nodejs/node/issues/39356
-                if (this._request?._writableState?.errored) {
+                if (request?._writableState?.errored) {
                     return;
                 }
-                if (!error) {
-                    this._bodySize = this._uploadedSize;
-                    this.emit('uploadProgress', this.uploadProgress);
-                    this._request?.emit('upload-complete');
+                this._hasWritableBody = false;
+                if (error && this._request === request) {
+                    // `ClientRequest.end()` can report the same failure as the request's `error` event. Route it through Got's retry handling without completing `_final`, so this Duplex does not finish a failed upload.
+                    this._beforeError(error);
+                    return;
                 }
-                callback(error);
-            });
+                this._emitUploadComplete(request);
+                callback();
+            };
+            // A custom transport can finish its upload before Got adopts the native request.
+            if (request.writableFinished) {
+                onEnd();
+            }
+            else {
+                request.end(onEnd);
+            }
         };
-        if (this._requestInitialized) {
-            endRequest();
+        if (this._jobs) {
+            this._jobs.push({ run: endRequest, cancel: callback });
         }
         else {
-            this._jobs.push(endRequest);
+            endRequest();
         }
     }
     _destroy(error, callback) {
         this._stopReading = true;
         this.flush = async () => { };
+        // Got owns a piped `ServerResponse`: it copied the status code and headers into it, so a
+        // request that fails would leave the client waiting forever. A retry only replaces the
+        // request, so the destination belongs to whichever attempt comes next. Node emits `close`
+        // after `error`, so an `error` listener can still answer the client itself, such as with a
+        // 502, and only a destination nobody ended is closed.
+        if (!this._retrying) {
+            this.once('close', () => {
+                this._closePipedServerResponses();
+            });
+        }
         // Prevent further retries
-        this._stopRetry();
-        this._cancelTimeouts();
-        this._removeListeners();
+        this._stopRetry?.();
+        this._cancelTimeouts?.();
+        clearTimeout(this._requestTimeout);
+        this._detachAbortListener();
+        this._attachBodyErrorListener(undefined);
+        this._destroyInFlightAlpnSocket();
         if (this.options) {
-            const { body } = this.options;
-            if (is_distribution.nodeStream(body)) {
-                body.destroy();
+            // Tear down the body this request dispatched, or the original body if dispatch never started. A hook can install a different body before destruction, and only an actual retry handoff transfers ownership to the next attempt.
+            const ownedBody = this._dispatchedBody === undefined ? this.options.body : this._dispatchedBody.body;
+            this._destroyBody(ownedBody);
+            if (!this._retrying && this.options.body !== ownedBody) {
+                // Nothing dispatched the current body, so a terminal request still owns it.
+                this._destroyBody(this.options.body);
             }
         }
-        if (this._request) {
-            this._request.destroy();
-        }
+        destroyRequestResult(this._request ?? this.response);
         // Workaround: http-timer only sets timings.end when the response emits 'end'.
         // When a stream is destroyed before completion, the 'end' event may not fire,
         // leaving timings.end undefined. This should ideally be fixed in http-timer
         // by listening to the 'close' event, but we handle it here for now.
-        // Only set timings.end if there was no error or abort (to maintain semantic correctness).
+        // Only use the fallback when neither a native failure nor an explicit abort has been recorded.
         const timings = this._request?.timings;
-        if (timings && is_distribution.undefined(timings.end) && !is_distribution.undefined(timings.response) && is_distribution.undefined(timings.error) && is_distribution.undefined(timings.abort)) {
+        if (timings && !this._aborted && distribution.undefined(timings.end) && !distribution.undefined(timings.response) && distribution.undefined(timings.error) && distribution.undefined(timings.abort)) {
             timings.end = Date.now();
-            if (is_distribution.undefined(timings.phases.total)) {
+            if (distribution.undefined(timings.phases.total)) {
                 timings.phases.download = timings.end - timings.response;
                 timings.phases.total = timings.end - timings.start;
             }
         }
+        const jobs = this._jobs;
+        this._jobs = undefined;
+        if (jobs) {
+            const initializationError = error ?? Object.assign(new Error('The stream was destroyed before initialization completed'), { code: 'ERR_STREAM_DESTROYED' });
+            for (const job of jobs) {
+                job.cancel(initializationError);
+            }
+        }
         // Preserve custom errors returned by beforeError hooks.
         // For other errors, wrap non-RequestError instances for consistency.
-        if (error !== null && !is_distribution.undefined(error)) {
-            const processedByHooks = error instanceof Error && core_errorsProcessedByHooks.has(error);
-            if (!processedByHooks && !(error instanceof errors_RequestError)) {
-                error = error instanceof Error
-                    ? new errors_RequestError(error.message, error, this)
-                    : new errors_RequestError(String(error), {}, this);
-            }
+        if (error !== null && error !== this._beforeErrorResult && !(error instanceof errors_RequestError)) {
+            error = toRequestError(error, this);
         }
         callback(error);
     }
     pipe(destination, options) {
-        if (destination instanceof external_node_http_.ServerResponse) {
+        if (isPipedServerResponse(destination)) {
             this._pipedServerResponses.add(destination);
+            this._preparePipedServerResponse?.(destination);
         }
         return super.pipe(destination, options);
     }
     unpipe(destination) {
-        if (destination instanceof external_node_http_.ServerResponse) {
+        if (destination === undefined) {
+            this._pipedServerResponses.clear();
+        }
+        else if (isPipedServerResponse(destination)) {
             this._pipedServerResponses.delete(destination);
         }
         super.unpipe(destination);
         return this;
+    }
+    // Got copied the status code and headers into every `ServerResponse` it is piped into, so it
+    // owns the response and has to end it. A request that ends without one leaves the client
+    // waiting forever.
+    _closePipedServerResponses() {
+        for (const destination of this._pipedServerResponses) {
+            if (destination.writableEnded) {
+                continue;
+            }
+            // An HTTP/2 stream destroyed without an error is reset with `NO_ERROR`, which the client
+            // reads as a complete response, so the failure has to be in the reset code.
+            if (destination instanceof external_node_http2_.Http2ServerResponse) {
+                destination.stream.close(external_node_http2_.constants.NGHTTP2_INTERNAL_ERROR);
+            }
+            else {
+                destination.destroy();
+            }
+        }
+        this._pipedServerResponses.clear();
+    }
+    /**
+    Disposes the request's current abort subscription.
+    */
+    _detachAbortListener() {
+        this._abortListenerDisposer?.[Symbol.dispose]();
+        this._abortListenerDisposer = undefined;
+    }
+    _attachAbortListener() {
+        this._detachAbortListener();
+        if (this.destroyed) {
+            return;
+        }
+        const { signal } = this.options;
+        if (!signal) {
+            return;
+        }
+        const abort = () => {
+            this._aborted = true;
+            this._destroyInFlightAlpnSocket();
+            // See https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static#return_value
+            if (signal.reason?.name === 'TimeoutError') {
+                this.destroy(this._createTimeoutError(signal.reason));
+            }
+            else {
+                this.destroy(new core_errors_AbortError(this));
+            }
+        };
+        if (signal.aborted) {
+            abort();
+        }
+        else {
+            this._abortListenerDisposer = (0,external_node_events_.addAbortListener)(signal, abort);
+        }
+    }
+    _createTimeoutError(error) {
+        return new errors_TimeoutError(error, this.timings ?? createPreRequestErrorTimings(), this);
+    }
+    _destroyInFlightAlpnSocket() {
+        this._requestOptions?._alpnSocket?.destroy();
+    }
+    _shouldIncrementallyDecodeBody() {
+        const { responseType, encoding } = this.options;
+        return Boolean(this._noPipe)
+            && (responseType === 'text' || responseType === 'json')
+            && response_isUtf8Encoding(encoding);
     }
     _checkContentLengthMismatch() {
         if (this.options.strictContentLength && this._expectedContentLength !== undefined) {
@@ -181204,40 +183204,50 @@ class core_Request extends external_node_stream_.Duplex {
         }
         return false;
     }
+    // A `beforeRequest` or `beforeRedirect` hook can assign a `FormData` body, and only this
+    // place turns one into a stream, so it runs again once the hooks have had their say.
+    _serializeFormDataBody(options, contentTypeChanged) {
+        if (!(options.body instanceof FormData)) {
+            return;
+        }
+        const headers = options.getInternalHeaders();
+        const { body, contentType } = core_serializeNativeFormDataBody(options.body);
+        // Every serialization picks a new boundary, so a header Got generated for an earlier one
+        // no longer names it. Only a header the caller set itself survives.
+        const contentTypeWasGenerated = !contentTypeChanged && (distribution.undefined(headers['content-type']) || this._nativeFormDataBody?.contentTypeWasGenerated === true);
+        this._nativeFormDataBody = {
+            form: options.body,
+            body,
+            contentTypeWasGenerated,
+        };
+        if (contentTypeWasGenerated) {
+            options.setGeneratedHeader('content-type', contentType);
+        }
+        options.body = body;
+    }
     async _finalizeBody() {
         const { options } = this;
-        const { headers } = options;
-        const isForm = !is_distribution.undefined(options.form);
+        const headers = options.getInternalHeaders();
+        const isForm = !distribution.undefined(options.form);
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        const isJSON = !is_distribution.undefined(options.json);
-        const isBody = !is_distribution.undefined(options.body);
-        const cannotHaveBody = core_methodsWithoutBody.has(options.method) && !(options.method === 'GET' && options.allowGetBody);
+        const isJSON = !distribution.undefined(options.json);
+        const isBody = !distribution.undefined(options.body);
+        const cannotHaveBody = !methodCanHaveBody(options);
         if (isForm || isJSON || isBody) {
             if (cannotHaveBody) {
                 throw new TypeError(`The \`${options.method}\` method cannot be used with a body`);
             }
             // Serialize body
-            const noContentType = !is_distribution.string(headers['content-type']);
+            const noContentType = distribution.undefined(headers['content-type']);
             if (isBody) {
-                // Body is spec-compliant FormData
-                if (lib_isFormData(options.body)) {
-                    const encoder = new FormDataEncoder(options.body);
-                    if (noContentType) {
-                        headers['content-type'] = encoder.headers['Content-Type'];
-                    }
-                    if ('Content-Length' in encoder.headers) {
-                        headers['content-length'] = encoder.headers['Content-Length'];
-                    }
-                    options.body = encoder.encode();
+                if (Object.prototype.toString.call(options.body) === '[object FormData]' && !(options.body instanceof FormData)) {
+                    throw new TypeError('Non-native FormData is not supported. Use globalThis.FormData instead.');
                 }
-                // Special case for https://github.com/form-data/form-data
-                if (is_form_data_isFormData(options.body) && noContentType) {
-                    headers['content-type'] = `multipart/form-data; boundary=${options.body.getBoundary()}`;
-                }
+                this._serializeFormDataBody(options, false);
             }
             else if (isForm) {
                 if (noContentType) {
-                    headers['content-type'] = 'application/x-www-form-urlencoded';
+                    options.setGeneratedHeader('content-type', 'application/x-www-form-urlencoded');
                 }
                 const { form } = options;
                 options.form = undefined;
@@ -181245,13 +183255,13 @@ class core_Request extends external_node_stream_.Duplex {
             }
             else {
                 if (noContentType) {
-                    headers['content-type'] = 'application/json';
+                    options.setGeneratedHeader('content-type', 'application/json');
                 }
                 const { json } = options;
                 options.json = undefined;
                 options.body = options.stringifyJson(json);
             }
-            const uploadBodySize = await get_body_size_getBodySize(options.body, options.headers);
+            const uploadBodySize = get_body_size_getBodySize(options.body, headers);
             // See https://tools.ietf.org/html/rfc7230#section-3.3.2
             // A user agent SHOULD send a Content-Length in a request message when
             // no Transfer-Encoding is sent and the request method defines a meaning
@@ -181261,192 +183271,469 @@ class core_Request extends external_node_stream_.Duplex {
             // Content-Length header field when the request message does not contain
             // a payload body and the method semantics do not anticipate such a
             // body.
-            if (is_distribution.undefined(headers['content-length']) && is_distribution.undefined(headers['transfer-encoding']) && !cannotHaveBody && !is_distribution.undefined(uploadBodySize)) {
+            if (distribution.undefined(headers['content-length']) && distribution.undefined(headers['transfer-encoding']) && !cannotHaveBody && !distribution.undefined(uploadBodySize)) {
                 headers['content-length'] = String(uploadBodySize);
             }
         }
-        if (options.responseType === 'json' && !('accept' in options.headers)) {
-            options.headers.accept = 'application/json';
+        if (options.responseType === 'json' && !('accept' in headers)) {
+            headers.accept = 'application/json';
         }
-        this._bodySize = Number(headers['content-length']) || undefined;
+        this._bodySize = parseContentLength(headers['content-length']);
     }
     async _onResponseBase(response) {
-        // This will be called e.g. when using cache so we need to check if this request has been aborted.
-        if (this.isAborted) {
+        // This will be called e.g. when using cache so we need to check if this request has stopped.
+        if (this._stopReading) {
             return;
         }
         const { options } = this;
         const { url } = options;
-        this._nativeResponse = response;
+        const nativeResponse = response;
         const statusCode = response.statusCode;
         const { method } = options;
+        const redirectLocationHeader = response.headers.location;
+        const redirectLocation = Array.isArray(redirectLocationHeader) ? redirectLocationHeader[0] : redirectLocationHeader;
+        const isRedirect = Boolean(redirectLocation && core_redirectCodes.has(statusCode));
         // Skip decompression for responses that must not have bodies per RFC 9110:
         // - HEAD responses (any status code)
         // - 1xx (Informational): 100, 101, 102, 103, etc.
         // - 204 (No Content)
         // - 205 (Reset Content)
         // - 304 (Not Modified)
-        const hasNoBody = method === 'HEAD'
-            || (statusCode >= 100 && statusCode < 200)
-            || statusCode === 204
-            || statusCode === 205
-            || statusCode === 304;
-        if (options.decompress && !hasNoBody) {
-            // When strictContentLength is enabled, track compressed bytes by listening to
-            // the native response's data events before decompression
-            if (options.strictContentLength) {
+        const hasNoBody = isResponseBodyless(method, statusCode);
+        const prepareResponse = (response) => {
+            if (!Object.hasOwn(response, 'headers')) {
+                Object.defineProperty(response, 'headers', {
+                    value: response.headers,
+                    enumerable: true,
+                    writable: true,
+                    configurable: true,
+                });
+            }
+            response.statusMessage ||= external_node_http_.STATUS_CODES[statusCode]; // eslint-disable-line @typescript-eslint/prefer-nullish-coalescing -- The status message can be empty.
+            response.url = strip_url_auth_stripUrlAuth(options.url);
+            response.requestUrl = this.requestUrl;
+            response.redirectUrls = this.redirectUrls;
+            response.request = this;
+            response.isFromCache = nativeResponse.fromCache ?? false;
+            response.ip = this.ip;
+            response.retryCount = this.retryCount;
+            return response;
+        };
+        // A response from an earlier attempt or redirect hop is not this response. `_beforeError`
+        // must not buffer its body or read its `retry-after` when this response is rejected.
+        this.response = undefined;
+        let typedResponse = prepareResponse(response);
+        this.response = typedResponse;
+        if (options.timeout.read !== undefined) {
+            // Responses returned directly by a custom transport have the same read budget as native request responses.
+            const cancelRequestTimeouts = this._cancelTimeouts;
+            const cancelReadTimeout = timedOutRead(response, options.timeout.read, error => {
+                this._expireTimeout(error);
+            });
+            this._cancelTimeouts = () => {
+                cancelReadTimeout();
+                cancelRequestTimeouts?.();
+            };
+        }
+        try {
+            typedResponse.ok = response_isResponseOk(typedResponse);
+        }
+        catch (error) {
+            destroyRequestResult(response);
+            this.response = undefined;
+            throw error;
+        }
+        if (this._stopReading) {
+            return;
+        }
+        // Redirect responses that will be followed are drained raw. Decompressing them can
+        // turn an irrelevant redirect body into a client-side failure or decompression DoS.
+        // The redirect predicate was already evaluated above.
+        const shouldFollowRedirect = isRedirect && !typedResponse.ok;
+        if (options.decompress && !hasNoBody && !shouldFollowRedirect) {
+            try {
+                response = decompressResponseBody(response);
+            }
+            catch (error) {
+                // The body stays unread. Release the response, because a custom request function's
+                // response is not tied to `this._request`, which `_destroy` tears down.
+                destroyRequestResult(response);
+                // A destroyed response no longer reads, so `_beforeError` keeps its body unread.
+                // A cached response can already carry the raw body, so clear it as well. Revalidated cached responses expose `body` through a nonconfigurable accessor.
+                typedResponse.body = undefined;
+                typedResponse.rawBody = undefined;
+                this.response = typedResponse;
+                throw toRequestError(error, this);
+            }
+            const decodedResponse = prepareResponse(response);
+            copyRedirectDecision(typedResponse, decodedResponse);
+            decodedResponse.ok = typedResponse.ok;
+            typedResponse = decodedResponse;
+            // When strictContentLength is enabled, track the compressed bytes emitted by the native response.
+            if (options.strictContentLength && response !== nativeResponse) {
                 this._compressedBytesCount = 0;
-                this._nativeResponse.on('data', (chunk) => {
+                nativeResponse.on('data', (chunk) => {
                     this._compressedBytesCount += byteLength(chunk);
                 });
             }
-            response = decompressResponse(response);
         }
-        const typedResponse = response;
-        typedResponse.statusMessage = typedResponse.statusMessage || external_node_http_.STATUS_CODES[statusCode]; // eslint-disable-line @typescript-eslint/prefer-nullish-coalescing -- The status message can be empty.
-        typedResponse.url = options.url.toString();
-        typedResponse.requestUrl = this.requestUrl;
-        typedResponse.redirectUrls = this.redirectUrls;
-        typedResponse.request = this;
-        typedResponse.isFromCache = this._nativeResponse.fromCache ?? false;
-        typedResponse.ip = this.ip;
-        typedResponse.retryCount = this.retryCount;
-        typedResponse.ok = response_isResponseOk(typedResponse);
-        this._isFromCache = typedResponse.isFromCache;
-        this._responseSize = Number(response.headers['content-length']) || undefined;
+        // `decompressResponse` wraps the response stream when it decompresses,
+        // so `response !== nativeResponse` indicates decompression happened.
+        const wasDecompressed = response !== nativeResponse;
+        this._responseSize = parseContentLength(response.headers['content-length']);
         this.response = typedResponse;
-        // Publish response start event
-        diagnostics_channel_publishResponseStart({
+        this._incrementalDecode = this._shouldIncrementallyDecodeBody() ? { decoder: new TextDecoder(), chunks: [] } : undefined;
+        // Publish response start event. A subscriber gets a copy, so it cannot change the response.
+        diagnostics_channel_publishResponseStart(() => ({
             requestId: this._requestId,
             url: typedResponse.url,
             statusCode,
-            headers: response.headers,
+            headers: core_cloneHeaders(response.headers),
             isFromCache: typedResponse.isFromCache,
-        });
+        }));
         response.once('error', (error) => {
+            // A followed redirect response no longer owns this request.
+            // Node synthesizes ECONNRESET for close-delimited responses after all body
+            // bytes have been delivered. Only ignore that late synthetic error on the
+            // native response. Wrapped decompression streams surface real checksum and
+            // truncation failures after the underlying response has completed.
+            if (this.response !== typedResponse
+                || (!wasDecompressed
+                    && response.complete
+                    && this._responseSize === undefined
+                    && error.code === 'ECONNRESET')) {
+                return;
+            }
             this._aborted = true;
-            // Force clean-up, because some packages don't do this.
-            // TODO: Fix decompress-response
-            response.destroy();
             this._beforeError(new errors_ReadError(error, this));
         });
-        response.once('aborted', () => {
+        const onResponseAborted = () => {
+            if (this.response !== typedResponse) {
+                return;
+            }
             this._aborted = true;
+            // A wrapper can forward `close` while still readable, so stop it before error handling tries to capture its body.
+            response.destroy();
             // Check if there's a content-length mismatch to provide a more specific error
             if (!this._checkContentLengthMismatch()) {
-                this._beforeError(new errors_ReadError({
-                    name: 'Error',
-                    message: 'The server aborted pending request',
-                    code: 'ECONNRESET',
-                }, this));
+                this._beforeError(createServerAbortedError(this));
+            }
+        };
+        response.once('aborted', () => {
+            // Without Content-Length, connection close is the intended EOF signal (RFC 9110 §8.6),
+            // not a premature abort. For wrapped decompression streams, rely on the native
+            // response completion state because the wrapper strips `content-length`.
+            if (this._responseSize === undefined && nativeResponse.complete) {
+                return;
+            }
+            onResponseAborted();
+        });
+        response.once('close', () => {
+            // Synthetic responses can close without `aborted` and declare `complete` before reading starts. An existing source error owns failure propagation through a decoder.
+            if ((response.readableAborted || nativeResponse.readableAborted) && !response.errored && !nativeResponse.errored) {
+                onResponseAborted();
             }
         });
-        const rawCookies = response.headers['set-cookie'];
-        if (is_distribution.object(options.cookieJar) && rawCookies) {
-            let promises = rawCookies.map(async (rawCookie) => options.cookieJar.setCookie(rawCookie, url.toString()));
-            if (options.ignoreInvalidCookies) {
-                // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                promises = promises.map(async (promise) => {
-                    try {
-                        await promise;
-                    }
-                    catch { }
-                });
+        let canFinalizeResponse = false;
+        const handleResponseEnd = () => {
+            if (!canFinalizeResponse
+                || !response.readableEnded) {
+                return;
             }
+            canFinalizeResponse = false;
+            if (this._stopReading) {
+                return;
+            }
+            // Validate content-length if it was provided
+            // Per RFC 9112: "If the sender closes the connection before the indicated number
+            // of octets are received, the recipient MUST consider the message to be incomplete"
+            // The guards stay apart: merging them would skip this check whenever reading stopped.
+            // eslint-disable-next-line unicorn/prefer-combined-guards
+            if (this._checkContentLengthMismatch()) {
+                return;
+            }
+            this._responseSize = this._downloadedSize;
+            this._emitProgress('downloadProgress', this.downloadProgress);
+            if (this._stopReading) {
+                return;
+            }
+            /*
+            A stream request is never destroyed once it ends, so its abort listener would
+            outlive it and a shared signal firing later would destroy a finished request. The
+            promise API disposes it when the request itself is destroyed, which must not
+            happen before the `afterResponse` hooks have run.
+            */
+            if (!this._noPipe) {
+                if (this.writableFinished) {
+                    this._detachAbortListener();
+                }
+                else {
+                    this.prependOnceListener('finish', this._detachAbortListener);
+                }
+            }
+            // Publish response end event
+            diagnostics_channel_publishResponseEnd(() => ({
+                requestId: this._requestId,
+                url: typedResponse.url,
+                statusCode,
+                bodySize: this._downloadedSize,
+                timings: this.timings,
+            }));
+            this.push(null);
+        };
+        if (!shouldFollowRedirect) {
+            // The request budget ends with the final response body.
+            response.once('end', () => {
+                clearTimeout(this._requestTimeout);
+            });
+            // `set-cookie` handling below awaits the cookie jar. A fast response can fully
+            // end during that await, so we need to observe `end` early without completing
+            // the outward stream until cookie handling has finished.
+            response.once('end', handleResponseEnd);
+        }
+        const rawCookies = response.headers['set-cookie'];
+        const responseRawBodyPromise = this._noPipe
+            && distribution.object(options.cookieJar)
+            && rawCookies !== undefined
+            && !shouldFollowRedirect
+            ? this._setRawBody(response)
+            : undefined;
+        // A response served from the cache must not re-apply `set-cookie` to the cookie jar.
+        // Both a cache hit and a revalidated response arrive marked as cache-served, so only a response that did not come from the cache may update the jar.
+        if (!typedResponse.isFromCache && distribution.object(options.cookieJar) && rawCookies) {
             try {
-                await Promise.all(promises);
+                // Apply fields in wire order so asynchronous stores cannot restore a replaced cookie.
+                for (const rawCookie of rawCookies) {
+                    if (this._stopReading) {
+                        break;
+                    }
+                    try {
+                        // eslint-disable-next-line no-await-in-loop
+                        await options.cookieJar.setCookie(rawCookie, url.toString());
+                    }
+                    catch (error) {
+                        if (!options.ignoreInvalidCookies) {
+                            throw error;
+                        }
+                    }
+                }
             }
             catch (error) {
+                if (responseRawBodyPromise) {
+                    await responseRawBodyPromise;
+                }
                 this._beforeError(error);
                 return;
             }
         }
-        // The above is running a promise, therefore we need to check if this request has been aborted yet again.
-        if (this.isAborted) {
+        // The above is running a promise, therefore we need to check if this request has stopped yet again.
+        if (this._stopReading) {
             return;
         }
-        if (response.headers.location && core_redirectCodes.has(statusCode)) {
+        if (shouldFollowRedirect) {
             // We're being redirected, we don't care about the response.
-            // It'd be best to abort the request, but we can't because
-            // we would have to sacrifice the TCP connection. We don't want that.
-            const shouldFollow = typeof options.followRedirect === 'function' ? options.followRedirect(typedResponse) : options.followRedirect;
-            if (shouldFollow) {
-                response.resume();
-                this._cancelTimeouts();
-                this._unproxyEvents();
-                if (this.redirectUrls.length >= options.maxRedirects) {
-                    this._beforeError(new errors_MaxRedirectsError(this));
+            // Keep completed uploads alive so their TCP connection can be reused. An unfinished upload is closed below.
+            response.resume();
+            this._cancelTimeouts?.();
+            this._unproxyEvents?.();
+            if (this._currentRedirectCount >= options.maxRedirects) {
+                this._beforeError(new errors_MaxRedirectsError(this));
+                return;
+            }
+            // The redirect response is drained raw and is not the response of the next hop. Detach it
+            // so `_beforeError` does not buffer its open body or read its `retry-after` when
+            // following the redirect fails.
+            this.response = undefined;
+            const previousRequest = this._request;
+            this._request = undefined;
+            // An unfinished upload cannot reuse its connection and must not outlive the redirect hop.
+            if (previousRequest && !previousRequest.writableFinished) {
+                previousRequest.destroy();
+            }
+            // Reset progress for the new request.
+            this._downloadedSize = 0;
+            this._uploadedSize = 0;
+            const updatedOptions = new options_Options(undefined, undefined, this.options);
+            try {
+                // We need this in order to support UTF-8
+                const redirectBuffer = external_node_buffer_.Buffer.from(redirectLocation, 'binary').toString();
+                const redirectUrl = new URL(redirectBuffer, url);
+                // A redirect without a fragment inherits the fragment of the original URL. See https://www.rfc-editor.org/rfc/rfc9110#section-10.2.2
+                if (!redirectBuffer.includes('#')) {
+                    const previousUrl = url;
+                    redirectUrl.hash = previousUrl.hash === '' && previousUrl.href.endsWith('#') ? '#' : previousUrl.hash;
+                }
+                const currentUnixSocketPath = is_unix_socket_url_getUnixSocketPath(url);
+                const redirectUnixSocketPath = is_unix_socket_url_getUnixSocketPath(redirectUrl);
+                if ((redirectUrl.protocol === 'unix:' && redirectUnixSocketPath === undefined)
+                    // Relative redirects on the same socket are fine, but a redirect must not switch to a different local socket.
+                    || (redirectUnixSocketPath !== undefined && currentUnixSocketPath !== redirectUnixSocketPath)) {
+                    this._beforeError(new errors_RequestError('Cannot redirect to UNIX socket', {}, this, typedResponse));
                     return;
                 }
-                this._request = undefined;
-                // Reset download progress for the new request
-                this._downloadedSize = 0;
-                const updatedOptions = new options_Options(undefined, undefined, this.options);
+                // Redirecting to a different site, clear sensitive data.
+                // For UNIX sockets, different socket paths are also different origins.
+                const isDifferentOrigin = redirectUrl.origin !== url.origin
+                    || currentUnixSocketPath !== redirectUnixSocketPath;
                 const serverRequestedGet = statusCode === 303 && updatedOptions.method !== 'GET' && updatedOptions.method !== 'HEAD';
+                // Avoid forwarding a POST body to a different origin on historical 301/302 redirects.
+                const crossOriginRequestedGet = isDifferentOrigin
+                    && (statusCode === 301 || statusCode === 302)
+                    && updatedOptions.method === 'POST';
                 const canRewrite = statusCode !== 307 && statusCode !== 308;
-                const userRequestedGet = updatedOptions.methodRewriting && canRewrite;
-                if (serverRequestedGet || userRequestedGet) {
+                const userRequestedGet = updatedOptions.methodRewriting && canRewrite && updatedOptions.method !== 'HEAD';
+                const shouldDropBody = serverRequestedGet || crossOriginRequestedGet || userRequestedGet;
+                if (shouldDropBody) {
                     updatedOptions.method = 'GET';
-                    updatedOptions.body = undefined;
-                    updatedOptions.json = undefined;
-                    updatedOptions.form = undefined;
-                    delete updatedOptions.headers['content-length'];
+                    this._dropBody(updatedOptions);
                 }
+                else if (isDifferentOrigin
+                    && canRewrite
+                    && updatedOptions.method !== 'QUERY'
+                    && this._hasBodyForRedirect(updatedOptions)) {
+                    this._dropBody(updatedOptions);
+                }
+                if (isDifferentOrigin) {
+                    // On cross-origin redirects, strip sensitive headers and any credentials
+                    // embedded in the redirect URL itself to prevent a malicious server from
+                    // leaking them to a third party. 307/308 redirects preserve the method and replayable body per RFC; QUERY does the same on 301/302.
+                    updatedOptions.h2session = undefined;
+                    this._stripCrossOriginState(updatedOptions, redirectUrl);
+                }
+                else {
+                    redirectUrl.username = updatedOptions.username;
+                    redirectUrl.password = updatedOptions.password;
+                }
+                // Redirect URLs are resolved internally. Restore the user option before hooks run so hook mutations still honor it.
+                const { allowAbsoluteUrls } = updatedOptions;
                 try {
-                    // We need this in order to support UTF-8
-                    const redirectBuffer = external_node_buffer_.Buffer.from(response.headers.location, 'binary').toString();
-                    const redirectUrl = new URL(redirectBuffer, url);
-                    if (!isUnixSocketURL(url) && isUnixSocketURL(redirectUrl)) {
-                        this._beforeError(new errors_RequestError('Cannot redirect to UNIX socket', {}, this));
-                        return;
-                    }
-                    // Redirecting to a different site, clear sensitive data.
-                    // For UNIX sockets, different socket paths are also different origins.
-                    const isDifferentOrigin = redirectUrl.hostname !== url.hostname
-                        || redirectUrl.port !== url.port
-                        || is_unix_socket_url_getUnixSocketPath(url) !== is_unix_socket_url_getUnixSocketPath(redirectUrl);
-                    if (isDifferentOrigin) {
-                        if ('host' in updatedOptions.headers) {
-                            delete updatedOptions.headers.host;
-                        }
-                        if ('cookie' in updatedOptions.headers) {
-                            delete updatedOptions.headers.cookie;
-                        }
-                        if ('authorization' in updatedOptions.headers) {
-                            delete updatedOptions.headers.authorization;
-                        }
-                        if (updatedOptions.username || updatedOptions.password) {
-                            updatedOptions.username = '';
-                            updatedOptions.password = '';
-                        }
-                    }
-                    else {
-                        redirectUrl.username = updatedOptions.username;
-                        redirectUrl.password = updatedOptions.password;
-                    }
-                    this.redirectUrls.push(redirectUrl);
+                    updatedOptions.allowAbsoluteUrls = true;
                     updatedOptions.url = redirectUrl;
+                }
+                finally {
+                    updatedOptions.allowAbsoluteUrls = allowAbsoluteUrls;
+                }
+                this.redirectUrls.push(redirectUrl);
+                const boundaryBeforeRedirectHooks = options_getUrlPrefixBoundary(updatedOptions);
+                const bodyBeforeRedirectHooks = updatedOptions.body;
+                const h2sessionBeforeRedirectHooks = updatedOptions.h2session;
+                const preHookState = isDifferentOrigin || updatedOptions.hooks.beforeRedirect.length === 0
+                    ? undefined
+                    : {
+                        ...options_snapshotCrossOriginState(updatedOptions),
+                        url: new URL(updatedOptions.url),
+                    };
+                this._checkRequestTimeout();
+                if (this._stopReading) {
+                    return;
+                }
+                const changedState = await updatedOptions.trackStateMutations(async (changedState) => {
                     for (const hook of updatedOptions.hooks.beforeRedirect) {
                         // eslint-disable-next-line no-await-in-loop
                         await hook(updatedOptions, typedResponse);
+                        this._checkRequestTimeout(updatedOptions);
+                        if (this._stopReading) {
+                            break;
+                        }
                     }
-                    // Publish redirect event
-                    diagnostics_channel_publishRedirect({
-                        requestId: this._requestId,
-                        fromUrl: url.toString(),
-                        toUrl: redirectUrl.toString(),
-                        statusCode,
-                    });
-                    this.emit('redirect', updatedOptions, typedResponse);
-                    this.options = updatedOptions;
-                    await this._makeRequest();
-                }
-                catch (error) {
-                    this._beforeError(error);
+                    return changedState;
+                });
+                if (this._stopReading) {
                     return;
                 }
+                if (options_hasUrlOrPrefixUrlBoundaryChanged(updatedOptions, updatedOptions.url, boundaryBeforeRedirectHooks)) {
+                    options_assertUrlHasSameOriginAsPrefixUrlIfNeeded(updatedOptions, updatedOptions.url);
+                }
+                updatedOptions.clearUnchangedCookieHeader(preHookState, changedState);
+                // If a beforeRedirect hook changed the URL to a different origin,
+                // strip sensitive headers that were preserved for the original origin.
+                // When isDifferentOrigin was already true, headers were already stripped above.
+                if (preHookState) {
+                    const state = preHookState;
+                    const hookUrl = updatedOptions.url;
+                    const hookChangedOrigin = !options_isSameOrigin(state.url, hookUrl);
+                    if (hookChangedOrigin
+                        && (statusCode === 301 || statusCode === 302)
+                        && updatedOptions.method === 'POST') {
+                        updatedOptions.method = 'GET';
+                        this._dropBody(updatedOptions);
+                    }
+                    if (hookChangedOrigin) {
+                        if (updatedOptions.h2session === h2sessionBeforeRedirectHooks) {
+                            updatedOptions.h2session = undefined;
+                        }
+                        if (canRewrite
+                            && updatedOptions.method !== 'QUERY'
+                            && this._hasUnchangedBodyForRedirect(updatedOptions, state, changedState)) {
+                            this._dropBody(updatedOptions);
+                        }
+                        updatedOptions.stripUnchangedCrossOriginState(state, changedState, { clearBody: false });
+                    }
+                }
+                const nativeFormDataBody = this._nativeFormDataBody;
+                const bodyUnchangedByHooks = updatedOptions.body === bodyBeforeRedirectHooks;
+                const wasNonReplayable = is_non_replayable_body_isNonReplayableBody(bodyBeforeRedirectHooks);
+                const bodyWasRemovedByHooks = changedState.options.has('body')
+                    && !hasBodyOption(updatedOptions)
+                    && this.options.body === bodyBeforeRedirectHooks
+                    && (!bodyUnchangedByHooks || this._hasWrittenBody || this._hasWritableBody);
+                if (bodyWasRemovedByHooks) {
+                    this._dropBody(updatedOptions);
+                }
+                else if (!bodyUnchangedByHooks
+                    && wasNonReplayable
+                    && this.options.body === bodyBeforeRedirectHooks) {
+                    // A hook replaced or removed the body, so dispose of the original non-replayable one.
+                    this._destroyBody(bodyBeforeRedirectHooks);
+                }
+                // Any redirect that keeps the body must replay it, including same-origin 301/302 redirects that keep the method.
+                if (this._hasBodyForRedirect(updatedOptions)) {
+                    if (bodyUnchangedByHooks
+                        && nativeFormDataBody !== undefined
+                        && updatedOptions.body === nativeFormDataBody.body) {
+                        this._reserializeFormDataBody(updatedOptions, changedState.headers.has('content-type'));
+                    }
+                    else if (bodyUnchangedByHooks
+                        && (wasNonReplayable || (distribution.undefined(updatedOptions.body) && (this._hasWrittenBody || this._hasWritableBody)))) {
+                        // Body-preserving redirects must replay the body, so follow the HTTP spec and other clients by failing for unchanged non-replayable bodies. Hooks may supply a fresh body.
+                        this._dropBody(updatedOptions);
+                        this._beforeError(new errors_RequestError('Cannot follow redirect with a non-replayable body', {}, this, typedResponse));
+                        return;
+                    }
+                }
+                // Hook-replaced bodies must update the inherited Content-Length unless the hook set one explicitly.
+                if (!bodyUnchangedByHooks && !changedState.headers.has('content-length') && !distribution.undefined(updatedOptions.body)) {
+                    this._serializeFormDataBody(updatedOptions, changedState.headers.has('content-type'));
+                    this._refreshBodySize(updatedOptions);
+                }
+                this._assertMethodCanHaveBody(updatedOptions, changedState);
+                // Publish redirect event
+                const targetUrl = updatedOptions.url;
+                diagnostics_channel_publishRedirect(() => ({
+                    requestId: this._requestId,
+                    fromUrl: strip_url_auth_stripUrlAuth(url),
+                    toUrl: strip_url_auth_stripUrlAuth(targetUrl),
+                    statusCode,
+                }));
+                this.emit('redirect', updatedOptions, typedResponse);
+                if (this._stopReading) {
+                    return;
+                }
+                this.options = updatedOptions;
+                await this._makeRequest();
+            }
+            catch (error) {
+                // The redirect response was detached, so keep its status and headers on the error.
+                this._beforeError(error instanceof errors_RequestError || error instanceof core_timed_out_TimeoutError ? error : toRequestError(error, this, typedResponse));
                 return;
             }
+            finally {
+                // Until these options are adopted, this scope owns any replacement body that the current request does not share.
+                if (this.options !== updatedOptions && updatedOptions.body !== this.options.body) {
+                    this._destroyBody(updatedOptions.body);
+                }
+            }
+            return;
         }
         // `HTTPError`s always have `error.response.body` defined.
         // Therefore, we cannot retry if `options.throwHttpErrors` is false.
@@ -181460,36 +183747,12 @@ class core_Request extends external_node_stream_.Duplex {
         // This is the content-length before decompression, which is what actually gets transferred.
         // Skip storing for responses that shouldn't have bodies per RFC 9110.
         // When decompression occurs, only store if strictContentLength is enabled.
-        const wasDecompressed = response !== this._nativeResponse;
         if (!hasNoBody && (!wasDecompressed || options.strictContentLength)) {
-            const contentLengthHeader = this._nativeResponse.headers['content-length'];
-            if (contentLengthHeader !== undefined) {
-                const expectedLength = Number(contentLengthHeader);
-                if (!Number.isNaN(expectedLength) && expectedLength >= 0) {
-                    this._expectedContentLength = expectedLength;
-                }
+            const expectedLength = parseContentLength(nativeResponse.headers['content-length']);
+            if (expectedLength !== undefined && expectedLength >= 0) {
+                this._expectedContentLength = expectedLength;
             }
         }
-        // Set up end listener AFTER redirect check to avoid emitting progress for redirect responses
-        response.once('end', () => {
-            // Validate content-length if it was provided
-            // Per RFC 9112: "If the sender closes the connection before the indicated number
-            // of octets are received, the recipient MUST consider the message to be incomplete"
-            if (this._checkContentLengthMismatch()) {
-                return;
-            }
-            this._responseSize = this._downloadedSize;
-            this.emit('downloadProgress', this.downloadProgress);
-            // Publish response end event
-            diagnostics_channel_publishResponseEnd({
-                requestId: this._requestId,
-                url: typedResponse.url,
-                statusCode,
-                bodySize: this._downloadedSize,
-                timings: this.timings,
-            });
-            this.push(null);
-        });
         this.emit('downloadProgress', this.downloadProgress);
         response.on('readable', () => {
             if (this._triggerRead) {
@@ -181503,54 +183766,95 @@ class core_Request extends external_node_stream_.Duplex {
             response.pause();
         });
         if (this._noPipe) {
-            const success = await this._setRawBody();
+            const captureFromResponse = response.readableEnded || responseRawBodyPromise !== undefined;
+            if (!captureFromResponse) {
+                canFinalizeResponse = true;
+                handleResponseEnd();
+            }
+            const success = responseRawBodyPromise
+                ? await responseRawBodyPromise
+                : await this._setRawBody(captureFromResponse ? response : this);
+            if (captureFromResponse) {
+                canFinalizeResponse = true;
+                handleResponseEnd();
+            }
             if (success) {
                 this.emit('response', response);
             }
             return;
         }
         this.emit('response', response);
-        for (const destination of this._pipedServerResponses) {
+        // Synchronous listeners can edit headers or add destinations first. Keep the same preparation available when a caller awaits the event before piping.
+        this._preparePipedServerResponse = destination => {
             if (destination.headersSent) {
-                continue;
+                return;
             }
-            // Check if decompression actually occurred by comparing stream objects.
-            // decompressResponse wraps the response stream when it decompresses,
-            // so response !== this._nativeResponse indicates decompression happened.
-            const wasDecompressed = response !== this._nativeResponse;
+            const connectionListedHeaders = core_getConnectionListedHeaders(response.headers);
             for (const key in response.headers) {
-                if (Object.hasOwn(response.headers, key)) {
-                    const value = response.headers[key];
-                    // When decompression occurred, skip content-encoding and content-length
-                    // as they refer to the compressed data, not the decompressed stream.
-                    if (wasDecompressed && (key === 'content-encoding' || key === 'content-length')) {
-                        continue;
-                    }
-                    // Skip if value is undefined
-                    if (value !== undefined) {
-                        destination.setHeader(key, value);
-                    }
+                if (!Object.hasOwn(response.headers, key)) {
+                    continue;
+                }
+                // When decompression occurred, skip content-encoding and content-length
+                // as they refer to the compressed data, not the decompressed stream.
+                // Hop-by-hop headers apply to the upstream connection only, so an intermediary must
+                // not forward them either.
+                // The guards stay apart: the one above filters to own properties, this one decides
+                // which of them may be forwarded.
+                // eslint-disable-next-line unicorn/prefer-combined-guards
+                if ((wasDecompressed && (key === 'content-encoding' || key === 'content-length')) || hopByHopHeaders.has(key) || connectionListedHeaders.has(key)) {
+                    continue;
+                }
+                const value = response.headers[key];
+                // Skip if value is undefined
+                if (value !== undefined) {
+                    destination.setHeader(key, value);
                 }
             }
             destination.statusCode = statusCode;
+        };
+        for (const destination of this._pipedServerResponses) {
+            this._preparePipedServerResponse(destination);
         }
+        if (this._triggerRead) {
+            this._read();
+        }
+        canFinalizeResponse = true;
+        handleResponseEnd();
     }
     async _setRawBody(from = this) {
-        if (from.readableEnded) {
-            return false;
-        }
         try {
             // Errors are emitted via the `error` event
             const fromArray = await from.toArray();
-            const rawBody = distribution_isBuffer(fromArray.at(0)) ? external_node_buffer_.Buffer.concat(fromArray) : external_node_buffer_.Buffer.from(fromArray.join(''));
+            const hasNonStringChunk = fromArray.some(chunk => typeof chunk !== 'string');
+            const rawBody = hasNonStringChunk
+                ? concatUint8Arrays(fromArray.map(chunk => typeof chunk === 'string' ? external_node_buffer_.Buffer.from(chunk, from.readableEncoding ?? undefined) : chunk))
+                : new Uint8Array(external_node_buffer_.Buffer.from(fromArray.join(''), from.readableEncoding ?? undefined));
+            const shouldUseIncrementalDecodedBody = from === this && this._incrementalDecode !== undefined;
             // On retry Request is destroyed with no error, therefore the above will successfully resolve.
-            // So in order to check if this was really successfull, we need to check if it has been properly ended.
-            if (!this.isAborted) {
+            // So in order to check if this was really successful, we need to check if it has been properly ended.
+            if (!this.isAborted && this.response) {
                 this.response.rawBody = rawBody;
+                if (from !== this) {
+                    this._downloadedSize = rawBody.byteLength;
+                }
+                if (shouldUseIncrementalDecodedBody) {
+                    try {
+                        const { decoder, chunks } = this._incrementalDecode;
+                        const finalDecodedChunk = decoder.decode();
+                        if (finalDecodedChunk.length > 0) {
+                            chunks.push(finalDecodedChunk);
+                        }
+                        response_cacheDecodedBody(this.response, chunks.join(''));
+                    }
+                    catch { }
+                }
                 return true;
             }
         }
         catch { }
+        finally {
+            this._incrementalDecode = undefined;
+        }
         return false;
     }
     async _onResponse(response) {
@@ -181562,101 +183866,536 @@ class core_Request extends external_node_stream_.Duplex {
             this._beforeError(error);
         }
     }
-    _onRequest(request) {
+    _onRequest(request, useCache) {
         const { options } = this;
         const { timeout, url } = options;
-        // Publish request start event
-        diagnostics_channel_publishRequestStart({
+        // Publish request start event. A subscriber gets a copy, so it cannot change the request.
+        diagnostics_channel_publishRequestStart(() => ({
             requestId: this._requestId,
-            url: url?.toString() ?? '',
+            url: core_getSanitizedUrl(this.options),
             method: options.method,
-            headers: options.headers,
-        });
+            headers: core_cloneHeaders(options.headers),
+        }));
         core_utils_timer(request);
-        this._cancelTimeouts = timed_out_timedOut(request, timeout, url);
-        if (this.options.http2) {
-            // Unset stream timeout, as the `timeout` option was used only for connection timeout.
-            // We remove all 'timeout' listeners instead of calling setTimeout(0) because:
-            // 1. setTimeout(0) causes a memory leak (see https://github.com/sindresorhus/got/issues/690)
-            // 2. With HTTP/2 connection reuse, setTimeout(0) accumulates listeners on the socket
-            // 3. removeAllListeners('timeout') properly cleans up without the memory leak
-            request.removeAllListeners('timeout');
-            // For HTTP/2, wait for socket and remove timeout listeners from it
-            request.once('socket', (socket) => {
-                socket.removeAllListeners('timeout');
-            });
-        }
-        const responseEventName = options.cache ? 'cacheableResponse' : 'response';
+        // `timeout.socket` is the inactivity timeout. The HTTP/2 request maps it onto the
+        // stream, so a stalled response body still times out.
+        const { read: _readTimeout, ...requestTimeouts } = timeout;
+        this._cancelTimeouts = timed_out_timedOut(request, requestTimeouts, url);
+        let lastRequestError;
+        const responseEventName = useCache ? 'cacheableResponse' : 'response';
         request.once(responseEventName, (response) => {
             void this._onResponse(response);
         });
-        request.once('error', (error) => {
+        const emitRequestError = (error) => {
             this._aborted = true;
             // Force clean-up, because some packages (e.g. nock) don't do this.
             request.destroy();
-            error = error instanceof core_timed_out_TimeoutError ? new errors_TimeoutError(error, this.timings, this) : new errors_RequestError(error.message, error, this);
-            this._beforeError(error);
+            const wrappedError = error instanceof core_timed_out_TimeoutError ? this._createTimeoutError(error) : new errors_RequestError(error.message, error, this);
+            this._beforeError(wrappedError);
+        };
+        request.once('error', (error) => {
+            lastRequestError = error;
+            // Ignore errors from requests superseded by a redirect.
+            if (this._request !== request) {
+                return;
+            }
+            /*
+            Transient write errors (EPIPE, ECONNRESET) often fire during redirects when the
+            server closes the connection after sending the redirect response. Defer by one
+            microtask to let the response event make the request stale.
+            */
+            if (core_isTransientWriteError(error)) {
+                queueMicrotask(() => {
+                    /*
+                    `request.writableEnded` and `request.destroyed` are not checked here: a
+                    request whose body finished writing still fails when the connection resets
+                    before the response, so a response-less reset is the real failure and not a
+                    superseded request. A response that already arrived makes it stale.
+                    */
+                    if (this._request !== request || hasResponse(request)) {
+                        return;
+                    }
+                    emitRequestError(error);
+                });
+                return;
+            }
+            emitRequestError(error);
         });
+        if (!useCache) {
+            request.once('close', () => {
+                if (this._request !== request || hasResponse(request) || this._stopReading) {
+                    return;
+                }
+                this._beforeError(lastRequestError ?? createServerAbortedError(this));
+            });
+        }
         this._unproxyEvents = proxy_events_proxyEvents(request, this, core_proxiedRequestEvents);
         this._request = request;
+        this._bodySize = parseContentLength(options.headers['content-length']);
         this.emit('uploadProgress', this.uploadProgress);
         this._sendBody();
         this.emit('request', request);
     }
-    async _asyncWrite(chunk) {
+    _isRequestStale(request) {
+        return this._request !== request || request.destroyed || request.writableEnded;
+    }
+    _cancelBodySource(source) {
+        // Clear the owned resource before cleanup so cancellation and iterator closing cannot release it twice.
+        if ('reader' in source) {
+            const { reader } = source;
+            source.reader = undefined;
+            if (reader === undefined) {
+                return;
+            }
+            try {
+                void reader.cancel().catch(source_core_noop);
+            }
+            catch { }
+            finally {
+                reader.releaseLock();
+            }
+            return;
+        }
+        const { iterator } = source;
+        source.iterator = undefined;
+        // Cleanup must not await an iterator whose next() is still pending.
+        try {
+            const returnMethod = iterator?.return;
+            if (typeof returnMethod === 'function') {
+                void Promise.resolve(Reflect.apply(returnMethod, iterator, [])).catch(source_core_noop);
+            }
+        }
+        catch { }
+    }
+    async *_iterateWebBody(body) {
+        const reader = body.getReader();
+        const source = { body, reader };
+        this._bodySource = source;
+        try {
+            while (true) {
+                // eslint-disable-next-line no-await-in-loop
+                const { done, value } = await reader.read();
+                if (done) {
+                    return;
+                }
+                yield value;
+            }
+        }
+        finally {
+            this._cancelBodySource(source);
+        }
+    }
+    async *_iterateBody(body) {
+        let source;
+        // Keep source errors separate from socket write failures, which may be retried.
+        try {
+            // Iteration now owns source errors, including native Readable error events.
+            this._attachBodyErrorListener(undefined);
+            if (body instanceof ReadableStream) {
+                yield* this._iterateWebBody(body);
+                return;
+            }
+            const asyncIterator = body[Symbol.asyncIterator] ?? undefined;
+            const iterator = asyncIterator === undefined ? body[Symbol.iterator]() : asyncIterator.call(body);
+            const iteratorSource = { body, iterator };
+            source = iteratorSource;
+            this._bodySource = iteratorSource;
+            if (this._stopReading) {
+                return;
+            }
+            const ownedIterator = {
+                next: iterator.next.bind(iterator),
+                return: (value) => {
+                    this._cancelBodySource(iteratorSource);
+                    const result = { done: true, value };
+                    return asyncIterator === undefined ? result : Promise.resolve(result);
+                },
+            };
+            // Keep sync and async delegation distinct: only sync iterables await yielded promises.
+            yield* asyncIterator === undefined
+                ? { [Symbol.iterator]: () => ownedIterator }
+                : { [Symbol.asyncIterator]: () => ownedIterator };
+            if (!Object.is(iterator, body)) {
+                // A completed factory iterator is released; a self-iterating body still belongs to request teardown.
+                iteratorSource.iterator = undefined;
+            }
+        }
+        catch (error) {
+            throw new errors_UploadError(error, this);
+        }
+        finally {
+            if (source) {
+                this._cancelBodySource(source);
+            }
+        }
+    }
+    async _asyncWrite(chunk, request) {
         return new Promise((resolve, reject) => {
-            super.write(chunk, error => {
+            const callback = (error) => {
                 if (error) {
                     reject(error);
                     return;
                 }
                 resolve();
-            });
+            };
+            this._writeRequest(chunk, undefined, callback, request);
         });
     }
     _sendBody() {
+        if (this._stopReading) {
+            return;
+        }
+        if (this._bodySource) {
+            this._cancelBodySource(this._bodySource);
+            this._bodySource = undefined;
+        }
         // Send body
         const { body } = this.options;
-        const currentRequest = this.redirectUrls.length === 0 ? this : this._request ?? this;
-        if (is_distribution.nodeStream(body)) {
-            body.pipe(currentRequest);
+        // Configured bodies write directly to the native request, so public writes stay read-only.
+        this._dispatchedBody = { body };
+        this._attachBodyErrorListener(body);
+        const currentRequest = this._currentRedirectCount === 0 && !this._discardBodyWrites ? this : this._request ?? this;
+        if (distribution.nodeStream(body) && currentRequest === this) {
+            // Hooks and handlers can replace the body after the constructor registered its listener. Preserve the pipe notification for the accepted source.
+            this.emit('pipe', body);
         }
-        else if (is_distribution.buffer(body)) {
+        if (this._stopReading) {
+            return;
+        }
+        if (!this._request && body !== undefined) {
+            // A direct response has no upload destination. Release the configured source without opening it, just as buffered bodies are skipped.
+            this._destroyBody(body);
+            if (isIterableBody(body)) {
+                // Keep the released source with this request so later teardown cannot close its iterator twice.
+                this._bodySource = { body, iterator: undefined };
+            }
+            super.end();
+            return;
+        }
+        if (distribution.buffer(body)) {
             // Buffer should be sent directly without conversion
-            this._writeRequest(body, undefined, () => { });
-            currentRequest.end();
+            this._writeBodyInChunks(body, currentRequest);
         }
-        else if (is_distribution.typedArray(body)) {
-            // Typed arrays should be treated like buffers, not iterated over
+        else if (ArrayBuffer.isView(body)) {
+            // ArrayBuffer views should be treated like buffers, not iterated over
             // Create a Uint8Array view over the data (Node.js streams accept Uint8Array)
-            const typedArray = body;
-            const uint8View = new Uint8Array(typedArray.buffer, typedArray.byteOffset, typedArray.byteLength);
-            this._writeRequest(uint8View, undefined, () => { });
-            currentRequest.end();
+            const uint8View = new Uint8Array(body.buffer, body.byteOffset, body.byteLength);
+            this._writeBodyInChunks(uint8View, currentRequest);
         }
-        else if (is_distribution.asyncIterable(body) || (is_distribution.iterable(body) && !is_distribution.string(body) && !distribution_isBuffer(body))) {
+        else if (isIterableBody(body)) {
             (async () => {
+                const isInitialRequest = currentRequest === this;
+                const request = isInitialRequest ? this._request : currentRequest;
+                const bodyOptions = this.options;
+                const isBodyInactive = () => this._stopReading || this._request !== request || this.options !== bodyOptions || this.options.body !== body;
                 try {
-                    for await (const chunk of body) {
-                        await this._asyncWrite(chunk);
+                    for await (const chunk of this._iterateBody(body)) {
+                        if (isBodyInactive()) {
+                            return;
+                        }
+                        await this._asyncWrite(chunk, request);
+                        if (isBodyInactive()) {
+                            return;
+                        }
                     }
-                    super.end();
+                    if (!isBodyInactive()) {
+                        if (isInitialRequest) {
+                            super.end();
+                            return;
+                        }
+                        await this._endWritableRequest(currentRequest);
+                    }
                 }
                 catch (error) {
+                    if (isBodyInactive()) {
+                        return;
+                    }
                     this._beforeError(error);
                 }
             })();
         }
-        else if (is_distribution.undefined(body)) {
+        else if (distribution.undefined(body)) {
             // No body to send, end the request
-            const cannotHaveBody = core_methodsWithoutBody.has(this.options.method) && !(this.options.method === 'GET' && this.options.allowGetBody);
-            if ((this._noPipe ?? false) || cannotHaveBody || currentRequest !== this) {
+            if (currentRequest !== this) {
+                void (async () => {
+                    try {
+                        await this._endWritableRequest(currentRequest);
+                    }
+                    catch (error) {
+                        this._beforeError(error);
+                    }
+                })();
+            }
+            else if ((this._noPipe ?? false) || !this._methodCanHaveBody) {
                 currentRequest.end();
             }
         }
         else {
-            this._writeRequest(body, undefined, () => { });
-            currentRequest.end();
+            // Handles string bodies (from json/form options).
+            this._writeBodyInChunks(uint8array_extras_stringToUint8Array(body), currentRequest);
+        }
+    }
+    /*
+    Write a body buffer in chunks to enable granular `uploadProgress` events.
+
+    Without chunking, string/Uint8Array/TypedArray bodies are written in a single call, causing `uploadProgress` to only emit 0% and 100% with nothing in between.
+
+    The 64 KB chunk size matches Node.js fs stream defaults.
+    */
+    _writeBodyInChunks(buffer, currentRequest) {
+        const isInitialRequest = currentRequest === this;
+        (async () => {
+            const request = isInitialRequest ? this._request : currentRequest;
+            try {
+                if (!request) {
+                    if (isInitialRequest) {
+                        super.end();
+                    }
+                    return;
+                }
+                if (request.destroyed) {
+                    return;
+                }
+                await this._writeChunksToRequest(buffer, request);
+                // Failure handling still owns teardown while error hooks or response capture are pending.
+                if (this._stopReading) {
+                    return;
+                }
+                if (this._isRequestStale(request)) {
+                    this._finalizeStaleChunkedWrite(request, isInitialRequest);
+                    return;
+                }
+                if (isInitialRequest) {
+                    super.end();
+                    return;
+                }
+                await this._endWritableRequest(request);
+            }
+            catch (error) {
+                const normalizedError = errors_normalizeError(error);
+                // Transient write errors (EPIPE, ECONNRESET) are handled by the request-level
+                // error and close handlers. For initial redirected writes, still finalize
+                // writable state once the stale transition becomes observable.
+                if (core_isTransientWriteError(normalizedError)) {
+                    if (isInitialRequest && request) {
+                        const initialRequest = request;
+                        let didFinalize = false;
+                        const finalizeIfStale = () => {
+                            if (didFinalize || !this._isRequestStale(initialRequest)) {
+                                return;
+                            }
+                            didFinalize = true;
+                            this._finalizeStaleChunkedWrite(initialRequest, true);
+                        };
+                        finalizeIfStale();
+                        if (!didFinalize) {
+                            initialRequest.once('response', finalizeIfStale);
+                            queueMicrotask(finalizeIfStale);
+                        }
+                    }
+                    return;
+                }
+                if (!isInitialRequest && this._isRequestStale(currentRequest)) {
+                    return;
+                }
+                this._beforeError(error);
+            }
+        })();
+    }
+    _finalizeStaleChunkedWrite(request, isInitialRequest) {
+        if (!request.destroyed && !request.writableEnded) {
+            request.destroy();
+        }
+        if (isInitialRequest) {
+            // Finalize writable state without ending the active redirected request.
+            this._skipRequestEndInFinal = true;
+            super.end();
+        }
+    }
+    _emitProgress(eventName, progress) {
+        if (this._stopReading) {
+            return;
+        }
+        // Native callbacks must still settle their write or end operation when an observer throws.
+        try {
+            this.emit(eventName, progress);
+        }
+        catch (error) {
+            this._beforeError(error);
+        }
+    }
+    _emitUploadComplete(request) {
+        if (this._request !== request || request.destroyed) {
+            return;
+        }
+        this._bodySize = this._uploadedSize;
+        this._emitProgress('uploadProgress', this.uploadProgress);
+        if (this._stopReading) {
+            return;
+        }
+        request.emit('upload-complete');
+    }
+    async _endWritableRequest(request) {
+        await new Promise((resolve, reject) => {
+            request.end((error) => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
+                this._emitUploadComplete(request);
+                resolve();
+            });
+        });
+    }
+    _stripCrossOriginState(options, urlToClear) {
+        for (const header of options_crossOriginStripHeaders) {
+            options.deleteInternalHeader(header);
+        }
+        options.username = '';
+        options.password = '';
+        urlToClear.username = '';
+        urlToClear.password = '';
+    }
+    get _methodCanHaveBody() {
+        return methodCanHaveBody(this.options);
+    }
+    get _currentRedirectCount() {
+        return this.redirectUrls.length - this._previousRedirectCount;
+    }
+    _canWriteBody() {
+        return !this._noPipe && !this.isReadonly && this._methodCanHaveBody;
+    }
+    _hasBodyForRedirect(options) {
+        return hasBodyOption(options) || this._hasWrittenBody || this._hasWritableBody;
+    }
+    _hasUnchangedBodyForRedirect(options, state, changedState) {
+        return !hasBodyOptionChanged(changedState)
+            && this._hasBodyForRedirect(options)
+            && options_isBodyUnchanged(options, state);
+    }
+    // A hook that switched to a method that cannot carry a body must drop or replace the body,
+    // the same way the initial request preparation requires.
+    _assertMethodCanHaveBody(options, changedState) {
+        if (changedState.options.has('method') && !distribution.undefined(options.body) && !methodCanHaveBody(options)) {
+            throw new TypeError(`The \`${options.method}\` method cannot be used with a body`);
+        }
+    }
+    _refreshBodySize(options) {
+        const bodySize = distribution.undefined(options.body) || !distribution.undefined(options.getInternalHeaders()['transfer-encoding']) ? undefined : get_body_size_getBodySize(options.body, undefined);
+        if (bodySize === undefined) {
+            options.deleteInternalHeader('content-length');
+        }
+        else {
+            options.setInternalHeader('content-length', String(bodySize));
+        }
+        this._bodySize = bodySize;
+    }
+    _dropBody(updatedOptions) {
+        // Dropping this upload also discards its queued public writes.
+        this._discardBodyWrites = true;
+        const { body } = this.options;
+        const updatedBody = updatedOptions.body;
+        const hadOptionBody = hasBodyOption(this.options);
+        this.options.clearBody();
+        this._destroyBody(body);
+        if (updatedBody !== body) {
+            this._destroyBody(updatedBody);
+        }
+        if (!hadOptionBody && !this.writableEnded) {
+            this._skipRequestEndInFinal = true;
+            super.end();
+        }
+        updatedOptions.clearBody();
+        this._bodySize = undefined;
+        this._hasWrittenBody = false;
+        this._hasWritableBody = false;
+    }
+    _reserializeFormDataBody(options, contentTypeChanged) {
+        const nativeFormDataBody = this._nativeFormDataBody;
+        // Native FormData generates a fresh stream and boundary, so re-serialize it to replay the upload.
+        this._destroyBody(options.body);
+        const { body, contentType } = core_serializeNativeFormDataBody(nativeFormDataBody.form);
+        nativeFormDataBody.body = body;
+        options.body = body;
+        if (contentTypeChanged) {
+            nativeFormDataBody.contentTypeWasGenerated = false;
+        }
+        else if (nativeFormDataBody.contentTypeWasGenerated) {
+            options.setGeneratedHeader('content-type', contentType);
+        }
+    }
+    _destroyBody(body) {
+        const source = this._bodySource?.body === body ? this._bodySource : undefined;
+        if (distribution.nodeStream(body)) {
+            const bodyStream = body;
+            bodyStream.off('error', this._onBodyError);
+            bodyStream.unpipe();
+            bodyStream.on('error', source_core_noop);
+            if (source) {
+                this._cancelBodySource(source);
+            }
+            bodyStream.destroy();
+        }
+        else if (source) {
+            this._cancelBodySource(source);
+        }
+        else if (body instanceof ReadableStream) {
+            if (!body.locked) {
+                void body.cancel().catch(source_core_noop);
+            }
+        }
+        else if (isIterableBody(body)) {
+            // Signal the iterator to clean up, but don't await it:
+            // the for-await loop in _sendBody exits via the options.body sentinel,
+            // and awaiting return() would deadlock when next() is pending.
+            this._cancelBodySource({ body, iterator: body });
+        }
+    }
+    /**
+    Transfers the source-error subscription without destroying the previous body.
+    */
+    _attachBodyErrorListener(body) {
+        this._bodyErrorStream?.off('error', this._onBodyError);
+        this._bodyErrorStream = distribution.nodeStream(body) ? body : undefined;
+        this._bodyErrorStream?.once('error', this._onBodyError);
+    }
+    _onBodyError = (error) => {
+        const ownedBody = this._dispatchedBody === undefined ? this.options.body : this._dispatchedBody.body;
+        if (this._bodyErrorStream !== ownedBody) {
+            return;
+        }
+        if (this._flushed) {
+            this._beforeError(new errors_UploadError(error, this));
+        }
+        else {
+            this.flush = async () => {
+                this.flush = async () => { };
+                this._beforeError(new errors_UploadError(error, this));
+            };
+        }
+    };
+    async _writeChunksToRequest(buffer, request) {
+        const chunkSize = 65_536; // 64 KB
+        const isInactive = () => this._stopReading || this._isRequestStale(request);
+        for (const part of chunk(buffer, chunkSize)) {
+            if (isInactive()) {
+                return;
+            }
+            // eslint-disable-next-line no-await-in-loop
+            await new Promise((resolve, reject) => {
+                this._writeRequest(part, undefined, error => {
+                    if (isInactive()) {
+                        resolve();
+                        return;
+                    }
+                    if (error) {
+                        reject(error);
+                    }
+                    else {
+                        setImmediate(resolve);
+                    }
+                }, request);
+            });
         }
     }
     _prepareCache(cache) {
@@ -181664,6 +184403,10 @@ class core_Request extends external_node_stream_.Duplex {
             return;
         }
         const cacheableRequest = new cacheable_request_dist(((requestOptions, handler) => {
+            const gotRequest = requestOptions.gotRequest;
+            if (gotRequest?._stopReading) {
+                throw new core_errors_AbortError(gotRequest);
+            }
             /**
             Wraps the cacheable-request handler to run beforeCache hooks.
             These hooks control caching behavior by:
@@ -181674,63 +184417,82 @@ class core_Request extends external_node_stream_.Duplex {
             Hooks use direct mutation - they can modify response.headers, response.statusCode, etc.
             Mutations take effect immediately and determine what gets cached.
             */
-            const wrappedHandler = handler ? (response) => {
-                const { beforeCacheHooks, gotRequest } = requestOptions;
-                // Early return if no hooks - cache the original response
-                if (!beforeCacheHooks || beforeCacheHooks.length === 0) {
-                    handler(response);
-                    return;
-                }
-                try {
-                    // Call each beforeCache hook with the response
-                    // Hooks can directly mutate the response - mutations take effect immediately
-                    for (const hook of beforeCacheHooks) {
-                        const result = hook(response);
-                        if (result === false) {
-                            // Prevent caching by adding no-cache headers
-                            // Mutate the response directly to add headers
-                            response.headers['cache-control'] = 'no-cache, no-store, must-revalidate';
-                            response.headers.pragma = 'no-cache';
-                            response.headers.expires = '0';
-                            handler(response);
-                            // Don't call remaining hooks - we've decided not to cache
-                            return;
-                        }
-                        if (is_distribution.promise(result)) {
-                            // BeforeCache hooks must be synchronous because cacheable-request's handler is synchronous
-                            throw new TypeError('beforeCache hooks must be synchronous. The hook returned a Promise, but this hook must return synchronously. If you need async logic, use beforeRequest hook instead.');
-                        }
-                        if (result !== undefined) {
-                            // Hooks should return false or undefined only
-                            // Mutations work directly - no need to return the response
-                            throw new TypeError('beforeCache hook must return false or undefined. To modify the response, mutate it directly.');
-                        }
-                        // Else: void/undefined = continue
-                    }
-                }
-                catch (error) {
-                    // Convert hook errors to RequestError and propagate
-                    // This is consistent with how other hooks handle errors
-                    if (gotRequest) {
-                        gotRequest._beforeError(error instanceof errors_RequestError ? error : new errors_RequestError(error.message, error, gotRequest));
-                        // Don't call handler when error was propagated successfully
+            const wrappedHandler = handler
+                ? (response) => {
+                    const { beforeCacheHooks, gotRequest } = requestOptions;
+                    // Early return if no hooks - cache the original response
+                    if (!beforeCacheHooks || beforeCacheHooks.length === 0) {
+                        handler(response);
                         return;
                     }
-                    // If gotRequest is missing, log the error to aid debugging
-                    // We still call the handler to prevent the request from hanging
-                    console.error('Got: beforeCache hook error (request context unavailable):', error);
-                    // Call handler with response (potentially partially modified)
-                    handler(response);
-                    return;
+                    // The hooks change the caching layer's view of the headers, not the response the
+                    // caller receives. The cache policy keeps a reference to whatever `headers` holds
+                    // when it is built, so a copy is swapped in and swapped back afterwards. The copy
+                    // must own the array values too, or a hook pushing to `set-cookie` would edit the
+                    // caller's list. Unlike headers, a status mutation is shared with the caller on
+                    // purpose: the live response streams carry it.
+                    const callerHeaders = response.headers;
+                    response.headers = core_cloneHeaders(callerHeaders);
+                    try {
+                        try {
+                            // Call each beforeCache hook with the response
+                            // Hooks can directly mutate the response - mutations take effect immediately
+                            for (const hook of beforeCacheHooks) {
+                                const result = hook(response);
+                                if (result === false) {
+                                    // Prevent caching by adding no-cache headers
+                                    // Mutate the response directly to add headers
+                                    response.headers['cache-control'] = 'no-cache, no-store, must-revalidate';
+                                    response.headers.pragma = 'no-cache';
+                                    response.headers.expires = '0';
+                                    handler(response);
+                                    // Don't call remaining hooks - we've decided not to cache
+                                    return;
+                                }
+                                if (distribution.promise(result)) {
+                                    // BeforeCache hooks must be synchronous because cacheable-request's handler is synchronous
+                                    // Observe the rejected return value so only the hook contract error escapes.
+                                    void Promise.resolve(result).catch(source_core_noop);
+                                    throw new TypeError('beforeCache hooks must be synchronous. The hook returned a Promise, but this hook must return synchronously. If you need async logic, use beforeRequest hook instead.');
+                                }
+                                if (result !== undefined) {
+                                    // Hooks should return false or undefined only
+                                    // Mutations work directly - no need to return the response
+                                    throw new TypeError('beforeCache hook must return false or undefined. To modify the response, mutate it directly.');
+                                }
+                                // Else: void/undefined = continue
+                            }
+                        }
+                        catch (error) {
+                            // Convert hook errors to RequestError and propagate
+                            // This is consistent with how other hooks handle errors
+                            if (gotRequest) {
+                                gotRequest._beforeError(error);
+                                // Don't call handler when error was propagated successfully
+                                return;
+                            }
+                            // If gotRequest is missing, log the error to aid debugging
+                            // We still call the handler to prevent the request from hanging
+                            console.error('Got: beforeCache hook error (request context unavailable):', error);
+                            // Call handler with response (potentially partially modified)
+                            handler(response);
+                            return;
+                        }
+                        // All hooks ran successfully
+                        // Cache the response with any mutations applied
+                        handler(response);
+                    }
+                    finally {
+                        // The caller's response keeps the server's headers, whatever the hooks or
+                        // the cache layer did with the copy.
+                        response.headers = callerHeaders;
+                    }
                 }
-                // All hooks ran successfully
-                // Cache the response with any mutations applied
-                handler(response);
-            } : handler;
+                : handler;
             const result = requestOptions._request(requestOptions, wrappedHandler);
             // TODO: remove this when `cacheable-request` supports async request functions.
-            if (is_distribution.promise(result)) {
-                // We only need to implement the error handler in order to support HTTP2 caching.
+            if (distribution.promise(result)) {
+                // We only need to implement the error handler in order to support HTTP/2 caching.
                 // The result will be a promise anyway.
                 // @ts-expect-error ignore
                 result.once = (event, handler) => {
@@ -181757,7 +184519,7 @@ class core_Request extends external_node_stream_.Duplex {
                     }
                     else {
                         /* istanbul ignore next: safety check */
-                        throw new Error(`Unknown HTTP2 promise event: ${event}`);
+                        throw new Error(`Unknown HTTP/2 promise event: ${event}`);
                     }
                     return result;
                 };
@@ -181768,90 +184530,385 @@ class core_Request extends external_node_stream_.Duplex {
     }
     async _createCacheableRequest(url, options) {
         return new Promise((resolve, reject) => {
-            // TODO: Remove `utils/url-to-options.ts` when `cacheable-request` is fixed
-            Object.assign(options, urlToOptions(url));
+            const hostname = distribution.string(url.hostname) && url.hostname.startsWith('[') ? url.hostname.slice(1, -1) : url.hostname;
+            const nativeRequest = options._request;
+            const requestTarget = { path: options.path ?? `${url.pathname}${url.search}`, pathname: url.pathname, search: url.search };
+            // Encode the exact physical URI as one value so cache URL normalization cannot change its meaning.
+            const cacheSearch = `?target=${encodeURIComponent(`${url.origin}${url.pathname}${url.search}`)}`;
+            // Restore native URL fields after cache-key construction, retaining revalidation headers.
+            options._request = (requestOptions, callback) => {
+                Object.assign(requestOptions, requestTarget);
+                // Own the options actually passed to the transport, including its in-flight ALPN socket.
+                this._requestOptions = requestOptions;
+                return nativeRequest(url, requestOptions, callback);
+            };
+            Object.assign(options, {
+                protocol: url.protocol,
+                hostname,
+                host: hostname,
+                hash: url.hash === '' ? '' : (url.hash ?? null),
+                search: cacheSearch,
+                pathname: '/cache',
+                href: url.href,
+                path: `/cache${cacheSearch}`,
+                ...(distribution.string(url.port) && url.port.length > 0 && { port: Number(url.port) }),
+                // The `&&` form spreads an empty credential as `{0: ''}`, so the absent case stays
+                // explicit. A URL such as `http://@example.com` has both parts set to `''`.
+                // eslint-disable-next-line unicorn/consistent-conditional-object-spread
+                ...(url.username || url.password ? { auth: `${url.username || ''}:${url.password || ''}` } : {}),
+            });
             let request;
             // TODO: Fix `cacheable-response`. This is ugly.
-            const cacheRequest = core_cacheableStore.get(options.cache)(options, async (response) => {
-                response._readableState.autoDestroy = false;
-                if (request) {
-                    const fix = () => {
-                        // For ResponseLike objects from cache, set complete to true if not already set.
-                        // For real HTTP responses, copy from the underlying response.
-                        if (response.req) {
-                            response.complete = response.req.res.complete;
-                        }
-                        else if (response.complete === undefined) {
-                            // ResponseLike from cache should have complete = true
-                            response.complete = true;
-                        }
-                    };
-                    response.prependOnceListener('end', fix);
-                    fix();
-                    (await request).emit('cacheableResponse', response);
-                }
-                resolve(response);
+            const cacheRequest = core_cacheableStore.get(options.cache)(options, (response) => {
+                void (async () => {
+                    response._readableState.autoDestroy = false;
+                    if (request) {
+                        const fix = () => {
+                            // For ResponseLike objects from cache, set complete to true if not already set.
+                            // For real HTTP responses, copy from the underlying response.
+                            if (response.req) {
+                                response.complete = response.req.res.complete;
+                            }
+                            else if (response.complete === undefined) {
+                                // ResponseLike from cache should have complete = true
+                                response.complete = true;
+                            }
+                        };
+                        response.prependOnceListener('end', fix);
+                        fix();
+                        (await request).emit('cacheableResponse', response);
+                    }
+                    resolve(response);
+                })().catch((error) => {
+                    // An asynchronous transport can reject after its response callback ran. This scope owns that unread response until the transport is adopted.
+                    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- Preserve the transport's rejection reason.
+                    reject(error);
+                    destroyRequestResult(response);
+                    destroyRequestResult(response.req);
+                });
             });
-            cacheRequest.once('error', reject);
-            cacheRequest.once('request', async (requestOrPromise) => {
+            cacheRequest.once('error', (error) => {
+                reject(error);
+                // Cache storage can fail after the native request has resolved this setup promise.
+                // Promise response hooks can still be active after EOF; a stream finishes when both sides finish.
+                if (this._noPipe === true || !this.readableEnded || !this.writableFinished) {
+                    this._beforeError(error instanceof types_CacheError ? new errors_CacheError(error, this) : error);
+                }
+            });
+            cacheRequest.once('request', (requestOrPromise) => {
                 request = requestOrPromise;
                 resolve(request);
             });
         });
     }
+    // `timeout.request` is a global budget: one timer covers the whole request, including redirects and the hooks between them.
+    // Redirect and hook boundaries call this again so time spent in hooks counts and changes hooks make to `timeout.request` take effect.
+    // The budget is read from the options the hook mutated, which is not `this.options` until the hooks are done.
+    _checkRequestTimeout(options = this.options) {
+        clearTimeout(this._requestTimeout);
+        const budget = options.timeout.request;
+        if (budget === undefined || this._startedAt === undefined || this._stopReading) {
+            return;
+        }
+        const remaining = budget - (Date.now() - this._startedAt);
+        if (remaining <= 0) {
+            this._expireTimeout(new core_timed_out_TimeoutError(budget, 'request'));
+            return;
+        }
+        // Node turns overflowing timer delays into 1 ms, so an unarmable budget means no timeout.
+        if (!isArmableTimerDelay(remaining)) {
+            return;
+        }
+        this._requestTimeout = setTimeout(() => {
+            // A hook may have changed the budget while the timer was pending, so only an unchanged budget expires here.
+            if (options.timeout.request === budget) {
+                this._expireTimeout(new core_timed_out_TimeoutError(budget, 'request'));
+            }
+            else {
+                this._checkRequestTimeout(options);
+            }
+        }, remaining);
+        this._requestTimeout.unref();
+    }
+    _expireTimeout(error) {
+        // An in-flight native request reports the error through its own error handler, which tears down the socket and records the timings.
+        if (this._request && !this._request.destroyed) {
+            this._request.destroy(error);
+        }
+        else {
+            this._beforeError(error);
+            // Claim the timeout before closing a custom response that can emit `aborted` during destruction.
+            destroyRequestResult(this.response);
+        }
+    }
     async _makeRequest() {
         const { options } = this;
-        const { headers, username, password } = options;
-        const cookieJar = options.cookieJar;
-        for (const key in headers) {
-            if (is_distribution.undefined(headers[key])) {
-                // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-                delete headers[key];
-            }
-            else if (is_distribution.null(headers[key])) {
-                throw new TypeError(`Use \`undefined\` instead of \`null\` to delete the \`${key}\` header`);
-            }
+        this._attachAbortListener();
+        if (this._currentRedirectCount > 0) {
+            this._checkRequestTimeout();
         }
-        if (options.decompress && is_distribution.undefined(headers['accept-encoding'])) {
-            const encodings = ['gzip', 'deflate'];
-            if (core_supportsBrotli) {
-                encodings.push('br');
+        if (this.destroyed || this._stopReading) {
+            return;
+        }
+        const shouldDeleteGeneratedHeader = (currentHeader, generatedHeader) => currentHeader === generatedHeader || distribution.undefined(currentHeader);
+        const syncGeneratedHeader = (name, { currentHeader, explicitHeader, nextHeader, staleGeneratedHeader, }) => {
+            if (!distribution.undefined(nextHeader)) {
+                options.setInternalHeader(name, nextHeader);
             }
+            else if (!distribution.undefined(explicitHeader) && currentHeader === staleGeneratedHeader) {
+                options.setInternalHeader(name, explicitHeader);
+            }
+            else if (shouldDeleteGeneratedHeader(currentHeader, staleGeneratedHeader)) {
+                options.deleteInternalHeader(name);
+            }
+        };
+        const getAuthorizationHeader = (username, password, isExplicitlyOmitted) => !isExplicitlyOmitted && (username || password)
+            ? `Basic ${stringToBase64(`${username}:${password}`)}`
+            : undefined;
+        const sanitizeHeaders = () => {
+            const currentHeaders = options.getInternalHeaders();
+            for (const key in currentHeaders) {
+                if (distribution.undefined(currentHeaders[key])) {
+                    options.deleteInternalHeader(key);
+                }
+                else if (distribution.null(currentHeaders[key])) {
+                    throw new TypeError(`Use \`undefined\` instead of \`null\` to delete the \`${key}\` header`);
+                }
+                else if (Array.isArray(currentHeaders[key]) && (key === 'transfer-encoding' || core_singleValueRequestHeaders.has(key))) {
+                    // Node serializes request header arrays as repeated field lines, so keep framing
+                    // unambiguous, and duplicate credential and content-length lines are not allowed on
+                    // requests. Normalize a single-element array to match the long-supported string path.
+                    if (currentHeaders[key].length !== 1) {
+                        throw new TypeError(`The \`${key}\` header must be a single value`);
+                    }
+                    options.setInternalHeader(key, currentHeaders[key][0]);
+                }
+            }
+            return currentHeaders;
+        };
+        const getCookieHeader = async (cookieJar) => {
+            if (!cookieJar) {
+                return undefined;
+            }
+            const cookieString = await cookieJar.getCookieString(options.url.toString());
+            return distribution.nonEmptyString(cookieString) ? cookieString : undefined;
+        };
+        if (options.cookieJar && !options.isHeaderExplicitlySet('cookie')) {
+            options.deleteInternalHeader('cookie');
+        }
+        const headers = sanitizeHeaders();
+        const initialHeaders = options.getInternalHeaders();
+        const authorizationWasInitiallyExplicit = options.isHeaderExplicitlySet('authorization');
+        const explicitAuthorizationHeader = authorizationWasInitiallyExplicit ? initialHeaders.authorization : undefined;
+        const explicitCookieHeader = options.isHeaderExplicitlySet('cookie') ? initialHeaders.cookie : undefined;
+        const authorizationWasInitiallyOmitted = authorizationWasInitiallyExplicit && distribution.undefined(initialHeaders.authorization);
+        const cookieWasInitiallyOmitted = options.isHeaderExplicitlySet('cookie') && distribution.undefined(initialHeaders.cookie);
+        if (options.decompress && distribution.undefined(headers['accept-encoding']) && !options.isHeaderExplicitlySet('accept-encoding')) {
+            const encodings = core_supportsBrotli ? ['gzip', 'deflate', 'br'] : ['gzip', 'deflate'];
             if (source_core_supportsZstd) {
                 encodings.push('zstd');
             }
-            headers['accept-encoding'] = encodings.join(', ');
+            options.setInternalHeader('accept-encoding', encodings.join(', '));
         }
-        if (username || password) {
-            const credentials = external_node_buffer_.Buffer.from(`${username}:${password}`).toString('base64');
-            headers.authorization = `Basic ${credentials}`;
+        const { username, password } = options;
+        const cookieJar = options.cookieJar;
+        // Preserve an explicit Authorization header over URL-derived Basic auth. This keeps
+        // normalized single-element arrays aligned with the long-supported string behavior.
+        const generatedAuthorizationHeader = distribution.undefined(explicitAuthorizationHeader)
+            ? getAuthorizationHeader(username, password, authorizationWasInitiallyOmitted)
+            : undefined;
+        let generatedCookieHeader;
+        if (!distribution.undefined(generatedAuthorizationHeader)) {
+            options.setInternalHeader('authorization', generatedAuthorizationHeader);
         }
-        // Set cookies
-        if (cookieJar) {
-            const cookieString = await cookieJar.getCookieString(options.url.toString());
-            if (is_distribution.nonEmptyString(cookieString)) {
-                headers.cookie = cookieString;
+        // Only hooks need the preliminary cookie header. The final lookup below remains authoritative.
+        if (!cookieWasInitiallyOmitted && options.hooks.beforeRequest.length > 0) {
+            generatedCookieHeader = await getCookieHeader(cookieJar);
+            this._checkRequestTimeout();
+            if (this._stopReading) {
+                return;
+            }
+            if (!distribution.undefined(generatedCookieHeader)) {
+                options.setInternalHeader('cookie', generatedCookieHeader);
             }
         }
         let request;
-        for (const hook of options.hooks.beforeRequest) {
-            // eslint-disable-next-line no-await-in-loop
-            const result = await hook(options, { retryCount: this.retryCount });
-            if (!is_distribution.undefined(result)) {
-                // @ts-expect-error Skip the type mismatch to support abstract responses
-                request = () => result;
-                break;
+        const boundaryBeforeRequestHooks = options_getUrlPrefixBoundary(options);
+        // Only request hooks need a body snapshot for detecting an unchanged cross-origin upload.
+        const urlBeforeRequestHooks = options.hooks.beforeRequest.length > 0 ? boundaryBeforeRequestHooks.url : undefined;
+        const stateBeforeRequestHooks = urlBeforeRequestHooks ? options_snapshotCrossOriginState(options) : undefined;
+        const crossOriginHookStrippedHeaders = new Set();
+        const changedState = await options.trackStateMutations(async (changedState) => {
+            for (const hook of options.hooks.beforeRequest) {
+                // eslint-disable-next-line no-await-in-loop
+                const result = await hook(options, { retryCount: this.retryCount });
+                this._checkRequestTimeout();
+                if (this._stopReading) {
+                    // The request timed out or was aborted while the hook was pending.
+                    destroyRequestResult(result);
+                    break;
+                }
+                if (!distribution.undefined(result)) {
+                    // @ts-expect-error Skip the type mismatch to support abstract responses
+                    request = () => result;
+                    break;
+                }
+            }
+            return changedState;
+        });
+        this._attachAbortListener();
+        if (this.destroyed) {
+            return;
+        }
+        let shouldOmitRequestUrlCredentials = false;
+        // A hook that replaced the body must refresh the inherited `content-length`, or the
+        // declared length belongs to the previous body and the extra bytes stay on the
+        // connection. The sibling retry and redirect hooks do the same, and additionally tear
+        // down the body they replaced, which this path has no use for: the hook is done with
+        // it and the caller still owns it.
+        if (changedState.options.has('body') && !changedState.headers.has('content-length')) {
+            this._serializeFormDataBody(options, changedState.headers.has('content-type'));
+            this._refreshBodySize(options);
+        }
+        this._assertMethodCanHaveBody(options, changedState);
+        if (urlBeforeRequestHooks
+            && options.url instanceof URL
+            && options_hasUrlOrPrefixUrlBoundaryChanged(options, options.url, boundaryBeforeRequestHooks)) {
+            options_assertUrlHasSameOriginAsPrefixUrlIfNeeded(options, options.url);
+        }
+        if (urlBeforeRequestHooks
+            && options.url instanceof URL
+            && !options_isSameOrigin(urlBeforeRequestHooks, options.url)) {
+            const currentHeaders = options.getInternalHeaders();
+            const changedHeaders = {};
+            for (const header of options_crossOriginStripHeaders) {
+                if (!(0,external_node_util_.isDeepStrictEqual)(currentHeaders[header], stateBeforeRequestHooks.headers[header])) {
+                    changedState.headers.add(header);
+                }
+                if (changedState.headers.has(header)) {
+                    changedHeaders[header] = currentHeaders[header];
+                }
+                else {
+                    options.deleteInternalHeader(header);
+                    crossOriginHookStrippedHeaders.add(header);
+                }
+            }
+            const changedOptions = {
+                headers: changedHeaders,
+                ...(changedState.options.has('url') && { url: options.url }),
+                ...(changedState.options.has('prefixUrl') && { prefixUrl: options.prefixUrl }),
+                ...(changedState.options.has('username') && { username: options.username }),
+                ...(changedState.options.has('password') && { password: options.password }),
+            };
+            options.stripSensitiveHeaders(urlBeforeRequestHooks, options.url, changedOptions);
+            this._discardBodyWrites = true;
+            this._hasWrittenBody = false;
+            this._hasWritableBody = false;
+            if (!hasBodyOptionChanged(changedState)
+                && options_isBodyUnchanged(options, stateBeforeRequestHooks)) {
+                options.clearBody();
+                this._bodySize = undefined;
             }
         }
-        request ||= options.getRequestFunction();
-        const url = options.url;
+        if (request === undefined) {
+            const currentHeaders = options.getInternalHeaders();
+            // `headers.authorization = undefined` / `headers.cookie = undefined` is an
+            // explicit opt-out. Respect that instead of regenerating values from URL
+            // credentials or the cookie jar later in request setup.
+            const isHeaderExplicitlyOmitted = (header) => options.isHeaderExplicitlySet(header)
+                && (Object.hasOwn(currentHeaders, header) || changedState.headers.has(header))
+                && distribution.undefined(currentHeaders[header]);
+            const currentAuthorizationHeader = currentHeaders.authorization;
+            const currentCookieHeader = currentHeaders.cookie;
+            // Authorization follows a small contract:
+            // - A concrete Authorization header is sent as-is.
+            // - `authorization = undefined` means omit Authorization entirely, including URL auth.
+            // - Deleting an Authorization header that started explicit also means omit it.
+            // - Otherwise, if the request did not start with explicit Authorization, Got may
+            //   generate Basic auth from the current username/password.
+            const authorizationWasExplicitlyOmitted = isHeaderExplicitlyOmitted('authorization')
+                || (authorizationWasInitiallyExplicit
+                    && !crossOriginHookStrippedHeaders.has('authorization')
+                    && distribution.undefined(currentAuthorizationHeader));
+            const cookieWasExplicitlyOmitted = distribution.undefined(currentCookieHeader)
+                && (cookieWasInitiallyOmitted || isHeaderExplicitlyOmitted('cookie'));
+            sanitizeHeaders();
+            if (!distribution.undefined(currentHeaders['transfer-encoding']) && !distribution.undefined(currentHeaders['content-length'])) {
+                options.deleteInternalHeader('content-length');
+            }
+            if (authorizationWasExplicitlyOmitted) {
+                shouldOmitRequestUrlCredentials = true;
+                options.deleteInternalHeader('authorization');
+                if (changedState.headers.has('authorization') && distribution.undefined(explicitAuthorizationHeader) && !authorizationWasInitiallyOmitted) {
+                    delete options.headers.authorization;
+                }
+            }
+            const authorizationHeader = !authorizationWasInitiallyExplicit
+                && !authorizationWasInitiallyOmitted
+                && !authorizationWasExplicitlyOmitted
+                ? getAuthorizationHeader(options.username, options.password, authorizationWasExplicitlyOmitted)
+                : undefined;
+            const cookieJar = options.cookieJar;
+            if (changedState.headers.has('authorization') && !distribution.undefined(currentAuthorizationHeader)) {
+                // A beforeRequest hook intentionally set the outgoing Authorization header.
+            }
+            else {
+                const restorableAuthorizationHeader = crossOriginHookStrippedHeaders.has('authorization') || (changedState.headers.has('authorization') && distribution.undefined(currentAuthorizationHeader))
+                    ? undefined
+                    : explicitAuthorizationHeader;
+                syncGeneratedHeader('authorization', {
+                    currentHeader: currentAuthorizationHeader,
+                    explicitHeader: restorableAuthorizationHeader,
+                    nextHeader: authorizationHeader,
+                    staleGeneratedHeader: generatedAuthorizationHeader,
+                });
+            }
+            if (cookieWasExplicitlyOmitted) {
+                options.deleteInternalHeader('cookie');
+                if (changedState.headers.has('cookie') && distribution.undefined(explicitCookieHeader) && !cookieWasInitiallyOmitted) {
+                    delete options.headers.cookie;
+                }
+            }
+            else if (changedState.headers.has('cookie')) {
+                // A beforeRequest hook intentionally set the outgoing Cookie header.
+            }
+            else {
+                const cookieHeader = !cookieWasInitiallyOmitted && !cookieWasExplicitlyOmitted
+                    ? await getCookieHeader(cookieJar)
+                    : undefined;
+                const restorableCookieHeader = crossOriginHookStrippedHeaders.has('cookie')
+                    ? undefined
+                    : explicitCookieHeader;
+                syncGeneratedHeader('cookie', {
+                    currentHeader: currentCookieHeader,
+                    explicitHeader: restorableCookieHeader,
+                    nextHeader: cookieHeader,
+                    staleGeneratedHeader: generatedCookieHeader,
+                });
+            }
+        }
+        request ??= options.getRequestFunction();
+        const url = shouldOmitRequestUrlCredentials
+            ? new URL(strip_url_auth_stripUrlAuth(options.url))
+            : options.url;
         this._requestOptions = options.createNativeRequestOptions();
-        if (options.cache) {
-            this._requestOptions._request = request;
-            this._requestOptions.cache = options.cache;
-            this._requestOptions.body = options.body;
-            this._requestOptions.beforeCacheHooks = options.hooks.beforeCache;
-            this._requestOptions.gotRequest = this;
+        if (shouldOmitRequestUrlCredentials) {
+            this._requestOptions.auth = undefined;
+        }
+        // Streaming uploads cannot provide a cache key without consuming the body, and GET cache keys do not include a payload.
+        const useCache = Boolean(options.cache)
+            && !this._canWriteBody()
+            && (options.method !== 'GET' || options.body === undefined)
+            && (options.body === undefined || typeof options.body === 'string' || ArrayBuffer.isView(options.body));
+        if (useCache) {
+            Object.assign(this._requestOptions, {
+                _request: request,
+                cache: options.cache,
+                // Only POST responses can store a payload-dependent cache entry. Other methods must not hash an unused body key.
+                body: options.method === 'POST' ? options.body : undefined,
+                beforeCacheHooks: options.hooks.beforeCache,
+                gotRequest: this,
+            });
             try {
                 this._prepareCache(options.cache);
             }
@@ -181860,32 +184917,33 @@ class core_Request extends external_node_stream_.Duplex {
             }
         }
         // Cache support
-        const function_ = options.cache ? this._createCacheableRequest : request;
+        const function_ = useCache ? this._createCacheableRequest.bind(this) : request;
         try {
             // We can't do `await fn(...)`,
             // because stream `error` event can be emitted before `Promise.resolve()`.
+            // The request budget starts once the initial setup is done and is shared by every redirect.
+            this._startedAt ??= Date.now();
+            this._checkRequestTimeout();
+            if (this._stopReading) {
+                return;
+            }
             let requestOrResponse = function_(url, this._requestOptions);
-            if (is_distribution.promise(requestOrResponse)) {
+            if (distribution.promise(requestOrResponse)) {
                 requestOrResponse = await requestOrResponse;
             }
-            // Fallback
-            if (is_distribution.undefined(requestOrResponse)) {
-                requestOrResponse = options.getFallbackRequestFunction()(url, this._requestOptions);
-                if (is_distribution.promise(requestOrResponse)) {
-                    requestOrResponse = await requestOrResponse;
-                }
+            if (this._stopReading) {
+                // The request timed out or was aborted while the request function was pending.
+                destroyRequestResult(requestOrResponse);
+                throw new core_errors_AbortError(this);
             }
             if (utils_is_client_request(requestOrResponse)) {
-                this._onRequest(requestOrResponse);
-            }
-            else if (this.writableEnded) {
-                void this._onResponse(requestOrResponse);
+                this._onRequest(requestOrResponse, useCache);
             }
             else {
-                this.once('finish', () => {
-                    void this._onResponse(requestOrResponse);
-                });
-                this._sendBody();
+                void this._onResponse(requestOrResponse);
+                if (!this.writableEnded) {
+                    this._sendBody();
+                }
             }
         }
         catch (error) {
@@ -181896,42 +184954,38 @@ class core_Request extends external_node_stream_.Duplex {
         }
     }
     async _error(error) {
+        // Retry rollback starts on a destroyed request and must still run its error hooks.
+        // Destruction without an error only cleans up resources; `errored` identifies a failure claimed during a hook.
+        const wasDestroyed = this.destroyed;
         try {
-            if (this.options && error instanceof errors_HTTPError && !this.options.throwHttpErrors) {
-                // This branch can be reached only when using the Promise API
-                // Skip calling the hooks on purpose.
-                // See https://github.com/sindresorhus/got/issues/2103
-            }
-            else if (this.options) {
+            // Skip calling hooks for HTTP errors when throwHttpErrors is false (Promise API only).
+            // See https://github.com/sindresorhus/got/issues/2103
+            if (this.options && (!(error instanceof errors_HTTPError) || this.options.throwHttpErrors)) {
                 const hooks = this.options.hooks.beforeError;
-                if (hooks.length > 0) {
-                    for (const hook of hooks) {
-                        // eslint-disable-next-line no-await-in-loop
-                        error = await hook(error);
-                        // Validate hook return value
-                        if (!(error instanceof Error)) {
-                            throw new TypeError(`The \`beforeError\` hook must return an Error instance. Received ${is_distribution.string(error) ? 'string' : String(typeof error)}.`);
-                        }
+                for (const hook of hooks) {
+                    // eslint-disable-next-line no-await-in-loop
+                    error = await hook(error);
+                    if (!wasDestroyed && this.destroyed && this.errored) {
+                        return;
                     }
-                    // Mark this error as processed by hooks so _destroy preserves custom error types.
-                    // Only mark non-RequestError errors, since RequestErrors are already preserved
-                    // by the instanceof check in _destroy (line 642).
-                    if (!(error instanceof errors_RequestError)) {
-                        core_errorsProcessedByHooks.add(error);
+                    // Validate hook return value
+                    // Native errors from another realm do not inherit this realm's Error prototype.
+                    // eslint-disable-next-line @typescript-eslint/no-deprecated -- Error.isError is unavailable on supported Node.js 22.
+                    if (!(error instanceof Error) && !external_node_util_.types.isNativeError(error)) {
+                        const received = error === null ? 'null' : (distribution.string(error) ? 'string' : (typeof error));
+                        throw new TypeError(`The \`beforeError\` hook must return an Error instance. Received ${received}.`);
                     }
                 }
             }
         }
         catch (error_) {
-            error = new errors_RequestError(error_.message, error_, this);
+            if (!wasDestroyed && this.destroyed && this.errored) {
+                return;
+            }
+            error = toRequestError(error_, this);
         }
-        // Publish error event
-        diagnostics_channel_publishError({
-            requestId: this._requestId,
-            url: this.options?.url?.toString() ?? '',
-            error,
-            timings: this.timings,
-        });
+        // Keep the final hook result with its request instead of sharing provenance between requests that reuse an Error object.
+        this._beforeErrorResult = error;
         this.destroy(error);
         // Manually emit error for Promise API to ensure it receives it.
         // Node.js streams may not re-emit if an error was already emitted during retry attempts.
@@ -181944,25 +184998,26 @@ class core_Request extends external_node_stream_.Duplex {
             });
         }
     }
-    _writeRequest(chunk, encoding, callback) {
-        if (!this._request || this._request.destroyed) {
+    _writeRequest(chunk, encoding, callback, request = this._request) {
+        if (!request || request.destroyed) {
             // When there's no request (e.g., using cached response from beforeRequest hook),
             // we still need to call the callback to allow the stream to finish properly.
             callback();
             return;
         }
-        this._request.write(chunk, encoding, (error) => {
-            // The `!destroyed` check is required to prevent `uploadProgress` being emitted after the stream was destroyed
-            if (!error && !this._request.destroyed) {
-                // For strings, encode them first to measure the actual bytes that will be sent
-                const bytes = typeof chunk === 'string' ? external_node_buffer_.Buffer.from(chunk, encoding) : chunk;
-                this._uploadedSize += byteLength(bytes);
+        request.write(chunk, encoding, (error) => {
+            // The `!destroyed` check is required to prevent `uploadProgress` being emitted after the stream was destroyed.
+            // The `this._request === request` check prevents stale write callbacks from a pre-redirect request from incrementing `_uploadedSize` after it's been reset.
+            if (!error && !request.destroyed && this._request === request) {
+                // For strings, count the encoded bytes without allocating a second encoded copy.
+                this._uploadedSize += typeof chunk === 'string' ? external_node_buffer_.Buffer.byteLength(chunk, encoding) : byteLength(chunk);
                 const progress = this.uploadProgress;
                 if (progress.percent < 1) {
-                    this.emit('uploadProgress', progress);
+                    this._emitProgress('uploadProgress', progress);
                 }
             }
-            callback(error);
+            // A retired native upload no longer owns the outer writable's failure.
+            callback(this._request === request ? error : undefined);
         });
     }
     /**
@@ -181984,41 +185039,13 @@ class core_Request extends external_node_stream_.Duplex {
     Progress event for downloading (receiving a response).
     */
     get downloadProgress() {
-        let percent;
-        if (this._responseSize) {
-            percent = this._downloadedSize / this._responseSize;
-        }
-        else if (this._responseSize === this._downloadedSize) {
-            percent = 1;
-        }
-        else {
-            percent = 0;
-        }
-        return {
-            percent,
-            transferred: this._downloadedSize,
-            total: this._responseSize,
-        };
+        return core_makeProgress(this._downloadedSize, this._responseSize);
     }
     /**
     Progress event for uploading (sending a request).
     */
     get uploadProgress() {
-        let percent;
-        if (this._bodySize) {
-            percent = this._uploadedSize / this._bodySize;
-        }
-        else if (this._bodySize === this._uploadedSize) {
-            percent = 1;
-        }
-        else {
-            percent = 0;
-        }
-        return {
-            percent,
-            transferred: this._uploadedSize,
-            total: this._bodySize,
-        };
+        return core_makeProgress(this._uploadedSize, this._bodySize);
     }
     /**
     The object contains the following properties:
@@ -182054,7 +185081,7 @@ class core_Request extends external_node_stream_.Duplex {
     Whether the response was retrieved from the cache.
     */
     get isFromCache() {
-        return this._isFromCache;
+        return this.response?.isFromCache;
     }
     get reusedSocket() {
         return this._request?.reusedSocket;
@@ -182063,26 +185090,7 @@ class core_Request extends external_node_stream_.Duplex {
     Whether the stream is read-only. Returns `true` when `body`, `json`, or `form` options are provided.
     */
     get isReadonly() {
-        return !is_distribution.undefined(this.options?.body) || !is_distribution.undefined(this.options?.json) || !is_distribution.undefined(this.options?.form);
-    }
-}
-
-;// CONCATENATED MODULE: ./node_modules/got/dist/source/as-promise/types.js
-
-/**
-An error to be thrown when the request is aborted with `.cancel()`.
-*/
-class types_CancelError extends errors_RequestError {
-    constructor(request) {
-        super('Promise was canceled', {}, request);
-        this.name = 'CancelError';
-        this.code = 'ERR_CANCELED';
-    }
-    /**
-    Whether the promise is canceled.
-    */
-    get isCanceled() {
-        return true;
+        return hasBodyOption(this.options);
     }
 }
 
@@ -182095,135 +185103,206 @@ class types_CancelError extends errors_RequestError {
 
 
 
+const as_promise_compressedEncodings = new Set(['gzip', 'x-gzip', 'deflate', 'br', 'zstd']);
 const source_as_promise_proxiedRequestEvents = [
     'request',
-    'response',
     'redirect',
     'uploadProgress',
     'downloadProgress',
 ];
+/**
+Copy Got's methods without copying another Promise implementation's private state.
+*/
+const copyRequestMethods = (source, target) => {
+    for (const method of ['on', 'once', 'off', 'json', 'text', 'buffer']) {
+        if (!Reflect.has(target, method)) {
+            Reflect.set(target, method, source[method]);
+        }
+    }
+};
+const validateWithSchema = async (value, schema) => {
+    // JavaScript users can pass anything, so check the shape before calling into the schema.
+    const standardSchema = distribution.object(schema) ? schema['~standard'] : undefined;
+    if (!distribution.object(standardSchema) || typeof standardSchema.validate !== 'function') {
+        throw new TypeError('The `schema` argument must follow the Standard Schema specification');
+    }
+    const validationResult = await standardSchema.validate(value);
+    if (validationResult.issues) {
+        throw new SchemaValidationError(validationResult.issues);
+    }
+    return validationResult.value;
+};
 function as_promise_asPromise(firstRequest) {
     let globalRequest;
-    let globalResponse;
-    let normalizedOptions;
     const emitter = new external_node_events_.EventEmitter();
     let promiseSettled = false;
-    const promise = new PCancelable((resolve, reject, onCancel) => {
-        onCancel(() => {
-            globalRequest.destroy();
-        });
-        onCancel.shouldReject = false;
-        onCancel(() => {
-            promiseSettled = true;
-            reject(new types_CancelError(globalRequest));
-        });
-        const makeRequest = (retryCount) => {
-            // Errors when a new request is made after the promise settles.
-            // Used to detect a race condition.
-            // See https://github.com/sindresorhus/got/issues/1489
-            onCancel(() => { });
-            const request = firstRequest ?? new core_Request(undefined, undefined, normalizedOptions);
+    const promise = new Promise((resolve, reject) => {
+        const makeRequest = (retryCount, defaultOptions, retrySource) => {
+            const request = firstRequest ?? new core_Request(undefined, undefined, defaultOptions, retrySource);
             request.retryCount = retryCount;
             request._noPipe = true;
             globalRequest = request;
-            request.once('response', async (response) => {
-                // Parse body
-                const contentEncoding = (response.headers['content-encoding'] ?? '').toLowerCase();
-                const isCompressed = contentEncoding === 'gzip' || contentEncoding === 'deflate' || contentEncoding === 'br' || contentEncoding === 'zstd';
-                const { options } = request;
-                if (isCompressed && !options.decompress) {
-                    response.body = response.rawBody;
-                }
-                else {
-                    try {
-                        response.body = response_parseBody(response, options.responseType, options.parseJson, options.encoding);
-                    }
-                    catch (error) {
-                        // Fall back to `utf8`
-                        try {
-                            response.body = response.rawBody.toString();
-                        }
-                        catch (error) {
-                            request._beforeError(new response_ParseError(error, response));
-                            return;
-                        }
-                        if (response_isResponseOk(response)) {
-                            request._beforeError(error);
-                            return;
-                        }
-                    }
-                }
-                try {
-                    const hooks = options.hooks.afterResponse;
-                    for (const [index, hook] of hooks.entries()) {
-                        // @ts-expect-error TS doesn't notice that CancelableRequest is a Promise
-                        // eslint-disable-next-line no-await-in-loop
-                        response = await hook(response, async (updatedOptions) => {
-                            const preserveHooks = updatedOptions.preserveHooks ?? false;
-                            options.merge(updatedOptions);
-                            options.prefixUrl = '';
-                            if (updatedOptions.url) {
-                                options.url = updatedOptions.url;
-                            }
-                            // Remove any further hooks for that request, because we'll call them anyway.
-                            // The loop continues. We don't want duplicates (asPromise recursion).
-                            // Unless preserveHooks is true, in which case we keep the remaining hooks.
-                            if (!preserveHooks) {
-                                options.hooks.afterResponse = options.hooks.afterResponse.slice(0, index);
-                            }
-                            throw new errors_RetryError(request);
-                        });
-                        if (!(is_distribution.object(response) && is_distribution.number(response.statusCode) && 'body' in response)) {
-                            throw new TypeError('The `afterResponse` hook returned an invalid value');
-                        }
-                    }
-                }
-                catch (error) {
-                    request._beforeError(error);
-                    return;
-                }
-                globalResponse = response;
-                if (!response_isResponseOk(response)) {
-                    request._beforeError(new errors_HTTPError(response));
-                    return;
-                }
+            const setResponse = (response) => {
+                request.response = response;
+                response.ok = response_isResponseOk(response);
+            };
+            // Settles the promise and emits `response`. The event carries the response the promise settles
+            // with, not the response of an attempt that is about to be retried or thrown.
+            const resolveWithResponse = (response) => {
                 request.destroy();
                 promiseSettled = true;
-                resolve(request.options.resolveBodyOnly ? response.body : response);
-            });
-            let handledFinalError = false;
-            const onError = (error) => {
-                if (promise.isCanceled) {
-                    return;
+                // The listener runs outside any request error handling, so a throw would otherwise
+                // escape as an unhandled error and leave the promise pending. The later `resolve()` is
+                // then a no-op.
+                try {
+                    emitter.emit('response', response);
                 }
+                catch (error) {
+                    reject(errors_normalizeError(error));
+                }
+                // eslint-disable-next-line unicorn/no-multiple-promise-resolver-calls
+                resolve(request.options.resolveBodyOnly ? response.body : response);
+            };
+            request.once('response', (response) => {
+                void (async () => {
+                    // Parse body
+                    const contentEncoding = (response.headers['content-encoding'] ?? '').toLowerCase();
+                    const isCompressed = contentEncoding.split(',').some(encoding => as_promise_compressedEncodings.has(encoding.trim()));
+                    const { options } = request;
+                    // Content-Encoding on a bodyless response describes the representation, not transferred bytes.
+                    const hasNoBody = isResponseBodyless(options.method, response.statusCode);
+                    if (isCompressed && !options.decompress && !hasNoBody) {
+                        response.body = response.rawBody;
+                    }
+                    else {
+                        try {
+                            response.body = response_parseBody(response, options.responseType, options.parseJson, options.encoding);
+                        }
+                        catch (error) {
+                            // Preserve the response text when parsing fails.
+                            try {
+                                response.body = response_decodeUint8Array(response.rawBody, options.encoding);
+                            }
+                            catch (error) {
+                                request._beforeError(new response_ParseError(error, response));
+                                return;
+                            }
+                            if (response_isResponseOk(response)) {
+                                request._beforeError(error);
+                                return;
+                            }
+                        }
+                    }
+                    if (request._stopReading) {
+                        return;
+                    }
+                    try {
+                        const hooks = options.hooks.afterResponse;
+                        for (const hook of hooks) {
+                            const previousUrl = options.url ? new URL(options.url) : undefined;
+                            const previousBoundary = options_getUrlPrefixBoundary(options);
+                            const previousState = previousUrl ? options_snapshotCrossOriginState(options) : undefined;
+                            const responseSnapshot = response;
+                            // Retries belong to this attempt even when an earlier hook replaced its response.
+                            // The retry callback rejects with RetryError rather than returning a response.
+                            // eslint-disable-next-line no-await-in-loop
+                            response = await options.trackStateMutations(async (changedState) => hook(responseSnapshot, async (updatedOptions) => {
+                                // A cancelled hook can finish later, but its callback no longer owns accepting new options or bodies.
+                                if (request._stopReading) {
+                                    throw new errors_RetryError(request);
+                                }
+                                // Snapshot caller getters before retry decisions and cross-origin checks use them.
+                                if (distribution.plainObject(updatedOptions)) {
+                                    updatedOptions = cloneRawOptions(updatedOptions);
+                                }
+                                const preserveHooks = updatedOptions.preserveHooks ?? false;
+                                if (updatedOptions === options) {
+                                    if (hasBodyOptionChanged(changedState)) {
+                                        options.resetUnchangedBodyHeaders(changedState);
+                                    }
+                                    options.applyNextRequestMutations(previousBoundary, previousState, changedState);
+                                }
+                                else {
+                                    options.mergeNextRequestOptions(updatedOptions, {
+                                        previousUrl,
+                                        previousState,
+                                        previousBoundary,
+                                    });
+                                }
+                                // RetryError interrupts this loop, so skip all response hooks on the retry by default.
+                                // preserveHooks explicitly opts into running the complete hook list again.
+                                if (!preserveHooks) {
+                                    options.hooks.afterResponse = [];
+                                }
+                                throw new errors_RetryError(request);
+                            }));
+                            // Cancellation or failure can claim the request while an asynchronous hook is pending, before error hooks finish destroying it.
+                            if (request._stopReading) {
+                                return;
+                            }
+                            if (!(distribution.object(response) && distribution.number(response.statusCode) && 'body' in response)) {
+                                throw new TypeError('The `afterResponse` hook returned an invalid value');
+                            }
+                            request.response = response;
+                        }
+                        setResponse(response);
+                        if (request._stopReading) {
+                            return;
+                        }
+                    }
+                    catch (error) {
+                        request._beforeError(error);
+                        return;
+                    }
+                    if (!response.ok) {
+                        request._beforeError(new errors_HTTPError(response));
+                        return;
+                    }
+                    resolveWithResponse(response);
+                })();
+            });
+            const onError = (error) => {
                 // Route errors emitted directly on the stream (e.g., EPIPE from Node.js)
                 // through retry logic first, then handle them here after retries are exhausted.
                 // See https://github.com/sindresorhus/got/issues/1995
-                if (!request._stopReading) {
+                if (!request.destroyed) {
                     request._beforeError(error);
                     return;
                 }
-                // Allow the manual re-emission from Request to land only once.
-                if (handledFinalError) {
+                // Allow the manual re-emission from Request to settle the promise only once.
+                if (promiseSettled) {
                     return;
                 }
-                handledFinalError = true;
                 promiseSettled = true;
-                const { options } = request;
-                if (error instanceof errors_HTTPError && !options.throwHttpErrors) {
-                    const { response } = error;
-                    request.destroy();
-                    resolve(request.options.resolveBodyOnly ? response.body : response);
+                if (error instanceof errors_HTTPError && !request.options.throwHttpErrors) {
+                    try {
+                        const { response } = error;
+                        if (response.rawBody === undefined || !('body' in response)) {
+                            reject(error);
+                            return;
+                        }
+                        // Suppressing a status error still requires a captured payload before resolving a complete response.
+                        const completeResponse = response;
+                        setResponse(completeResponse);
+                        resolveWithResponse(completeResponse);
+                    }
+                    catch (error) {
+                        reject(errors_normalizeError(error));
+                    }
                     return;
                 }
                 reject(error);
             };
             // Use .on() instead of .once() to keep the listener active across retries.
-            // When _stopReading is false, we return early and the error gets re-emitted
+            // Before destruction, we return early and the error gets re-emitted
             // after retry logic completes, so we need this listener to remain active.
             // See https://github.com/sindresorhus/got/issues/1995
             request.on('error', onError);
-            const previousBody = request.options?.body;
+            let previousBody = request.options?.body;
+            request.on('request', () => {
+                // Async handlers and beforeRequest hooks can supply the body after this Promise was created.
+                previousBody = request.options.body;
+            });
             request.once('retry', (newRetryCount, error) => {
                 firstRequest = undefined;
                 // If promise already settled, don't retry
@@ -182234,54 +185313,67 @@ function as_promise_asPromise(firstRequest) {
                     return;
                 }
                 const newBody = request.options.body;
-                if (previousBody === newBody && is_distribution.nodeStream(newBody)) {
+                if (previousBody === newBody && is_non_replayable_body_isNonReplayableBody(newBody)) {
                     error.message = 'Cannot retry with consumed body stream';
                     onError(error);
                     return;
                 }
                 // This is needed! We need to reuse `request.options` because they can get modified!
                 // For example, by calling `promise.json()`.
-                normalizedOptions = request.options;
-                makeRequest(newRetryCount);
+                makeRequest(newRetryCount, request.options, request);
             });
             proxy_events_proxyEvents(request, emitter, source_as_promise_proxiedRequestEvents);
-            if (is_distribution.undefined(firstRequest)) {
+            if (distribution.undefined(firstRequest)) {
                 void request.flush();
             }
         };
         makeRequest(0);
     });
-    promise.on = (event, function_) => {
-        emitter.on(event, function_);
-        return promise;
-    };
-    promise.off = (event, function_) => {
-        emitter.off(event, function_);
-        return promise;
-    };
-    const shortcut = (promiseToAwait, responseType) => {
+    for (const method of ['on', 'once', 'off']) {
+        promise[method] = function (event, function_) {
+            emitter[method](event, function_);
+            return this;
+        };
+    }
+    const shortcut = (promiseToAwait, responseType, schema) => {
         const newPromise = (async () => {
             // Wait until downloading has ended
-            await promiseToAwait;
-            const { options } = globalResponse.request;
-            return response_parseBody(globalResponse, responseType, options.parseJson, options.encoding);
+            const response = await promiseToAwait;
+            // Handlers may replace the response or recover one from a request error.
+            if (!globalRequest.options.resolveBodyOnly && response?.request instanceof core_Request && response.rawBody instanceof Uint8Array) {
+                globalRequest.response = response;
+            }
+            // The request owns the selected response, including one recovered before the response hooks completed. Chained shortcuts use the same owner.
+            const currentResponse = globalRequest.response;
+            const { options } = currentResponse.request;
+            // `parseBody` wraps a decode failure in a `ParseError`, so an unusable encoding is
+            // reported with the response attached instead of as a bare `TypeError`.
+            const body = response_parseBody(currentResponse, responseType, options.parseJson, options.encoding);
+            if (schema === undefined) {
+                return body;
+            }
+            // Awaiting instead of returning the validation promise keeps the caller's frame in the
+            // async stack trace of a `SchemaValidationError`.
+            const validatedBody = await validateWithSchema(body, schema);
+            return validatedBody;
         })();
-        // eslint-disable-next-line @typescript-eslint/no-floating-promises
-        Object.defineProperties(newPromise, Object.getOwnPropertyDescriptors(promiseToAwait));
+        // Only copy Got's methods. Other own properties can be private state from a different Promise implementation.
+        copyRequestMethods(promiseToAwait, newPromise);
         return newPromise;
     };
     // Note: These use `function` syntax (not arrows) to access `this` context.
     // When custom handlers wrap the promise to transform errors, these methods
     // are copied to the handler's promise. Using `this` ensures we await the
     // handler's wrapped promise, not the original, so errors propagate correctly.
-    promise.json = function () {
+    promise.json = function (schema) {
         if (globalRequest.options) {
             const { headers } = globalRequest.options;
-            if (!globalRequest.writableFinished && !('accept' in headers)) {
+            // Sanitization removes undefined values, so retain the caller's explicit omission.
+            if (!globalRequest.writableFinished && !globalRequest.options.isHeaderExplicitlySet('accept') && !('accept' in headers)) {
                 headers.accept = 'application/json';
             }
         }
-        return shortcut(this, 'json');
+        return shortcut(this, 'json', schema);
     };
     promise.buffer = function () {
         return shortcut(this, 'buffer');
@@ -182289,7 +185381,12 @@ function as_promise_asPromise(firstRequest) {
     promise.text = function () {
         return shortcut(this, 'text');
     };
-    return promise;
+    return {
+        promise,
+        get request() {
+            return globalRequest;
+        },
+    };
 }
 
 ;// CONCATENATED MODULE: ./node_modules/got/dist/source/create.js
@@ -182298,7 +185395,8 @@ function as_promise_asPromise(firstRequest) {
 
 
 
-const create_isGotInstance = (value) => is_distribution.function(value);
+
+const create_isGotInstance = (value) => distribution.function(value);
 const create_aliases = [
     'get',
     'post',
@@ -182306,60 +185404,134 @@ const create_aliases = [
     'patch',
     'head',
     'delete',
+    'query',
 ];
+const create_assertNoUrlInOptionsObject = (options) => {
+    if (Object.hasOwn(options, 'url')) {
+        throw new TypeError('The `url` option is not supported in options objects. Pass it as the first argument instead.');
+    }
+};
+const copyMissingProperties = (source, target) => {
+    const descriptors = Object.getOwnPropertyDescriptors(source);
+    for (const key of Reflect.ownKeys(descriptors)) {
+        // Prototype properties also count: a promise carries `then` on its prototype, and its own bookkeeping must not be replaced by another promise's state.
+        if (Reflect.has(target, key)) {
+            Reflect.deleteProperty(descriptors, key);
+        }
+    }
+    void Object.defineProperties(target, descriptors);
+};
 const source_create_create = (defaults) => {
     defaults = {
         options: new options_Options(undefined, undefined, defaults.options),
         handlers: [...defaults.handlers],
         mutableDefaults: defaults.mutableDefaults,
     };
+    // `body`, `json` and `form` are documented as never being merged with the instance
+    // defaults, so a payload given to `got.extend()` must not reach the instance's requests.
+    // Only the payload is dropped: an instance may still set the body headers it wants.
+    defaults.options.body = undefined;
+    defaults.options.json = undefined;
+    defaults.options.form = undefined;
     Object.defineProperty(defaults, 'mutableDefaults', {
         enumerable: true,
         configurable: false,
         writable: false,
     });
-    // Got interface
-    const got = ((url, options, defaultOptions = defaults.options) => {
-        const request = new core_Request(url, options, defaultOptions);
-        let promise;
+    const makeRequest = (url, options, defaultOptions, isStream) => {
+        if (distribution.plainObject(url)) {
+            create_assertNoUrlInOptionsObject(url);
+        }
+        if (distribution.plainObject(options)) {
+            create_assertNoUrlInOptionsObject(options);
+        }
+        // `isStream` is intentionally skipped by `merge()`.
+        // Make the flag visible to `hooks.init` for both stream call forms.
+        let requestInput = url;
+        let requestOptions = options;
+        if (isStream) {
+            if (distribution.plainObject(url)) {
+                requestInput = Object.defineProperties({}, Object.getOwnPropertyDescriptors(url));
+                Reflect.set(requestInput, 'isStream', true);
+            }
+            else if (distribution.plainObject(options)) {
+                requestOptions = Object.defineProperties({}, Object.getOwnPropertyDescriptors(options));
+                Reflect.set(requestOptions, 'isStream', true);
+            }
+        }
+        const request = new core_Request(requestInput, requestOptions, defaultOptions);
+        if (isStream && request.options) {
+            request.options.isStream = true;
+        }
+        // `request.options` stays unset when the input was rejected before the options were built,
+        // and the request reports that itself. Otherwise the handler must pass the instance on.
+        const optionsBuilt = request.options instanceof options_Options;
+        let operation;
+        const destroyRequest = () => {
+            (operation?.request ?? request).destroy();
+        };
+        const boundaryBeforeHandlers = request.options ? options_getUrlPrefixBoundary(request.options) : undefined;
         const lastHandler = (normalized) => {
+            // `Options` keeps its state private, so a spread copy or a plain object would lose
+            // everything and then fail later with an unrelated internal error.
+            if (optionsBuilt && !(normalized instanceof options_Options)) {
+                throw new TypeError('The `next()` function of a handler must be called with the `options` object it received');
+            }
+            if (boundaryBeforeHandlers?.url
+                && normalized?.url instanceof URL
+                && options_hasUrlOrPrefixUrlBoundaryChanged(normalized, normalized.url, boundaryBeforeHandlers)) {
+                options_assertUrlHasSameOriginAsPrefixUrlIfNeeded(normalized, normalized.url);
+            }
             // Note: `options` is `undefined` when `new Options(...)` fails
             request.options = normalized;
-            request._noPipe = !normalized?.isStream;
+            const shouldReturnStream = normalized?.isStream ?? isStream;
+            request._noPipe = !shouldReturnStream;
             void request.flush();
-            if (normalized?.isStream) {
+            if (shouldReturnStream) {
                 return request;
             }
-            promise ||= as_promise_asPromise(request);
-            return promise;
+            operation ??= as_promise_asPromise(request);
+            return operation.promise;
         };
         let iteration = 0;
         const iterateHandlers = (newOptions) => {
             const handler = defaults.handlers[iteration++] ?? lastHandler;
             const result = handler(newOptions, iterateHandlers);
-            if (is_distribution.promise(result) && !request.options?.isStream) {
-                promise ||= as_promise_asPromise(request);
-                if (result !== promise) {
-                    const descriptors = Object.getOwnPropertyDescriptors(promise);
-                    for (const key in descriptors) {
-                        if (key in result) {
-                            // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-                            delete descriptors[key];
-                        }
-                    }
-                    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                    Object.defineProperties(result, descriptors);
-                    result.cancel = promise.cancel;
+            if (distribution.promise(result) && !request.options?.isStream) {
+                operation ??= as_promise_asPromise(request);
+                if (result !== operation.promise) {
+                    copyRequestMethods(operation.promise, result);
                 }
             }
             return result;
         };
-        return iterateHandlers(request.options);
-    });
+        try {
+            const result = iterateHandlers(request.options);
+            // Got's own promise already releases the request when it settles.
+            if (distribution.promise(result) && result !== operation?.promise) {
+                const handlerPromise = Promise.resolve(result).finally(destroyRequest);
+                // Keep custom methods and Got's shortcuts on the promise that settles the handler chain.
+                copyMissingProperties(result, handlerPromise);
+                return handlerPromise;
+            }
+            if (result instanceof core_Request && result !== request) {
+                // The replacement can consume the original stream, so release it only after both sides finish. Do not consume unhandled stream errors.
+                void (0,external_node_stream_promises_namespaceObject.finished)(result, { error: false, cleanup: true }).catch(() => { }).finally(destroyRequest);
+            }
+            return result;
+        }
+        catch (error) {
+            destroyRequest();
+            throw error;
+        }
+    };
+    // Got interface
+    const got = ((url, options, defaultOptions = defaults.options) => makeRequest(url, options, defaultOptions, false));
     got.extend = (...instancesOrOptions) => {
         const options = new options_Options(undefined, undefined, defaults.options);
         const handlers = [...defaults.handlers];
-        let mutableDefaults;
+        // `instance.extend(…)` must behave like `got.extend(instance, …)`, so the parent's mutability is inherited unless an argument overrides it.
+        let { mutableDefaults } = defaults;
         for (const value of instancesOrOptions) {
             if (create_isGotInstance(value)) {
                 options.merge(value.defaults.options);
@@ -182367,75 +185539,136 @@ const source_create_create = (defaults) => {
                 mutableDefaults = value.defaults.mutableDefaults;
             }
             else {
-                options.merge(value);
-                if (value.handlers) {
-                    handlers.push(...value.handlers);
+                create_assertNoUrlInOptionsObject(value);
+                const extensionOptions = value instanceof options_Options ? value : cloneRawOptions(value);
+                const additionalHandlers = Object.hasOwn(extensionOptions, 'handlers') ? extensionOptions.handlers : value.handlers;
+                const mutableDefaultsOverride = Object.hasOwn(extensionOptions, 'mutableDefaults') ? extensionOptions.mutableDefaults : value.mutableDefaults;
+                options.merge(extensionOptions);
+                if (additionalHandlers) {
+                    // A non-function entry would otherwise be skipped or crash inside the request
+                    // without naming the option that caused it.
+                    for (const [index, handler] of additionalHandlers.entries()) {
+                        if (!distribution.function(handler)) {
+                            throw new TypeError(`Expected \`handlers[${index}]\` to be a function, got \`${typeof handler}\``);
+                        }
+                    }
+                    handlers.push(...additionalHandlers);
                 }
-                mutableDefaults = value.mutableDefaults;
+                mutableDefaults = mutableDefaultsOverride ?? mutableDefaults;
             }
         }
         return source_create_create({
             options,
             handlers,
-            mutableDefaults: Boolean(mutableDefaults),
+            mutableDefaults,
         });
     };
     // Pagination
     const paginateEach = (async function* (url, options) {
+        if (distribution.plainObject(url)) {
+            create_assertNoUrlInOptionsObject(url);
+        }
+        if (distribution.plainObject(options)) {
+            create_assertNoUrlInOptionsObject(options);
+        }
         let normalizedOptions = new options_Options(url, options, defaults.options);
-        normalizedOptions.resolveBodyOnly = false;
-        const { pagination } = normalizedOptions;
-        distribution_assert.function(pagination.transform);
-        distribution_assert.function(pagination.shouldContinue);
-        distribution_assert.function(pagination.filter);
-        distribution_assert.function(pagination.paginate);
-        distribution_assert.number(pagination.countLimit);
-        distribution_assert.number(pagination.requestLimit);
-        distribution_assert.number(pagination.backoff);
+        // Match Request's prefix-only input normalization so later pages retain the original URL and origin.
+        if (!normalizedOptions.url && normalizedOptions.prefixUrl !== '') {
+            normalizedOptions.url = '';
+        }
+        let { pagination } = normalizedOptions;
+        assert.function(pagination.transform);
+        assert.function(pagination.shouldContinue);
+        assert.function(pagination.filter);
+        assert.function(pagination.paginate);
+        assert.number(pagination.countLimit);
+        assert.number(pagination.requestLimit);
+        assert.number(pagination.backoff);
         const allItems = [];
-        let { countLimit } = pagination;
+        let numberOfItems = 0;
         let numberOfRequests = 0;
-        while (numberOfRequests < pagination.requestLimit) {
-            if (numberOfRequests !== 0) {
-                // eslint-disable-next-line no-await-in-loop
-                await (0,external_node_timers_promises_namespaceObject.setTimeout)(pagination.backoff);
+        while (numberOfRequests < pagination.requestLimit && numberOfItems < pagination.countLimit) {
+            // Node turns a zero delay into a timer, so it must not throttle every page.
+            if (numberOfRequests !== 0 && pagination.backoff !== 0) {
+                try {
+                    // eslint-disable-next-line no-await-in-loop
+                    await (0,external_node_timers_promises_namespaceObject.setTimeout)(pagination.backoff, undefined, { signal: normalizedOptions.signal });
+                }
+                catch (error) {
+                    if (!normalizedOptions.signal?.aborted) {
+                        throw error;
+                    }
+                    // Let the next request report cancellation through Got's normal error handling.
+                }
             }
+            // Pagination callbacks always receive the complete response.
+            normalizedOptions.resolveBodyOnly = false;
             // eslint-disable-next-line no-await-in-loop
             const response = (await got(undefined, undefined, normalizedOptions));
             // eslint-disable-next-line no-await-in-loop
             const parsed = await pagination.transform(response);
+            if (!distribution.array(parsed)) {
+                // The same context the paginate override gets, so the failing page is not anonymous.
+                throw new TypeError(`Option 'pagination.transform': Expected values which are \`Array\`. Received values of type \`${typeof parsed}\`.`);
+            }
             const currentItems = [];
-            distribution_assert.array(parsed);
             for (const item of parsed) {
-                if (pagination.filter({ item, currentItems, allItems })) {
-                    if (!pagination.shouldContinue({ item, currentItems, allItems })) {
-                        return;
-                    }
-                    yield item;
-                    if (pagination.stackAllItems) {
-                        allItems.push(item);
-                    }
-                    currentItems.push(item);
-                    if (--countLimit <= 0) {
-                        return;
-                    }
+                if (!pagination.filter({ item, currentItems, allItems })) {
+                    continue;
+                }
+                if (!pagination.shouldContinue({ item, currentItems, allItems })) {
+                    return;
+                }
+                yield item;
+                if (pagination.stackAllItems) {
+                    allItems.push(item);
+                }
+                currentItems.push(item);
+                if (++numberOfItems >= pagination.countLimit) {
+                    return;
                 }
             }
-            const optionsToMerge = pagination.paginate({
-                response,
-                currentItems,
-                allItems,
-            });
+            if (++numberOfRequests >= pagination.requestLimit) {
+                return;
+            }
+            const requestOptions = response.request.options;
+            const previousUrl = requestOptions.url ? new URL(requestOptions.url) : undefined;
+            const previousBoundary = options_getUrlPrefixBoundary(requestOptions);
+            const previousState = previousUrl ? options_snapshotCrossOriginState(requestOptions) : undefined;
+            // The inner `await` applies an async `paginate`, the same way `transform` is handled.
+            // eslint-disable-next-line no-await-in-loop, @typescript-eslint/no-loop-func -- Pagination is updated only after this callback finishes.
+            const [optionsToMerge, changedState] = await requestOptions.trackStateMutations(async (changedState) => [
+                await pagination.paginate({
+                    response,
+                    currentItems,
+                    allItems,
+                }),
+                changedState,
+            ]);
             if (optionsToMerge === false) {
                 return;
             }
-            if (optionsToMerge === response.request.options) {
-                normalizedOptions = response.request.options;
+            // A `paginate` that forgot its return value must be reported at the option, the same
+            // way `transform` is, instead of crashing later while reading `url` off it.
+            if (!(optionsToMerge instanceof options_Options) && !distribution.plainObject(optionsToMerge)) {
+                throw new TypeError(`Option 'pagination.paginate': Expected \`false\` or a plain options object, got \`${typeof optionsToMerge}\``);
+            }
+            if (optionsToMerge === requestOptions) {
+                normalizedOptions = requestOptions;
+                if (hasBodyOptionChanged(changedState)) {
+                    normalizedOptions.resetUnchangedBodyHeaders(changedState);
+                }
+                if (normalizedOptions.applyNextRequestMutations(previousBoundary, previousState, changedState)) {
+                    normalizedOptions.prefixUrl = '';
+                }
             }
             else {
-                normalizedOptions.merge(optionsToMerge);
+                // Validation, merging, and origin checks must see the same caller-owned values.
+                const nextOptions = optionsToMerge instanceof options_Options ? optionsToMerge : cloneRawOptions(optionsToMerge);
+                const paginationBoundary = options_getUrlPrefixBoundary(normalizedOptions);
+                const paginationUrl = paginationBoundary.url;
                 try {
-                    distribution_assert.any([is_distribution.urlInstance, is_distribution.undefined], optionsToMerge.url);
+                    assert.any([distribution.string, distribution.urlInstance, distribution.undefined], nextOptions.url);
                 }
                 catch (error) {
                     if (error instanceof Error) {
@@ -182443,32 +185676,42 @@ const source_create_create = (defaults) => {
                     }
                     throw error;
                 }
-                if (optionsToMerge.url !== undefined) {
-                    normalizedOptions.prefixUrl = '';
-                    normalizedOptions.url = optionsToMerge.url;
+                const { nextUrl, hasExplicitBody } = normalizedOptions.mergeNextRequestOptions(nextOptions, {
+                    previousUrl,
+                    previousState,
+                    previousBoundary: paginationBoundary,
+                    baseUrl: previousUrl,
+                });
+                if (previousUrl
+                    && paginationUrl
+                    && !options_isSameOrigin(paginationUrl, previousUrl)) {
+                    normalizedOptions.stripSensitiveHeaders(paginationUrl, previousUrl, nextOptions);
+                    if (!hasExplicitBody) {
+                        normalizedOptions.clearBody();
+                    }
+                }
+                if (nextUrl
+                    && (normalizedOptions.prefixUrl.toString() !== paginationBoundary.prefixUrl
+                        || normalizedOptions.allowAbsoluteUrls !== paginationBoundary.allowAbsoluteUrls)) {
+                    options_assertUrlHasSameOriginAsPrefixUrlIfNeeded(normalizedOptions, nextUrl);
                 }
             }
-            numberOfRequests++;
+            pagination = normalizedOptions.pagination;
         }
     });
     got.paginate = paginateEach;
-    got.paginate.all = (async (url, options) => {
-        const results = [];
-        for await (const item of paginateEach(url, options)) {
-            results.push(item);
-        }
-        return results;
-    });
+    got.paginate.all = (async (url, options) => Array.fromAsync(paginateEach(url, options)));
     // For those who like very descriptive names
     got.paginate.each = paginateEach;
     // Stream API
-    got.stream = ((url, options) => got(url, { ...options, isStream: true }));
+    got.stream = ((url, options) => makeRequest(url, options, defaults.options, true));
     // Shortcuts
     for (const method of create_aliases) {
         got[method] = ((url, options) => got(url, { ...options, method }));
-        got.stream[method] = ((url, options) => got(url, { ...options, method, isStream: true }));
+        got.stream[method] = ((url, options) => makeRequest(url, { ...options, method }, defaults.options, true));
     }
     if (!defaults.mutableDefaults) {
+        Object.freeze(defaults);
         Object.freeze(defaults.handlers);
         defaults.options.freeze();
     }
@@ -182492,10 +185735,6 @@ const dist_source_defaults = {
 };
 const source_got = dist_source_create(dist_source_defaults);
 /* harmony default export */ const got_dist_source = (source_got);
-// TODO: Remove this in the next major version.
-
-
-
 
 
 
